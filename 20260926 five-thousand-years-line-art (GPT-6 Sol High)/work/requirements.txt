@@ -1,0 +1,2 @@
+# Python 3.12. From the project folder: pip install -t work/deps -r work/requirements.txt
+imageio-ffmpeg==0.6.0
