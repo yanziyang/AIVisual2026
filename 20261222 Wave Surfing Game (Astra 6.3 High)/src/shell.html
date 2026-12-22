@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#022c38">
+<title>Riptide · Big Wave Surfing</title>
+<style>/* STYLE */</style>
+</head>
+<body data-state="loading">
+<svg class="defs" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="wave" viewBox="0 0 74 44">
+<path fill="currentColor" stroke="none" d="M1 40C21 36 26 6 49 5c12-.6 21 5 24 16-9-11-23-9-25 1-2 9 7 16 21 18H44C30 32 35 17 47 13 30 16 28 35 16 40zm23 0c5-3 7-7 9-11 0 5 2 8 6 11z"/>
+</symbol>
+<symbol id="vol" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zM16 8q4 4 0 8M19 5q7 7 0 14"/></symbol>
+<symbol id="muted" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zM16 10l5 5m0-5-5 5"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3.8" d="M8 5v14M16 5v14"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="contract" viewBox="0 0 24 24"><path d="M9 4v5H4m11-5v5h5m0 6h-5v5m-6 0v-5H4"/></symbol>
+<symbol id="options" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.4"/><circle cx="15.5" cy="17" r="2.4"/></symbol>
+<symbol id="cam" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M6 4.7q0-1.5 1.5-.7l12 7q1.6 1 0 2l-12 7Q6 21 6 19.3Z"/></symbol>
+<symbol id="keyboard" viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M5 9h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M5 12.3h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M8 15.6h8"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" stroke-width="2.4"/></symbol>
+</defs>
+</svg>
+<canvas id="ocean" aria-label="Three-dimensional surfing game on the Nā Pali Coast"></canvas>
+<div id="vignette"></div>
+<div id="loading"><svg class="mark"><use href="#wave"/></svg><span>Loading the break</span></div>
+<main id="home">
+  <div class="brand">
+    <div class="kicker"><svg class="mark"><use href="#wave"/></svg><span>Big wave surfing</span></div>
+    <h1 aria-label="Riptide">
+      <svg viewBox="0 0 500 106" fill="currentColor" aria-hidden="true">
+        <g transform="translate(22 3) skewX(-12)" fill-rule="evenodd">
+          <path d="M0 100V0h59l13 13v38L59 64l12 36H43L33 67h-6v33zm27-55h18V23H27z"/>
+          <path d="M79 0h28v100H79z"/>
+          <path d="M115 100V0h59l12 12v47l-12 12h-32v29zm27-52h17V23h-17z"/>
+          <path d="M190 0h74v24h-23v76h-28V24h-23zM270 0h28v100h-28z"/>
+          <path d="M306 0h59l14 14v72l-14 14h-59zm28 76h17V24h-17z"/>
+          <path d="M387 0h74v23h-46v15h36v22h-36v16h46v24h-74z"/>
+        </g>
+      </svg>
+    </h1>
+    <div class="actions">
+      <button id="drop" class="primary">Drop in <svg><use href="#arrow"/></svg></button>
+      <button id="watch" class="secondary"><svg><use href="#play"/></svg>Watch ride</button>
+    </div>
+  </div>
+  <div class="location"><svg><use href="#pin"/></svg><span>Nā Pali Coast</span><i></i>Kauaʻi, Hawaiʻi</div>
+  <button id="guide"><svg><use href="#keyboard"/></svg>How to ride</button>
+</main>
+<nav id="tools" aria-label="Game controls">
+  <button class="circle riding" id="camera" aria-label="Change camera" title="Camera (C)"><svg><use href="#cam"/></svg></button>
+  <button class="circle" id="sound" aria-label="Mute ocean" title="Sound (M)"><svg><use href="#vol"/></svg></button>
+  <button class="circle" id="settings" aria-label="Settings" title="Settings"><svg><use href="#options"/></svg></button>
+  <button class="circle" id="full" aria-label="Full screen" title="Full screen (F)"><svg><use href="#expand"/></svg></button>
+  <button class="circle riding" id="hold" aria-label="Pause" title="Pause (Esc)"><svg><use href="#pause"/></svg></button>
+</nav>
+<div id="hud">
+  <div id="score"><div class="eyebrow">Score <b id="chain"></b></div><div id="points">0</div><div class="best">BEST <span id="record">0</span></div></div>
+  <div id="timer"></div>
+  <div id="event"><span id="trick"></span><em id="bonus"></em></div>
+  <div id="speed"><div><b id="velocity">55</b> km/h</div><div class="bar"><i id="fill"></i></div><span id="metres"></span></div>
+  <div id="prompt"><span><kbd>A</kbd><kbd>D</kbd> Carve</span><span><kbd>W</kbd> Pump</span><span><kbd>S</kbd> Brake</span><span><kbd>Space</kbd> Air</span></div>
+</div>
+<div id="demo"><span class="eyebrow">Auto ride</span><button class="primary" id="takeover">Take control <svg><use href="#arrow"/></svg></button></div>
+<div id="touch">
+  <div><button data-key="KeyA">‹</button><button data-key="KeyD">›</button></div>
+  <div><button data-key="KeyW">Pump</button><button data-key="Space">Air</button></div>
+</div>
+<div id="toast" role="status"></div>
+<output id="stats" hidden></output>
+<div id="shade" hidden>
+  <section role="dialog" aria-modal="true" aria-labelledby="heading">
+    <button class="circle" aria-label="Close" id="dismiss"><svg><use href="#close"/></svg></button>
+    <div class="kicker"><svg class="mark"><use href="#wave"/></svg> Riptide</div>
+    <h2 id="heading"></h2>
+    <div id="instructions" hidden>
+      <p>Ride the face on your left. Stay under the curling lip for barrel points, then climb an open section to launch a spin.</p>
+      <dl>
+        <dt>Carve left or right</dt><dd><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd></dd>
+        <dt>Pump for speed</dt><dd><kbd>W</kbd> or <kbd>↑</kbd></dd>
+        <dt>Slow down</dt><dd><kbd>S</kbd> or <kbd>↓</kbd></dd>
+        <dt>Launch a 360 on open water</dt><dd><kbd>Space</kbd></dd>
+        <dt>Camera / hide display</dt><dd><kbd>C</kbd><kbd>H</kbd></dd>
+        <dt>Mute / full screen</dt><dd><kbd>M</kbd><kbd>F</kbd></dd>
+        <dt>Restart / pause</dt><dd><kbd>R</kbd><kbd>Esc</kbd></dd>
+      </dl>
+      <p class="hint">Reverse a hard turn for a cutback. Link tricks within four seconds to build a 5× multiplier.</p>
+      <button class="primary wide" id="gotit">Got it</button>
+    </div>
+    <div id="preferences" hidden>
+      <label for="mode">Session</label>
+      <select id="mode"><option value="free">Free surf</option><option value="heat">90-second heat</option></select>
+      <p id="modeNote" class="hint"></p>
+      <label for="quality">Graphics</label>
+      <select id="quality"><option value="auto">Automatic</option><option value="0">Performance</option><option value="1">Balanced</option><option value="2">High detail</option></select>
+      <label for="angle">Camera</label>
+      <select id="angle"><option value="0">Chase</option><option value="1">Wide</option><option value="2">Close</option></select>
+      <label class="check"><input type="checkbox" id="monitor"> Show frame rate <kbd>I</kbd></label>
+      <button class="primary wide" id="apply">Done</button>
+    </div>
+    <div id="recap" hidden>
+      <div id="totals"></div>
+      <button class="primary wide" id="resume">Resume</button>
+      <button class="secondary wide" id="restart">New ride</button>
+      <div class="links"><button id="help">How to ride</button><button id="return">Main menu</button></div>
+    </div>
+  </section>
+</div>
+<img hidden id="sky" alt="" src="data:image/png;base64,PANORAMA">
+<script>
+'use strict';
+/* CODE */
+</script>
+</body>
+</html>

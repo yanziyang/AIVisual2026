@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ninth Swell</title>
+<style>
+:root{--foam:#f3efe3;--deep:#04202b;--coral:#ff7a4d;--dim:rgba(243,239,227,.72)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#04141c;color:var(--foam);font-family:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Segoe UI",sans-serif;font-stretch:85%}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.layer{position:fixed;inset:0;display:none;text-shadow:0 1px 14px rgba(2,22,32,.55)}
+[data-ui=load] #load,[data-ui=title] #title,[data-ui=play] #hud,[data-ui=end] #end,[data-ui=fail] #failBox{display:block}
+.paused #pause{display:grid}
+button{font:inherit;color:var(--foam);background:none;border:0;cursor:pointer;padding:.55em 0;font-size:1.25rem;text-align:left;text-shadow:inherit}
+button:hover,button:focus-visible{color:var(--coral)}
+button:focus-visible{outline:2px solid var(--coral);outline-offset:6px}
+button.main{background:var(--coral);color:#1d0b04;padding:.62em 1.3em;text-shadow:none;font-weight:600}
+button.main:hover,button.main:focus-visible{background:var(--foam);color:var(--deep)}
+#load,#failBox{padding:12vh 8vw}
+#load i{display:block;margin-top:2rem;width:min(340px,60vw);height:3px;background:rgba(243,239,227,.18)}#bar{display:block;height:100%;width:0;background:var(--coral)}
+h1{font-size:clamp(3.4rem,10.5vw,9.5rem);line-height:.84;font-weight:700;letter-spacing:-.025em;text-transform:uppercase}
+#title .in{position:absolute;left:6vw;bottom:8vh}
+#title p{font-size:1.15rem;margin:1.4rem 0 1.6rem;max-width:34ch;line-height:1.4}
+.row{display:flex;gap:2rem;align-items:center;flex-wrap:wrap}
+#title .keys{position:absolute;right:5vw;bottom:8vh}
+.keys{display:grid;grid-template-columns:auto auto;gap:.42rem 1.1rem;font-size:1rem;color:var(--dim)}.keys b{color:var(--foam);font-weight:600;text-align:right}
+#best{color:var(--dim)}
+#hud{pointer-events:none}
+#end{background:linear-gradient(90deg,rgba(3,24,34,.78),rgba(3,24,34,.5) 38%,rgba(3,24,34,0) 72%)}
+#title{background:radial-gradient(90% 90% at 0 100%,rgba(3,24,34,.55),rgba(3,24,34,0) 70%)}
+.nohud #hud,.nohud #title{opacity:0}
+#set{position:absolute;left:2.4rem;top:2rem;display:flex;gap:.42rem;align-items:flex-end;height:2.4rem}
+#set i{width:.5rem;background:rgba(243,239,227,.28)}#set i.done{background:var(--foam)}#set i.now{background:var(--coral)}
+#sc{position:absolute;right:2.4rem;top:1.5rem;text-align:right}
+#score{font-size:2.9rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+#pend{font-size:1.45rem;font-weight:600;color:var(--coral);height:1.5em;font-variant-numeric:tabular-nums}
+#toast{position:absolute;left:0;right:0;top:15vh;text-align:center;opacity:0;transition:opacity .35s}
+#toast.on{opacity:1}#toast b{display:block;font-size:clamp(2rem,4.6vw,3.8rem);line-height:1.05;font-weight:700}#toast span{font-size:1.15rem;color:var(--dim)}
+#low{position:absolute;left:0;right:0;bottom:6vh;text-align:center}
+#tricks div{font-size:1.7rem;animation:rise .28s ease-out}#tricks b{font-weight:600}#tricks span{margin-left:.7rem;color:var(--coral)}
+@keyframes rise{from{transform:translateY(14px);opacity:0}}
+#tube{font-size:1.5rem;color:#bff3ea;height:1.6em}
+#hint{position:absolute;left:2.4rem;bottom:2rem;transition:opacity 1s}#hint.off{opacity:0}
+#end .in{position:absolute;left:6vw;top:14vh}#endScore{font-size:clamp(4rem,13vw,11rem);font-weight:700;line-height:.9;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#endNote{font-size:1.5rem;color:var(--coral);margin:.6rem 0 1.6rem}#endStats{margin-bottom:2rem;max-width:26rem}#endStats div{display:flex;justify-content:space-between;gap:2rem;padding:.42rem 0;font-size:1.15rem;border-bottom:1px solid rgba(243,239,227,.25)}#endStats span{color:var(--dim)}
+#pause{background:rgba(3,24,34,.62);place-content:center;gap:1.2rem;z-index:3}#pause h2{font-size:3.4rem;line-height:1}
+@media (max-width:820px){#title .keys{display:none}#hint{display:none}}
+@media (prefers-reduced-motion:reduce){#tricks div{animation:none}#toast{transition:none}}
+</style>
+</head>
+<body data-ui="load">
+<canvas id="c"></canvas>
+<div class="layer" id="load"><h1>Ninth<br>Swell</h1><i><span id="bar"></span></i></div>
+<div class="layer" id="failBox"><h1>No surf</h1><p id="fail" style="margin-top:1.5rem;font-size:1.2rem;max-width:60ch"></p></div>
+<div class="layer" id="title"><div class="in"><h1>Ninth<br>Swell</h1><p>A set of nine waves, each bigger than the last. Ride the face, fly off the lip, hide in the tube.</p>
+<div class="row"><button class="main" id="go">Ride the set</button><button id="free">Free surf</button><button id="snd">Sound on</button><span id="best"></span></div></div>
+<div class="keys"><b>A D / ← →</b><span>Turn, spin in the air</span><b>W / ↑</b><span>Pump for speed, front flip</span><b>S / ↓</b><span>Stall for the tube, back flip</span><b>Space</b><span>Hold and release to jump, grab in the air</span><b>P H M N</b><span>Pause, hide display, sound, music</span></div></div>
+<div class="layer" id="hud"><div id="set"></div><div id="sc"><div id="score">0</div><div id="pend"></div></div><div id="toast"></div><div id="low"><div id="tube"></div><div id="tricks"></div></div>
+<div class="keys" id="hint"><b>A D</b><span>Turn, spin</span><b>W S</b><span>Pump, stall, flips</span><b>Space</b><span>Jump, grab</span></div></div>
+<div class="layer" id="end"><div class="in"><div id="endScore">0</div><div id="endNote"></div><div id="endStats"></div><div class="row"><button class="main" id="again">Ride again</button><button id="menu">Menu</button></div></div></div>
+<div class="layer" id="pause"><h2>Paused</h2><button class="main" id="resume">Keep surfing</button><button id="quit">Menu</button></div>
+<script>
+document.getElementById('set').innerHTML=Array.from({length:9},(_,i)=>`<i style="height:${28+i*9}%"></i>`).join('');
+(() => {
+/*__SCRIPT__*/
+})();
+</script>
+</body>
+</html>
