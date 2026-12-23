@@ -82,7 +82,7 @@ SHOTS.push({ id: '03', dur: 10, shadow: { c: [8, -5, -4], r: 24 }, N: 52,
     const gr = garden(soil, [...scatter(5, 12, -20, 36, -21, -14, ['grass0', 'grass1', 'grass2'], .5, .8), ...scatter(6, 14, -20, 36, -21, -10, ['moss'], .6, .9)]);
     return { soil, inner: .55, paneTop: 60, actors: [q], motes: { c: [8, 2, -4], r: [12, 12, 4], n: 90, size: .035 }, props: t => { gr(t); g(t); bits.forEach(f => f(t)); } };
   },
-  frame(t) { const k = ease(-1, 11, t); return { cam: { eye: add([lerp(15, 13, k), lerp(-3.6, -5.0, k), lerp(37, 32, k)], hand(t, 3, .05)), at: [6.6, lerp(-7.0, -3.4, k), -3], fov: 22, focus: [8.6, -7, -2.6], ap: .85 }, light: { ...NEST(1.05), key: { dir: [.5, .55, .66], col: [4.0, 3.2, 2.3], size: .1 } }, pane: .22, backBlur: .4, backMul: .9, air: { c: [8, 2], r: 26, k: .0006, far: 60, near: 24 }, ...caption(t, .9, 5, 'She carries the earth out one grain at a time.', 'DAY 1') }; } });
+  frame(t) { const k = ease(-1, 11, t); return { cam: { eye: add([lerp(15, 13, k), lerp(-5.6, -4.2, k), lerp(37, 32, k)], hand(t, 3, .05)), at: [6.6, lerp(-8.3, -3.2, ease(3.2, 11.5, t)), -3], fov: 22, focus: [8.6, -7, -2.6], ap: .85 }, light: { ...NEST(1.05), key: { dir: [.5, .55, .66], col: [4.0, 3.2, 2.3], size: .1 } }, pane: .12, backBlur: .4, backMul: .9, ...caption(t, .9, 5, 'She carries the earth out one grain at a time.', 'DAY 1') }; } });
 
 SHOTS.push({ id: '04', dur: 9.5, shadow: { c: [-5, -36, -4], r: 14 }, N: 56,
   setup() {

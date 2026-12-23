@@ -16,7 +16,7 @@ if (mode === 'final') {
   const v = ['-map', '0:v', '-c:v', 'libx264', '-preset', 'slow', '-b:v', String(rate), '-maxrate', '20M', '-bufsize', '25M', '-profile:v', 'high', '-level', '4.1', '-pix_fmt', 'yuv420p', '-g', '48', '-x264-params', 'aq-mode=3:aq-strength=1.0:deblock=-1,-1', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv', '-passlogfile', log];
   const inp = ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', lf], go = a => { const r = spawnSync(FF, a, { stdio: 'inherit' }); if (r.status) process.exit(r.status || 1); };
   go([...inp, ...v, '-pass', '1', '-an', '-f', 'null', '-']); console.log('pass 1 done');
-  go([...inp, '-i', path.join(work, 'sound.wav'), ...v, '-pass', '2', '-map', '1:a', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', '-t', String(n / FPS), dst]); console.log('done', (fs.statSync(dst).size / 1e6).toFixed(1), 'MB'); process.exit(0);
+  go([...inp, '-i', path.join(work, 'sound.wav'), ...v, '-pass', '2', '-map', '1:a', '-c:a', 'aac', '-b:a', '256k', '-aac_pns', '0', '-aac_is', '0', '-aac_tns', '0', '-movflags', '+faststart', '-t', String(n / FPS), dst]); console.log('done', (fs.statSync(dst).size / 1e6).toFixed(1), 'MB'); process.exit(0);
 }
 const exe = process.env.BROWSER || ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(f => fs.existsSync(f));
 const raw = ['-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${W}x${H}`], vf = 'vflip,scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv420p';
