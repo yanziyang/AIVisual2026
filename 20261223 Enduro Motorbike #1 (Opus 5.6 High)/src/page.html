@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cinder Loop</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#efe6d8;font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+canvas{position:absolute;inset:0;margin:auto;display:block;touch-action:none;cursor:grab}
+canvas.drag{cursor:grabbing}
+#load{position:absolute;inset:0;display:grid;place-items:center;background:#0b0908;transition:opacity .8s}
+#load.off{opacity:0;pointer-events:none}
+#load p{margin:0;font-size:15px;color:#b9ab98}
+#bar{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:2px;padding:4px;background:rgba(16,12,10,.80);border-radius:8px;transition:opacity .35s;white-space:nowrap}
+#bar button{font:inherit;color:#d8ccba;background:none;border:0;border-radius:5px;padding:7px 13px;cursor:pointer}
+#bar button:hover{background:rgba(255,255,255,.09);color:#fff}
+#bar button:focus-visible{outline:2px solid #f0a040;outline-offset:-2px}
+#bar button[aria-pressed=true]{background:#efe6d8;color:#17120e}
+#bar i{width:1px;margin:5px;background:rgba(255,255,255,.17)}
+#tip{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);text-shadow:0 1px 4px #000;transition:opacity .5s;pointer-events:none;text-align:center;width:min(92vw,900px)}
+#stat{position:absolute;left:14px;top:12px;font:12px/1.5 Consolas,monospace;white-space:pre;text-shadow:0 1px 3px #000;display:none}
+#spd{position:absolute;right:26px;bottom:24px;font-size:34px;font-weight:600;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000;display:none}
+#spd small{font-size:13px;font-weight:400;margin-left:5px}
+.idle #bar,.idle #tip{opacity:0}
+.idle canvas{cursor:none}
+@media (max-width:760px){#bar button{padding:7px 8px;font-size:12px}#spd{bottom:78px}}
+@media (prefers-reduced-motion:reduce){#bar,#tip,#load{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="stat"></div>
+<div id="spd"><span>0</span><small>km/h</small></div>
+<div id="tip"></div>
+<div id="bar" role="toolbar" aria-label="View"></div>
+<div id="load"><p id="msg">Laying the trail…</p></div>
+<script>/*APP*/</script>
+</body>
+</html>

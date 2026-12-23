@@ -74,7 +74,7 @@ function shadowPass(sm, L, C, r, soil) {
 let textKey = '';
 function drawText(T) {
   const key = JSON.stringify(T || ''); if (key === textKey) return; textKey = key; const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.textBaseline = 'middle';
-  if (T && T.some(q => q[1] === 150)) { const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(8,5,3,.62)'); g.addColorStop(.45, 'rgba(8,5,3,.4)'); g.addColorStop(1, 'rgba(8,5,3,0)'); x.save(); x.translate(430, 960); x.scale(820, 210); x.fillStyle = g; x.fillRect(-1, -1, 2, 2); x.restore(); }
+  if (T && T.some(q => q[1] === 150)) { const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(8,5,3,.62)'); g.addColorStop(.45, 'rgba(8,5,3,.4)'); g.addColorStop(1, 'rgba(8,5,3,0)'); x.save(); T.some(q => q[3] > 30) ? (x.translate(430, 960), x.scale(820, 210)) : (x.translate(235, 954), x.scale(270, 90)); x.fillStyle = g; x.fillRect(-1, -1, 2, 2); x.restore(); }
   for (const [s, px, py, size, opt = {}] of T || []) { x.globalAlpha = opt.a ?? 1; x.font = `${opt.it ? 'italic ' : ''}${opt.w || 300} ${size}px ${opt.f || '"Segoe UI Light","Segoe UI",sans-serif'}`; x.letterSpacing = (opt.ls || 0) + 'px'; x.textAlign = opt.al || 'center'; x.fillStyle = opt.c || '#f3ebdd'; x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = size * .5; x.fillText(s, px + (opt.al === 'left' ? 0 : (opt.ls || 0) / 2), py); }
   bindTex(TU.text, gl.TEXTURE_2D, textTex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
 }
