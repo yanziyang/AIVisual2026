@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import path from 'node:path';
+process.chdir(path.dirname(import.meta.dirname));
 const work=process.argv[2]||'work', F=48000, frames=100*F;
 const source=n=>path.join(work,'audio',fs.readdirSync(path.join(work,'audio')).find(s=>s.includes('-'+n+'s-')&&s.endsWith('.wav')));
 function read(n,filter='anull'){

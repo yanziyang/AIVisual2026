@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
+process.chdir(path.dirname(import.meta.dirname));
 const work=process.argv[2]||'work',preview=process.argv.includes('--preview');
 const shotText=[
  ['Blackout',20,'The camera rises above the roofline as the helicopter crosses the tower. The skyline sits on its own set, scaled for the silhouette against the cloud cover.'],
@@ -56,7 +57,7 @@ const pairs=[['02',2.25],['06',.875],['16',1.5],['21',29/24]].map(([id,t])=>{
  }
  return obj
 });
-const source=['render.mjs',...fs.readdirSync('src').filter(f=>f.endsWith('.js')).sort().map(f=>'src/'+f),'mix.mjs','assemble.mjs','Green Wave.en.srt','guide.mjs','guide-ui.js'];
+const source=[...fs.readdirSync('src').filter(f=>/\.m?js$/.test(f)).sort().map(f=>'src/'+f),'src/Green Wave.en.srt'];
 const files=Object.fromEntries(source.map(f=>[f,read(f)]));
 const sound=preview?local('sound.wav'):'Green Wave.mp4';
 const a=ff(['-i',sound,'-vn','-sn','-ac','1','-ar','12000','-f','f32le','-']),pcm=new Float32Array(a.buffer,a.byteOffset,a.length/4);
@@ -71,9 +72,9 @@ if(!preview){
  const mb=f=>(fs.statSync(f).size/1e6).toFixed(1);
  formats='The full-quality MP4 is '+mb(sound)+' MB. This offline guide includes a separate '+mb(local('screening.mp4'))+' MB screening copy. Both use 1920 × 1080 H.264 video at 24 frames per second with stereo AAC audio.'
 }
-const captions='WEBVTT\n\n'+read('Green Wave.en.srt').replace(/(\d\d:\d\d:\d\d),(\d\d\d)/g,'$1.$2');
+const captions='WEBVTT\n\n'+read('src/Green Wave.en.srt').replace(/(\d\d:\d\d:\d\d),(\d\d\d)/g,'$1.$2');
 const mp4=fs.readFileSync(local(preview?'demo.mp4':'screening.mp4')).toString('base64');
-const tokens={POSTER:picture(preview?local('21-1.2.jpg'):local('shot-21.mkv'),preview?960:1920,preview?0:29/24),VTT:asData('text/vtt',Buffer.from(captions)),DATA:JSON.stringify({wave,shots,pairs,files,measure,formats}).replaceAll('<','\\u003c'),JS:read('guide-ui.js'),MP4:mp4};
+const tokens={POSTER:picture(preview?local('21-1.2.jpg'):local('shot-21.mkv'),preview?960:1920,preview?0:29/24),VTT:asData('text/vtt',Buffer.from(captions)),DATA:JSON.stringify({wave,shots,pairs,files,measure,formats}).replaceAll('<','\\u003c'),JS:read('src/guide-ui.js'),MP4:mp4};
 const dst=preview?local('demo.html'):'Green Wave - Inside the Film.html';
 const html=read('guide.template.html').replace(/@@(\w+)@@/g,(_,k)=>tokens[k]);
 fs.writeFileSync(dst,html);console.log('Wrote',dst,fs.statSync(dst).size)

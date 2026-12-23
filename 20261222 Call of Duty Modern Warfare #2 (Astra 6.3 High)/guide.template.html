@@ -175,12 +175,12 @@ footer a{text-decoration:underline}
 <pre tabindex="0"><code id="code"></code></pre>
 <details><summary>Render again from the project folder</summary>
 <p>Use Node.js 22 or later, Chrome or Edge with hardware WebGL2, and FFmpeg with libx264 and ffprobe on the path. The source folder contains the two façade images. The audio editor reads the four original WAV files from the local work directory.</p>
-<pre>node render.mjs shots work 02:2.25,21:1.21 16
-node render.mjs film work 48
-node mix.mjs work
-node assemble.mjs work all
-node render.mjs plates work
-node guide.mjs work</pre>
+<pre>node src/render.mjs shots work 02:2.25,21:1.21 16
+node src/render.mjs film work 48
+node src/mix.mjs work
+node src/assemble.mjs work all
+node src/render.mjs plates work
+node src/guide.mjs work</pre>
 <p>The film command skips finished shots. Use an empty work directory to render new versions or move the relevant shot files out of the working folder before running it again. A clean build also needs the WAV inputs in its audio subdirectory.</p></details>
 </section>
 </main>

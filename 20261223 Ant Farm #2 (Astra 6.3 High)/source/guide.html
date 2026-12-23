@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Below the Moss — Making an ant farm</title>
+<style>
+*{box-sizing:border-box}html{background:#11130f;color:#f2efe4;scroll-behavior:smooth;--dim:#b9bcb0;--lime:#d5e58f;--line:#393d34}body{margin:0;font:16px/1.6 system-ui,sans-serif}main,footer{width:min(1240px,91%);margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}header{border-bottom:1px solid var(--line);padding:24px 0}small,.mono,time,summary,footer{font:12px/1.55 'Cascadia Mono',Consolas,monospace;letter-spacing:.095em;text-transform:uppercase}small,.mono,time{color:var(--lime)}a{color:inherit;text-underline-offset:5px}h1,h2,h3{font-family:Georgia,serif;font-weight:normal;line-height:1.04;margin:0;letter-spacing:-.034em}h1{font-size:clamp(54px,6.8vw,106px)}h1 em{color:var(--lime)}.intro{display:grid;grid-template-columns:1.65fr 1fr;align-items:center;padding:30px 0 34px;gap:2rem}p{color:var(--dim);margin:.6em 0;max-width:65ch}.intro p{max-width:44ch;margin-left:auto}.screen{background:#050705;line-height:0;display:grid;place-items:center}video{width:100%;max-height:76vh;aspect-ratio:16/9;display:block}button{color:inherit;cursor:pointer;text-align:left;font:inherit;background:none;border:0;padding:0}button:hover,button:focus-visible{color:var(--lime)}.shots{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;margin:1.15rem 0 4rem}button img{width:100%;display:block;aspect-ratio:16/9;opacity:.72;transition:opacity .2s}button:hover img,button[aria-current=true] img{opacity:1}button[aria-current=true] img{outline:2px solid var(--lime);outline-offset:2px}button strong{font-weight:500}time{display:block;margin-top:.7em}article{border-top:1px solid var(--line);padding:3.5rem 0;display:grid;grid-template-columns:1fr 1.6fr;gap:6vw}h2{font-size:clamp(2.45rem,4vw,4rem);margin:.42em 0 .2em}h3{font-size:1.8rem;margin:1.2em 0 .4em}h3:first-child{margin-top:0}article img{width:100%;margin-top:1.4rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#dce5ca;font:14px/1.7 Consolas,monospace;background:#1b2019;padding:1.2em;max-height:60vh;overflow:auto}summary{cursor:pointer;color:var(--lime);padding:1em 0}details{border-top:1px solid var(--line)}footer{border-top:1px solid var(--line);padding:28px 0 42px;color:var(--dim)}.spec{color:var(--dim)}.dot{display:inline-block;width:9px;height:9px;background:var(--lime);border-radius:50%;margin-right:.7em}#player{scroll-margin-top:10px}article>div{min-width:0}
+@media(max-width:800px){.intro,article{grid-template-columns:1fr;gap:.6rem}.intro p{margin-left:0}.shots{grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:2rem}article{padding:2rem 0}header,footer{gap:.5em}small,.mono,time,summary,footer{font-size:11px}article img{margin:.7rem 0 1.5rem}}
+</style>
+<main id="top">
+<header><small><span class="dot"></span>Ant farm &nbsp; / &nbsp; Production notes</small><small class="spec">21 seconds &nbsp; · &nbsp; 24 fps &nbsp; · &nbsp; Stereo</small><a href="#method" class="mono">Implementation ↓</a></header>
+<div class="intro"><h1>Below <em>the Moss</em></h1><p>A worker crosses a twig in the morning light. Beneath it, a colony moves through a maze of chambers. Follow one cocoon on the last few steps to the nursery.</p></div>
+<div class="screen" id="player"><video controls playsinline preload="metadata" aria-label="Below the Moss, a short animated film about an ant colony with music and no dialogue" poster="@POSTER@" src="data:video/mp4;base64,@MOVIE@"></video></div>
+<nav class="shots" aria-label="Play from a shot">@SHOTS@</nav>
+<article id="method"><div><small>01 / Character</small><h2>A step at a time</h2><img src="@ANT@" alt="A worker in profile, with the near legs silhouetted against its body"></div>
+<div><h3>Building the worker</h3><p>The renderer turns a series of radius measurements around a 3D axis to make each shell. Four overlapping sections form the rounded abdomen. A narrower joint connects it to the middle of the body, where six legs attach. Each antenna has a long first segment and eleven shorter links that turn through slightly different angles.</p>
+<h3>Keeping the feet planted</h3><p>The front and rear legs on one side move with the middle leg on the opposite side. The other three legs follow half a cycle later. The stride clock advances with distance, so slowing down also slows the steps.</p>
+<pre>phase = distance / stride_length
+u = fractional_part(phase + group_offset)
+
+0.00 ≤ u &lt; 0.59   Sweep the foot back as the body advances.
+0.59 ≤ u &lt; 1.00   Lift the foot in an arc and swing it forward.</pre>
+<p>The renderer takes the hip and foot positions and solves for the bend in each leg using the lengths of its two main segments. A separate head turn and antenna sweep continue during pauses.</p></div></article>
+<article><div><small>02 / Environment</small><h2>Inside the nest</h2><img src="@NEST@" alt="The colony seen in section, with light falling on tunnels and chambers"></div>
+<div><h3>Routing the colony</h3><p>Three still backgrounds generated with OpenAI’s built-in image generation tool supply the bark, nest and nursery. The cutaway sets the coordinates for fourteen routes. Each passes through a series of hand-placed points, with a cubic curve rounding the bends. Sampling ahead and behind each worker gives its heading.</p>
+<p>In the lower left chamber, a larger queen moves her antennae beside the brood. Seeded variations in worker size, stride phase and spacing break up the lines of traffic. Workers follow assigned routes and can overlap where paths meet.</p>
+<h3>Handing off a cocoon</h3><p>At first the cocoon follows the worker’s jaw. As the head dips, the renderer gradually shifts its position to a fixed point on the ground. The head rises again while the cocoon stays beside the pile. A smaller worker passes in soft focus behind the action.</p></div></article>
+<article><div><small>03 / Finishing</small><h2>Light and sound</h2><img src="@BROOD@" alt="A pale cocoon held between the worker’s mandibles in the nursery"></div>
+<div><h3>From triangles to pixels</h3><p>A custom C# rasterizer tests the depth of each triangle against the surfaces already drawn. Surface normals control highlights and warm backlight. Fine variations in the normals roughen the shell, and short tapered triangles catch light along the silhouette. Soft patches beneath the feet and abdomen approximate contact shadows.</p>
+<p>The camera tracks across each background. The ant geometry is sampled on a 3840 × 2160 grid, then four samples are averaged per output pixel. A subtle vignette, grain and a final fade complete the 504 frames.</p>
+<h3>An original stereo score</h3><p>Python and NumPy synthesize sustained chords from slightly detuned harmonics. Quicker notes ring over them, with low pulses timed to the cuts. Filtered noise gives the forest its air and the nest its tiny clicks. The soundtrack has no spoken dialogue.</p>
+<h3>Delivery</h3><p>The Full HD master uses H.264 video at 1920 × 1080 and 24 frames per second, with 48 kHz stereo AAC audio. This offline page contains a smaller viewing copy and all its stills. The source listings below are embedded too.</p>
+@SOURCES@</div></article>
+</main><footer><span>Below the Moss &nbsp; / &nbsp; Ant farm</span><a href="#top">Back to top ↑</a></footer>
+<script>
+const movie=document.querySelector('video'),buttons=[...document.querySelectorAll('button')];
+for(const b of buttons)b.onclick=()=>{movie.currentTime=Number(b.dataset.start);movie.play();document.querySelector('#player').scrollIntoView({block:'nearest'})};
+function update(){for(const b of buttons)b.setAttribute('aria-current',String(movie.currentTime>=+b.dataset.start&&movie.currentTime<+b.dataset.end))}
+movie.addEventListener('timeupdate',update);update();
+</script></html>

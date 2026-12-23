@@ -1,0 +1,289 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inside the ant farm · Implementation guide</title>
+<style>
+:root{--ink:#26291e;--muted:#59594c;--paper:#f8f5eb;--gold:#ffd486;--line:#d7d2c0;--dark:#1e271e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 "Segoe UI",Arial,sans-serif}
+header{background:radial-gradient(ellipse at 74% 47%,#394435,#19221a 65%);color:var(--paper)}
+.wrap{width:min(1080px,88%);margin:auto}
+.top,.hero,.figcap,footer,.toggles{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.top{padding:22px 0;border-bottom:1px solid #e7e9c62e}
+.kicker,.num,h3,.cap{font-weight:650;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.kicker{color:var(--gold)}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px}
+.top a{font-size:14px;text-decoration:none;border:1px solid #d1dbc46b;padding:6px 16px;border-radius:25px}
+.hero{padding:58px 0 64px;gap:5%}
+h1,h2{font:normal 48px/1.06 Georgia,serif;margin:0;letter-spacing:-.04em}
+h1{font-size:clamp(54px,6vw,88px)}
+h1 em{color:var(--gold)}
+.hero p{font-size:18px;color:#e1e4d7;margin-bottom:0;max-width:520px}
+.demo{flex:0 0 42%;background:#eed59e;border:1px solid #edf6d473;border-radius:50%;position:relative;aspect-ratio:1.65;box-shadow:inset 0 0 52px #a8793959}
+#antDemo{width:100%;display:block}
+.demo button{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);white-space:nowrap}
+button{border-radius:30px;border:1px solid #7e7b63;background:transparent;color:inherit;padding:8px 16px;cursor:pointer;font:500 14px "Segoe UI",Arial}
+button:hover,button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.demo button{color:#332512;border-color:#41351e8c}
+.demo button:hover{color:white}
+main section{padding:55px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr 2.2fr;gap:32px 7%}
+.num{color:#99622a;margin:0 0 13px}
+h2{font-size:clamp(32px,3vw,44px)}
+h3{margin:27px 0 7px;color:#805220}
+p{margin:0 0 15px}
+p:last-child{margin:0}
+code{font: .89em Consolas,monospace;background:#eae5d6;border-radius:4px;padding:1px 4px}
+figure{grid-column:1/-1;margin:0;background:#ece7d8;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+#map{width:100%;display:block;background:#26291e}
+.figcap{padding:18px 24px;flex-wrap:wrap}
+.figcap span{font-size:15px}.toggles{gap:6px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;vertical-align:top;padding:11px 12px 11px 0;border-bottom:1px solid var(--line)}
+th{width:29%;font-weight:600}
+tr:last-child *{border-bottom:0}
+details{margin-top:24px;color:var(--muted);font-size:15px}
+summary{cursor:pointer;color:var(--ink);font-weight:600}
+details p{margin-top:10px}
+footer{padding:32px 0 46px;color:var(--muted);font-size:14px}
+@media(max-width:760px){
+body{font-size:16px}.hero{display:block;padding:36px 0}h1 br{display:block}
+.hero p{font-size:16px}.demo{width:88%;max-width:390px;margin:30px auto 0}.demo button{padding:5px 10px;font-size:12px;bottom:5%}
+main section{display:block;padding:34px 0}h2{margin-bottom:21px}figure{margin-top:22px}.figcap{padding:14px}
+.top{font-size:12px}.top a{padding:5px 10px;font-size:12px;white-space:nowrap}.kicker{font-size:10px}table{font-size:14px}
+}
+</style></head>
+<body>
+<header><div class="wrap">
+<div class="top"><span class="kicker">Ant Farm &nbsp; / &nbsp; Implementation guide</span><a href="index.html">Open simulation ↗</a></div>
+<div class="hero"><div><h1>Inside the <br><em>ant farm</em></h1>
+<p>One set of curves defines the tunnels you see and the routes the workers follow. Trace a seed through the colony, then explore how the browser draws each step.</p></div>
+<div class="demo"><canvas width="900" height="545" id="antDemo" aria-label="Enlarged animated worker with alternating leg groups"></canvas><button id="motion">Pause gait</button></div>
+</div></div></header>
+<main class="wrap">
+<section>
+<div><p class="num">01 &nbsp; / &nbsp; Structure</p><h2>A map for every worker</h2></div>
+<div><p>The farm uses a 1,672 × 941 coordinate system. Its 25 nodes include 12 chambers, two entrances and several junctions and dead ends. The 33 connections include six surface paths.</p>
+<p><code>route()</code> joins hand-placed waypoints with Catmull–Rom curves. It records a running distance along each curve. A worker advances by distance, so a tight bend and a straight stretch take the same time if they have the same length.</p>
+<p>Choose a store below. The highlighted route runs from the feeding site through an entrance and into the destination chamber.</p></div>
+<figure><canvas id="map" width="1672" height="750" aria-label="Plan of the nest with an example route to a seed store"></canvas>
+<figcaption class="figcap"><span id="routeInfo" aria-live="polite"></span><div class="toggles"><button aria-pressed="true" id="left">Left store</button><button aria-pressed="false" id="right">Right store</button></div></figcaption></figure>
+</section>
+<section><div><p class="num">02 &nbsp; / &nbsp; Behavior</p><h2>From seed to store</h2></div>
+<div>
+<p>Of the 96 workers, 22 can collect food, 48 roam the network and 26 stay in assigned chambers. The queen moves subtly in the lower central chamber. Each worker tracks its own position, heading, stride, speed, food and next destination.</p>
+<h3>Choosing a path</h3>
+<p>At startup, repeated relaxation of the two-way edges calculates the shortest remaining distance to each destination. At a junction a forager chooses the edge with the smallest sum of edge length and remaining distance. Roaming workers choose randomly and avoid immediately doubling back when another path is open.</p>
+<h3>Picking up a seed</h3>
+<p><strong>Feed</strong> drops 12 kernels at the central feeding site. A forager reserves an available kernel, walks to it and picks it up. A loaded worker travels at 76% of its usual speed toward one of the two randomly selected stores. The storage count increases on arrival.</p>
+<h3>A check on the count</h3>
+<p>The scene starts with 72 seeds in storage and 16 on the ground. Feed once, choose 4× and watch the counter. Once all deliveries finish, the total should be <strong>100</strong>. During the trip, add the seeds on the ground and those being carried to the stored count to recover the same total.</p>
+</div></section>
+<section><div><p class="num">03 &nbsp; / &nbsp; Rendering</p><h2>Cutting into the soil</h2></div>
+<div>
+<p>The habitat starts as an uninterrupted cross section of earth. <code>excavate()</code> draws overlapping discs along the underground routes and fills irregular chamber outlines on a canvas at twice the world resolution.</p>
+<p>Two passes over this mask estimate each interior pixel’s distance to a wall. Nearby samples darken the ceiling and brighten the lower lip. Noise and the underlying soil color break up the edge. Loose grains and exposed roots finish the surface.</p>
+<p>The browser retains the resulting landscape in memory. Each frame draws the landscape, piles, food, optional paths and ants in sequence. The HTML controls sit above the canvas.</p>
+<details><summary>Habitat artwork and generation prompt</summary><p>The built-in image generation tool produced the static habitat. The original PNG is embedded in the simulation. JavaScript adds the tunnels and inhabitants.</p><p>Photorealistic-natural. Produce a landscape 16:9 high resolution nature macro photo plate for the static environment behind a scientific ant-farm simulation. One full bleed, straight-on, orthographic vertical CUTAWAY slice of real earth with green forest floor along its upper edge. The top 23 percent is ABOVE ground, dreamy very shallow depth of field deep olive-green woodland with a few golden circular bokeh spots, warm morning sunlight streaming from upper right, shady top left. Along the ground line a delicate miniature sunlit landscape in sharp focus: on left tufted bright moss and a few scattered narrow blades of grass, a couple of lovely tiny green clover seedlings with translucent veined leaves, small weathered stones, on right small fern frond and a curled dry rusty oak leaf, empty exposed fine warm sandy brown dirt path through the center. Seen at insect eye level. Lower 77 percent of entire image is an uninterrupted vertical flat cut face of compact medium-dark umber and cinnamon brown natural soil with extremely detailed rough granular texture, subtle sediment variations, here and there a little shale pebble and fine branching root hairs reaching down from the plants, subtly getting darker towards bottom edge. Looks like real earth cut by a spade. No big stones. NO ants, bugs, tunnels, burrows, holes, or cavities yet, absolutely solid dirt all the way to the bottom. No text, no graphic elements, no frames, no glass edges. Luxurious documentary macro photography.</p></details>
+</div></section>
+<section><div><p class="num">04 &nbsp; / &nbsp; Motion</p><h2>Six legs in motion</h2></div>
+<div>
+<p>The worker at the top of this page uses the farm’s drawing routine. Watch the front and rear legs on one side move with the middle leg on the other. The opposite group moves half a cycle later. The stride advances mainly with distance traveled, while the antennae continue to sweep during rests.</p>
+<p>Each ant has a separate head, thorax, narrow waist and banded abdomen. Surface workers appear in profile. Underground, their bodies rotate to face the direction of travel. The queen has a wider thorax and a larger abdomen.</p>
+<p>Up to 300% zoom, the renderer reuses worker poses drawn on demand at four times their base resolution. Beyond that, it draws the geometry directly. The queen always uses the full drawing routine.</p>
+<p><code>requestAnimationFrame</code> schedules each frame. The simulation limits the elapsed interval to 150 milliseconds before applying the speed setting, then divides it into steps of at most 25 milliseconds. This prevents large jumps after a background tab resumes.</p>
+</div></section>
+<section><div><p class="num">05 &nbsp; / &nbsp; Operation</p><h2>Exploring the farm</h2></div>
+<div><p>Open <code>index.html</code> directly in a modern browser. Both pages work offline and contain their own code and assets. Keep them together for the links between them. Reloading starts a fresh colony.</p>
+<table><tbody>
+<tr><th>Playback</th><td>Pause or play with the round button. Space also works when the page has focus. Choose 0.5×, 1×, 2× or 4×.</td></tr>
+<tr><th>Trails</th><td>Show the last 40 sampled positions per worker. Gold marks current carriers and turquoise marks other workers. The paths fade toward their oldest samples.</td></tr>
+<tr><th>Labels</th><td>Toggle names, then select a label to inspect a chamber or entrance. Escape returns to the overview.</td></tr>
+<tr><th>Camera</th><td>Drag to pan. Scroll, pinch or press + and − to zoom. Double-click to magnify a point. Click the percentage or press 0 to reset.</td></tr>
+<tr><th>Small screens</th><td>Drag sideways to reach the outer stores. The dotted line toggles trails and the tag toggles labels.</td></tr>
+</tbody></table>
+<h3>Scope of the model</h3>
+<p>This is an illustrative interpretation of <i>Messor barbarus</i>. The chamber layout and population stay fixed. Brood does not mature, and the model omits consumption, excavation, reproduction and chemical signaling. Trails show recent motion. Workers can overlap in a crowded tunnel, and visible piles stop growing at 110 kernels per store while the count continues.</p>
+</div></section>
+<footer><span>Ant Farm &nbsp; · &nbsp; Canvas 2D</span><a href="#top" onclick="window.scrollTo(0,0);return false">Back to top ↑</a></footer>
+</main>
+<script>
+"use strict";
+const ctx=document.querySelector('#antDemo').getContext('2d'),W=1672,H=941,PI=Math.PI,TAU=2*PI,{sin,cos,hypot,floor,max,min,abs,atan2,sqrt}=Math;
+const clamp=(v,l,h)=>max(l,min(h,v)),mix=(a,b,t)=>a+(b-a)*t;
+function disk(c,x,y,r,fill,ry=r,angle=0){c.beginPath();c.ellipse(x,y,r,ry,angle,0,TAU);c.fillStyle=fill;c.fill()}
+function line(c,x,y,X,Y,color,width){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=color;c.lineWidth=width;c.stroke()}
+
+const nodes={},edges=[],rooms=[];
+function node(id,x,y,w=0,h=0,tilt=0){
+ let n=nodes[id]={id,x,y,w,h,tilt,links:[],items:[]};if(w)rooms.push(n);return n
+}
+node('west',230,248);node('flower',435,250);node('gate',608,241);node('food',823,243);node('door',1099,238);node('oak',1284,239);node('east',1450,240);
+node('a',635,355,63,30,-.09);node('b',1034,363,54,29,.11);
+node('grain',318,430,112,52,-.11);node('silo',1347,431,93,54,.13);
+node('cross',819,483,74,33,.04);node('nursery',516,589,111,55,.1);
+node('brood',1163,585,101,49,-.12);node('queen',843,710,149,73,-.04);
+node('left',226,711,79,38,.06);node('right',1425,713,73,38,-.09);
+node('fork',371,569);node('bend',1290,540);node('base',532,770,52,26,-.16);node('lower',1124,763,55,29,.12);
+node('end1',120,530);node('end2',1536,574);node('end3',350,802);node('end4',1285,811);
+function route(start,end,r,...points){
+ const a=nodes[start],b=nodes[end],p=[a,a],path=[{x:a.x,y:a.y,s:0}];
+ for(let i=0;i<points.length;i+=2)p.push({x:points[i],y:points[i+1]});
+ p.push(b,b);
+ let length=0;
+ for(let i=1;i<p.length-2;i++){
+  const [u,v,w,z]=p.slice(i-1,i+3),steps=Math.ceil(hypot(v.x-w.x,v.y-w.y)/2);
+  for(let j=1;j<=steps;j++){
+   const t=j/steps;
+   function curve(k){return v[k]+.5*t*(w[k]-u[k]+t*(2*u[k]-5*v[k]+4*w[k]-z[k]+t*(3*(v[k]-w[k])+z[k]-u[k])))}
+   const x=curve('x'),y=curve('y'),prev=path[path.length-1];
+   length+=hypot(x-prev.x,y-prev.y);path.push({x,y,s:length})
+  }
+ }
+ let e={a,b,r,path,length};edges.push(e);a.links.push(e);b.links.push(e)
+}
+route('west','flower',0,302,247,372,250);route('flower','gate',0,510,252,554,247);
+route('gate','food',0,690,239,742,244);route('food','door',0,937,240,1030,241);
+route('door','oak',0,1158,239,1228,237);route('oak','east',0,1350,243);
+route('gate','a',15,602,277,619,310);
+route('door','b',14,1085,272,1046,311);
+route('grain','a',15,409,416,485,382,563,376);
+route('b','silo',15,1123,371,1198,408,1253,411);
+route('a','cross',15,706,380,740,428,770,457);
+route('b','cross',15,963,382,913,437,871,453);
+route('grain','fork',14,334,479,366,521);route('fork','nursery',15,429,579);
+route('fork','left',13,336,606,272,625,244,656);
+route('grain','end1',12,228,449,184,481,127,497);
+route('silo','bend',15,1331,488);
+route('bend','brood',15,1234,561);
+route('bend','right',13,1320,586,1375,623,1393,670);
+route('silo','end2',12,1425,458,1482,522,1525,540);
+route('cross','nursery',15,741,499,677,540,603,554);
+route('cross','brood',14,925,494,1002,540,1070,555);
+route('cross','queen',15,850,547,839,585,859,647);
+route('nursery','queen',16,615,611,670,657,734,680);
+route('brood','queen',16,1070,619,1022,662,947,687);
+route('left','base',12,311,704,403,742,457,747);
+route('base','nursery',13,558,722,538,672);
+route('base','queen',13,605,770,683,738);
+route('brood','lower',13,1132,649,1146,713);
+route('lower','queen',14,1034,759,985,732);
+route('right','lower',12,1349,711,1286,744,1190,744);
+route('left','end3',11,260,760,316,779);
+route('lower','end4',11,1207,796);
+
+
+const shell=[];
+for(let kind=0;kind<4;kind++){
+ const g=ctx.createRadialGradient(-.26,-.46,.04,.04,0,1.1);
+ const colors=[['#b19a85','#554238','#231816','#100c0a','#050302'],['#d18c56','#91401e','#53220f','#2c1007','#120803'],['#efb276','#a74b22','#6c2b11','#371607','#160702'],['#b99978','#6d3a26','#3d1e13','#1f0e08','#0d0704']][kind];
+ colors.forEach((s,i)=>g.addColorStop([0,.17,.44,.75,1][i],s));shell.push(g)
+}
+function part(ctx,x,y,w,h,kind,angle=0){
+ ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(w,h);
+ disk(ctx,0,0,1,shell[kind]);ctx.restore()
+}
+function ant(ctx,x,y,angle,size,phase,moving,queen,above,cargo){
+ const c=ctx,swivel=sin(phase*.5)*.055,march=moving?1:0;
+ c.save();c.translate(x,y);c.scale(size,size);
+ c.lineCap='round';c.lineJoin='round';
+ if(above){
+  disk(c,0,3.5,11,'#1e0c064f',1.6);
+  if(cos(angle)<0)c.scale(-1,1);
+  c.translate(0,-2.5+sin(phase*2)*.24*march)
+ }else{
+  c.rotate(angle);
+  for(let i=0;i<14;i++){
+   const blur=i*.2;
+   disk(c,queen?-13:-8.8,1.4,(queen?8.2:4.6)+blur,'#240f0410',(queen?5.1:2.6)+blur);
+   disk(c,1,1.6,7+blur,'#270b030c',2.3+blur)
+  }
+ }
+ for(let s of [-1,1])for(let j=-1;j<=1;j++){
+  const t=phase+((j===0)===(s===1)?PI:0),swing=sin(t)*2.15*march,lift=max(0,cos(t))*1.45*march;
+  const hip=j*1.7,knee=j*5.1+swing*.42,tip=j*(j===-1?10.2:8.7)+swing+(j===0?-1.5:0);
+  const ky=above?-.85+s*.68:s*(4.7+.3*j-lift*.4),ty=above?5.65-lift:s*(7.2-.6*abs(j)-lift);
+  const footX=tip+j*1.8+.32,footY=ty+(above?0:s*.8),tibia=j===-1?ty-s*1.3:ty;
+  if(!above){
+   line(c,hip,s*.8+1.15,knee,ky+1.15,'#2e120741',1.18);
+   line(c,knee,ky+1.15,tip,tibia+.8,'#2e12073a',.89)
+  }
+  line(c,hip,s*.8,knee,ky,'#1d0b05',.96);
+  line(c,hip,s*.8-.22,knee,ky-.16,'#8a4525',.35);
+  line(c,knee,ky,tip,tibia,'#251109',.68);
+  disk(c,knee,ky,.53,'#260e06');disk(c,knee,ky-.25,.22,'#b67a49');
+  line(c,tip,tibia,footX,footY,'#170905',.49);
+  line(c,footX,footY,footX+.55,footY+(above?0:s*.34),'#190902',.28)
+ }
+ const belly=queen?8.6:4.55,bh=queen?5.35:3.05;
+ c.save();c.translate(-4.4-belly,above?-1.4:.28*sin(phase)*march);c.rotate(above?.17:swivel);
+ part(ctx,0,0,belly,bh,0);
+ for(let seg of [-.5,-.1,.34]){
+  c.beginPath();c.moveTo(seg*belly,-bh*.83);c.quadraticCurveTo((seg-.32)*belly,0,seg*belly,bh*.83);c.strokeStyle=queen?'#b57a48a6':'#b5876866';c.lineWidth=.32;c.stroke()
+ }
+ disk(c,-belly*.36,-bh*.51,belly*.19,'#ffedda88',.24,-.2);c.restore();
+ part(ctx,-4.25,0,1.15,1,1);part(ctx,-2.8,0,1,1.1,3);
+ part(ctx,.22,0,queen?3.7:3,queen?3:1.98,1);
+ if(queen){
+  part(ctx,-.42,0,2.6,2.62,3);part(ctx,-.62,-.14,2.04,1.97,3);
+  for(let side of [-1,1])part(ctx,-1,side*2.24,1.22,.53,1,side*.25)
+ }
+ part(ctx,1.8,-.12,1.48,1.86,2);
+ c.translate(5.74,0);c.rotate(swivel*(moving?1:3));
+ for(let s of [-1,1]){
+  const m=sin(phase*.5+s*1.8),k=above?-2.6+s*1.2:s*(3.7+m*.7);
+  c.beginPath();c.moveTo(1,s);c.lineTo(4.2+m*.8,k);c.lineTo(8.6+cos(phase*.5+s),k+(above?m*2:s*m*1.8));c.strokeStyle='#180b04';c.lineWidth=.57;c.stroke();
+  line(c,2,s*1.4,4.2,s*.46,'#100703',.88)
+ }
+ part(ctx,0,0,3.05,above?2.52:2.94,3);
+ for(let s of [-1,1])if(!above||s===-1){
+  disk(c,.3,2.05*s,.83,'#090403',.67);disk(c,.12,2.05*s-.24,.21,'#f7cf99')
+ }
+ 
+ c.restore()
+}
+
+
+const sites=Object.values(nodes),distances={};
+for(const goal of sites){
+ const d=distances[goal.id]={};for(const n of sites)d[n.id]=Infinity;d[goal.id]=0;
+ for(let i=0;i<sites.length;i++)for(const {a,b,length:l} of edges){
+  d[a.id]=min(d[a.id],d[b.id]+l);d[b.id]=min(d[b.id],d[a.id]+l)
+ }
+}
+const other=(edge,n)=>edge.a===n?edge.b:edge.a;
+
+let run=!matchMedia('(prefers-reduced-motion: reduce)').matches,phase=0,last=0;
+const btn=document.querySelector('#motion');
+function demo(t){
+ if(run)phase+=min(60,t-last)*.005;
+ last=t;
+ ctx.clearRect(0,0,900,545);
+ ant(ctx,445,240,.025,21.8,phase,true,false,false,false);
+ if(run)requestAnimationFrame(demo)
+}
+btn.textContent=run?'Pause gait':'Play gait';
+btn.onclick=()=>{run=!run;btn.textContent=run?'Pause gait':'Play gait';if(run)requestAnimationFrame(demo)};
+demo(0);
+function display(goal){
+ const c=document.querySelector('#map').getContext('2d');
+ c.setTransform(1,0,0,1,0,-118);c.clearRect(0,118,W,750);
+ c.lineCap='round';c.lineJoin='round';
+ function paint(e,color,width){
+  c.beginPath();for(let p of e.path)c.lineTo(p.x,p.y);c.lineWidth=width;c.strokeStyle=color;c.stroke()
+ }
+ for(let e of edges)paint(e,'#686950',e.r?e.r*1.5:6);
+ for(let n of rooms)disk(c,n.x,n.y,n.w,'#686950',n.h,n.tilt);
+ for(let n of sites)disk(c,n.x,n.y,7,'#f6e9cd');
+ let n=nodes.food,d=distances[goal],length=d.food,stops=0;
+ while(n.id!==goal&&stops++<sites.length){
+  let e=n.links.find(e=>abs(d[n.id]-e.length-d[other(e,n).id])<.01);
+  paint(e,'#ffce73',12);disk(c,n.x,n.y,13,'#ffce73');n=other(e,n)
+ }
+ disk(c,n.x,n.y,19,'#ffce73');disk(c,n.x,n.y,9,'#30281c');
+ c.fillStyle='#ffda93';c.font='500 39px Segoe UI, Arial';c.textAlign='center';
+ c.fillText('Feeding site',823,198);c.fillText('Seed store',n.x,n.y-85);
+ document.querySelector('#routeInfo').textContent=stops+' connections · '+Math.round(length)+' world units';
+ for(let id of ['left','right'])document.getElementById(id).setAttribute('aria-pressed',String((id==='left')===(goal==='grain')))
+}
+document.querySelector('#left').onclick=()=>display('grain');
+document.querySelector('#right').onclick=()=>display('silo');display('grain');
+</script></body></html>

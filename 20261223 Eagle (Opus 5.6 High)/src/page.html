@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How it was made: The World Through the Eyes of an Eagle</title>
+<style>
+:root{color-scheme:light;--paper:#f2f5f8;--card:#fff;--ink:#17202d;--soft:#51607a;--line:#cbd5e1;--violet:#5a3cc0;--larch:#a86a06;--lake:#0e6f86;--night:#0d131d;--film:Georgia,"Times New Roman",serif;--text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;--mono:"Cascadia Mono",Consolas,ui-monospace,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--text)}
+.w{max-width:1080px;margin:0 auto;padding-left:24px;padding-right:24px}
+h1,h2,h3{font-family:var(--film);font-weight:400;line-height:1.15;text-wrap:balance}
+h1{font-style:italic;font-size:clamp(34px,5.4vw,62px);margin:0 0 16px}
+h2{font-style:italic;font-size:clamp(28px,3.6vw,40px);margin:0 0 14px}
+h3{font-size:21px;margin:30px 0 6px}
+p{margin:0 0 14px;max-width:68ch}
+a{color:var(--violet);text-underline-offset:2px}
+section{padding-top:60px;padding-bottom:12px}
+img{display:block;width:100%;height:auto}
+code,pre{font-family:var(--mono);font-size:14px}
+code{background:#e3e9f1;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--night);color:#dbe5f3;padding:16px 18px;border-radius:8px;overflow-x:auto;line-height:1.55;margin:0 0 16px}
+figure{margin:22px 0 26px}
+figcaption,.note{color:var(--soft);font-size:15px;line-height:1.5;margin-top:9px;max-width:76ch}
+:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+/* the ruler: one field of view, 232.6 degrees, laid across the page */
+.top{background:var(--night);color:#eef3fa}
+.ruler{position:relative;height:50px;background:var(--night);color:#a9b8cd;font-size:12.5px;font-variant-numeric:tabular-nums;overflow:hidden}
+.ruler i{position:absolute;top:0;width:1px;background:#5b6c86}
+.ruler b{position:absolute;top:22px;transform:translateX(-50%);font-weight:400;white-space:nowrap}
+.ruler .bin{position:absolute;top:0;height:6px;background:#8f77f0}
+nav{position:sticky;top:0;z-index:5;background:rgba(242,245,248,.96);border-bottom:1px solid var(--line)}
+nav ul{list-style:none;margin:0 auto;padding:0 24px;max-width:1080px;display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}
+nav ul::-webkit-scrollbar{display:none}
+nav a{display:block;padding:15px 0 13px;color:var(--soft);text-decoration:none;font-size:15px;white-space:nowrap;border-bottom:3px solid transparent}
+nav a:hover{color:var(--ink)}
+nav a.on{color:var(--ink);border-color:var(--violet)}
+.intro{padding-top:38px;padding-bottom:20px}
+.intro p{font-size:19px;color:#c9d6e8;max-width:62ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px 34px;margin:22px 0 14px;padding:0;list-style:none;color:#a9b8cd;font-size:15px}
+.facts b{color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.45}
+th{text-align:left;font-weight:600;color:var(--soft);font-size:14px;border-bottom:2px solid var(--ink);padding:8px 14px 8px 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:11px 16px 11px 0;vertical-align:top}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font-size:13px;font-weight:600;white-space:nowrap;padding:1px 9px;border-radius:20px;border:1.5px solid}
+.tag.m{color:var(--lake)}.tag.e{color:var(--larch)}.tag.a{color:var(--violet)}
+/* two pictures and a movable edge */
+.wipe{position:relative;border-radius:8px;overflow:hidden;background:#000}
+.wipe img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--x,50%))}
+.wipe::after{content:"";position:absolute;top:0;bottom:0;left:var(--x,50%);width:2px;background:#fff}
+.wipe span{position:absolute;top:12px;background:rgba(13,19,29,.78);color:#fff;font-size:14px;padding:3px 11px;border-radius:20px}
+.wipe span:nth-of-type(1){left:12px}.wipe span:nth-of-type(2){right:12px}
+input[type=range]{width:100%;accent-color:var(--violet);height:30px;margin:4px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start}
+.two>*{min-width:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px 22px}
+.row{display:grid;grid-template-columns:74px 1fr 46px;gap:12px;align-items:center;font-size:15px}
+.row output,.read{font-variant-numeric:tabular-nums}
+.sw{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:14px 0 8px;border-radius:6px;overflow:hidden}
+.sw div{height:92px}
+.swl{display:grid;grid-template-columns:1fr 1fr;font-size:14.5px;color:var(--soft)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:5px 15px;cursor:pointer}
+button:hover{border-color:var(--soft)}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--text)}
+.stack img{border-radius:8px}
+.stack img[hidden]{display:none}
+.shots{display:grid;grid-template-columns:repeat(2,1fr);gap:26px 28px;margin:20px 0}
+.shots figure{margin:0}.shots img,.r{border-radius:8px}
+.shots b{font-weight:600;color:var(--ink)}
+.read{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:10px;font-size:14px;color:var(--soft)}
+.read b{display:block;font-size:22px;color:var(--ink);font-weight:600;line-height:1.3}
+.snd{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 30px;margin:20px 0}
+.snd p{font-size:15.5px;margin:0 0 7px}
+audio{width:100%;height:38px;display:block}
+ul.l{padding-left:20px;max-width:72ch;margin:0 0 14px}ul.l li{margin-bottom:8px}
+footer{margin-top:50px;padding:30px 0 50px;border-top:1px solid var(--line);color:var(--soft);font-size:15px}
+@media (max-width:760px){thead{display:none}tr,td{display:block}tr{border-bottom:1px solid var(--line);padding:12px 0}td{border:0;padding:3px 0}td:nth-child(2)::before{content:"In the film: ";font-weight:600}td br{display:none}.wipe span{font-size:12px;padding:2px 8px}body{font-size:16px}.two,.shots,.snd{grid-template-columns:minmax(0,1fr)}.read{grid-template-columns:repeat(3,1fr)}section{padding-top:46px}.w{padding-left:18px;padding-right:18px}.ruler b.o{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+ <img src="{{fig:n12:1920}}" alt="The valley as the eagle sees it: a view 233 degrees wide, black at the edges and along the top, with a wingtip on each side" width="1920" height="1080">
+ <div class="ruler" id="ruler" role="img" aria-label="Degree scale: the picture covers 116 degrees to each side of straight ahead. The 31 degrees in the middle are seen by both eyes."></div>
+ <div class="w intro">
+  <h1>The world through the eyes of an eagle: how it was made</h1>
+  <p>The scale above belongs to the picture. A golden eagle sees 233° at once, and this frame shows all of it. The film is built that way throughout: take a measurement of a real eagle’s eye, then find a way to make a person see it.</p>
+  <ul class="facts"><li><b>89 s</b> of film</li><li><b>1920 × 1080</b>, 60 frames a second</li><li><b>5,327</b> frames</li><li><b>8</b> shots, one flight</li><li><b>No</b> footage, photos, 3D models or sound samples</li></ul>
+ </div>
+</header>
+<nav aria-label="Sections"><ul>
+ <li><a href="#facts">Facts</a></li><li><a href="#colour">Colour</a></li><li><a href="#field">Field of view</a></li><li><a href="#sharp">Sharpness</a></li><li><a href="#dive">The dive</a></li><li><a href="#land">Landscape</a></li><li><a href="#life">Forest and animals</a></li><li><a href="#frame">One frame</a></li><li><a href="#sound">Sound</a></li><li><a href="#shots">Shots</a></li><li><a href="#checks">Checks and limits</a></li><li><a href="#build">Rebuild</a></li></ul></nav>
+<main>
+<section id="facts" class="w">
+ <h2>What was measured, and what you see</h2>
+ <p>Each row starts from a published number. The last column says how far to trust the picture: some follow a measurement of golden eagles directly, some borrow from another species, and some had to be invented, because nobody knows what an eagle experiences.</p>
+ <div class="scroll"><table>
+ <thead><tr><th>In the real bird</th><th>In the film</th><th>Basis</th></tr></thead><tbody>
+ <tr><td>With its eyes turned forward, a golden eagle sees 232.6° around, 31° of it with both eyes. 127° behind the head is blind. <a href="#s1">[1]</a></td><td>The view widens from 86° to exactly 232.6° at take-off. Whatever lies outside is black.</td><td><span class="tag m">Golden eagle</span></td></tr>
+ <tr><td>A heavy brow makes the area above the head blind, more so than in the bald eagle. <a href="#s1">[1]</a></td><td>A dark, soft arch hangs over every wide view. Its exact shape is my drawing.</td><td><span class="tag m">Golden eagle</span></td></tr>
+ <tr><td>Four kinds of colour cone, most sensitive near 414, 477, 496 and 568 nm. The lens and cornea block most light below 383 nm. <a href="#s1">[1]</a></td><td>All light is computed in four bands. The fourth, violet, is given a visible tint. No ultraviolet glow, and no glowing urine trails.</td><td><span class="tag m">Golden eagle</span><br><span class="tag a">Tint invented</span></td></tr>
+ <tr><td>Two foveas in each eye: a central one looking sideways and a second one nearer the front. <a href="#s1">[1]</a> In birds of prey the deep one points about 45° to the side. <a href="#s2">[2]</a></td><td>A round lens of sharpness opens to the left of the flight line, on the prey.</td><td><span class="tag m">Golden eagle</span><br><span class="tag e">Angle: other raptors</span></td></tr>
+ <tr><td>A wedge-tailed eagle told apart 132 to 143 stripes per degree. <a href="#s3">[3]</a> A person manages about 60.</td><td>The lens shows the same marmot twice, first blurred to the human limit and then to 140.</td><td><span class="tag e">Close relative</span></td></tr>
+ <tr><td>Yellow-orange oil drops sit in the cones around the central fovea. <a href="#s1">[1]</a></td><td>Inside the lens, blue haze is held back a little.</td><td><span class="tag m">Golden eagle</span><br><span class="tag a">Strength invented</span></td></tr>
+ <tr><td>A bird that keeps its sharp sideways view on the prey, without turning its head, has to fly a curve. Falcons do. <a href="#s2">[2]</a></td><td>The dive is a curve with the prey 38° to 45° to the left for the first 10 seconds.</td><td><span class="tag e">Other raptors</span></td></tr>
+ <tr><td>Birds hold their heads level while the body banks.</td><td>In the thermal the wings tilt 26° and the horizon does not move at all.</td><td><span class="tag e">Birds in general</span></td></tr>
+ <tr><td>Golden eagles climbed 1.8 m/s on average in thermals <a href="#s4">[4]</a>, and one tracked bird circled 30 to 40 m wide in 22 s <a href="#s5">[5]</a>.</td><td>One turn takes 20.6 s and climbs at 2.6 m/s, on a circle 76 m wide. That is a wide, strong thermal.</td><td><span class="tag e">Adjusted for the picture</span></td></tr>
+ <tr><td>About 2 in 10 of 115 recorded attacks succeeded in one study. <a href="#s6">[6]</a></td><td>The marmot escapes.</td><td><span class="tag m">Golden eagle</span></td></tr>
+ </tbody></table></div>
+</section>
+
+<section id="colour" class="w">
+ <h2>A fourth colour, on a screen that has three</h2>
+ <p>Your screen makes red, green and blue. An eagle has a fourth kind of cone, for violet. The renderer therefore carries four numbers for every ray of light, for bands near 610, 540, 465 and 414 nm. Sun, sky, haze, rock, larch needles and feathers all have a violet value of their own.</p>
+ <p>Only the last step turns four into three. For a human eye the violet number is dropped. For the eagle, light with more violet than blue is pushed towards purple, and light with less is pushed towards gold. That is why the sky shifts and the larches glow after the blink. No screen can show the real sensation, so this is a translation.</p>
+ <figure>
+  <div class="wipe" data-wipe><img src="{{fig:eye0:1280}}" alt="Mountain view in ordinary human colours" width="1280" height="720"><img src="{{fig:eye1:1280}}" alt="The same view with violet made visible: the sky leans to purple" width="1280" height="720"><span>Human</span><span>Eagle</span></div>
+  <input type="range" min="0" max="100" value="50" aria-label="Move the edge between the human and the eagle picture">
+  <figcaption>The same moment of shot 1, rendered twice. Only the last step differs.</figcaption>
+ </figure>
+ <div class="two">
+  <div><h3>Mix a light yourself</h3><p>These two patches use the same arithmetic as the film, including the white balance and the film-like contrast curve. Set blue and violet far apart to see what the eagle version adds.</p>
+   <div class="btns" id="pre"></div></div>
+  <div class="panel"><div id="bands"></div><div class="sw"><div id="swh"></div><div id="swe"></div></div><div class="swl"><span>Human</span><span>Eagle</span></div></div>
+ </div>
+</section>
+
+<section id="field" class="w">
+ <h2>Bending 233 degrees onto a flat screen</h2>
+ <div class="two">
+  <div>
+   <p>A graphics chip can only draw flat pictures, and a flat picture cannot reach even 180°. For wide views the renderer draws the world three times, straight ahead and to each side, and then bends the three pictures into one panorama.</p>
+   <p>Narrow views use an ordinary flat perspective. While the view opens in shot 2, one slides into the other, so there is no visible switch. The panorama is shifted, never tilted. A tilted one would curve the horizon.</p>
+   <p>Eagles can also turn their eyes. The buttons show both measured positions. The film uses the first one.</p>
+   <div class="btns" id="eyes"><button aria-pressed="true">Eyes turned forward</button><button aria-pressed="false">Eyes turned outward</button></div>
+  </div>
+  <div class="panel"><svg id="fov" viewBox="0 0 420 400" role="img" aria-label="The eagle’s field of view from above"></svg><p class="note" id="fovt" style="margin-bottom:0"></p></div>
+ </div>
+ <h3>Lids as cuts</h3>
+ <p>Birds have a third eyelid, a milky skin that sweeps sideways across the eye. It does the work of film editing here: all four cuts hide behind one stroke of it, and another stroke marks the moment when human colour becomes eagle colour. The other three joins, from the search through the dive and the strike to the escape, are continuous. Position and direction match on both sides. The dark red at the very start and end is the ordinary lower lid.</p>
+</section>
+
+<section id="sharp" class="w">
+ <h2>A lens of sharpness</h2>
+ <p>The film cannot give you sharper eyes, so it enlarges what the fovea looks at until your own eyes can follow. The middle of the circle is an even magnification, up to 240 times. Towards the rim it is squeezed back to normal size, so nothing is hidden and nothing is cut out.</p>
+ <p>Both pictures below are blurred to a limit. The first loses stripes finer than about 60 per degree, the limit usually given for people. The second does the same at 140, the figure for a wedge-tailed eagle. The marmot is 620 metres away.</p>
+ <figure>
+  <div class="wipe" data-wipe><img src="{{fig:hum:1280}}" alt="In the lens, the marmot is a brown smear" width="1280" height="720"><img src="{{fig:eag:1280}}" alt="In the lens, the marmot has a head, a body and a burrow behind it" width="1280" height="720"><span>A person’s limit</span><span>An eagle’s limit</span></div>
+  <input type="range" min="0" max="100" value="26" aria-label="Move the edge between the human and the eagle limit">
+  <figcaption>Even for an eagle the marmot is small and soft at this distance. That is the honest result, and the reason it has to come closer.</figcaption>
+ </figure>
+ <p>The magnified part is not an enlarged picture. The world is drawn again through one or two much narrower views, with its own level of detail. The blur comes from pointing each of the many sub-pictures of a frame in a slightly different direction, which is how a real optical blur adds up.</p>
+</section>
+
+<section id="dive" class="w">
+ <h2>A dive on a curve</h2>
+ <p>Vance Tucker noticed a problem for falcons. Their sharpest sight points sideways, but a turned head costs speed. A curved path solves it: the bird keeps its head straight and the prey stays in the sideways view. The film’s dive is worked out backwards from that rule. The distance and the height above the prey are given, and the direction of flight follows from holding the prey to the side. In the last 330 m the angle shrinks and the bird turns to face its target.</p>
+ <figure class="panel">
+  <div class="two" style="gap:20px"><svg id="dtop" viewBox="0 0 460 420" role="img" aria-label="The dive from above"></svg><svg id="dside" viewBox="0 0 460 420" role="img" aria-label="The dive from the side"></svg></div>
+  <input type="range" id="dt" min="0" max="152" value="70" aria-label="Time along the dive">
+  <div class="read" id="dr"></div>
+  <figcaption>The real path of shot 5, read from the film’s own code. Violet: line of flight. Gold: line of sight.</figcaption>
+ </figure>
+ <p>The top speed is 68 m/s, or 245 km/h. Numbers like this are often repeated for golden eagles, but I found no careful measurement behind them. Treat it as a film speed.</p>
+</section>
+
+<section id="land" class="w">
+ <h2>A valley cut by rivers that never ran</h2>
+ <p><code>world.mjs</code> grows the landscape from one number, so it comes out the same each time. It takes about a minute.</p>
+ <div class="btns" id="lb"><button aria-pressed="true">1. Rivers</button><button aria-pressed="false">2. Valley floors</button><button aria-pressed="false">3. Up close, before rain</button><button aria-pressed="false">4. After rain</button></div>
+ <figure class="stack" id="ls" style="margin-top:8px">
+  <img class="r" src="{{map:t1}}" alt="Shaded map of mountains with branching valleys" width="1100" height="618"><img class="r" hidden src="{{map:t2}}" alt="The same map with flat valley floors, a long lake and a river" width="1100" height="618"><img class="r" hidden src="{{map:t3a}}" alt="Close map of a mountain spur, smooth" width="1100" height="618"><img class="r" hidden src="{{map:t3b}}" alt="The same spur covered in fine gullies, with a flat meadow" width="1100" height="618">
+  <figcaption id="lc"></figcaption>
+ </figure>
+ <p>On screen the ground is a grid that gets finer near the eye. Its points slide smoothly from one level to the next, so the terrain never jumps. Grass, turf, scree, rock and snow follow slope, height, wetness and light. Clouds, their shadows on the ground, the haze and the reflections in the lake use the same sun, 30° high.</p>
+</section>
+
+<section id="life" class="w">
+ <h2>Forest and animals</h2>
+ <p>The valley holds <b><span id="trees">837,144</span></b> spruces and larches. Each has its own place, height, turn and tint. A tree close to the eye has hundreds of triangles and a far one has ten. A hard switch between them would pop, so chance decides: near a limit, each sub-picture of a frame draws one version or the other, and the average is a smooth blend.</p>
+ <div class="shots">
+  <figure><img src="{{still:62.6:960:1100,619,430,40}}" alt="The marmot standing by its burrow in the grass" width="960" height="540"><figcaption><b>Marmot.</b> The body is a mathematical formula for a distance, turned into a surface once at the start. The fur is that surface drawn again and again, a little further out each time, with only the hairs left standing.</figcaption></figure>
+  <figure><img src="{{still:64.2:960:1100,619,410,200}}" alt="The eagle’s two yellow feet with black claws reaching over the burrow" width="960" height="540"><figcaption><b>Feet.</b> Golden eagles have feathers right down to the toes. The leg feathers use the fur method with longer, flatter hairs.</figcaption></figure>
+  <figure><img src="{{still:23.6:960}}" alt="A second eagle circling in front of the mountains" width="960" height="540"><figcaption><b>Second eagle.</b> Wings and tail are built from single feathers that bend and spread. The eagle’s own wingtips at the edge of the view use the same feathers.</figcaption></figure>
+  <figure><img src="{{still:78.4:960}}" alt="Low flight over the turquoise lake" width="960" height="540"><figcaption><b>Lake.</b> Three layers of small waves reflect the sky and the real mountains around it. The colour is that of water with fine rock flour from a glacier.</figcaption></figure>
+ </div>
+</section>
+
+<section id="frame" class="w">
+ <h2>One frame is {{N}} pictures</h2>
+ <p>Each film frame is the average of <b>{{N}} complete pictures</b>, depending on the shot. Each one is taken at a slightly different moment and shifted by a fraction of a pixel. That one habit gives soft edges, motion blur, the blend between levels of detail and the blur of the eye, all at once.</p>
+ <div class="btns" id="nb"><button aria-pressed="true">1 picture</button><button aria-pressed="false">4 pictures</button><button aria-pressed="false">12 pictures</button></div>
+ <figure class="stack" id="ns" style="margin-top:8px"><img src="{{fig:n1:1120:280,140,1640,310}}" alt="Enlarged detail from one picture: jagged and grainy" width="1120" height="560"><img hidden src="{{fig:n4:1120:280,140,1640,310}}" alt="Average of four: smoother" width="1120" height="560"><img hidden src="{{fig:n12:1120:280,140,1640,310}}" alt="Average of twelve: clean" width="1120" height="560"><figcaption>A small part of the opening frame of this page, enlarged four times. Look at the edges of the feathers.</figcaption></figure>
+ <p>The landscape, the renderer and the film are about 900 dense lines of plain JavaScript and shader code that use WebGL2, the graphics interface every browser has. A hidden Chrome window draws the frames, and ffmpeg packs them. Nothing had to be installed for it. On this computer’s built-in graphics (Intel Iris Xe) the film took {{TIME}}.</p>
+</section>
+
+<section id="sound" class="w">
+ <h2>Sound from arithmetic</h2>
+ <p><code>src/sound.py</code> makes everything with numpy. There are no recordings. It reads the speed, height and eyelid position of every frame from the film’s own code, so the wind rises exactly when the picture gets faster. The clips below are single layers, made louder than they are in the film.</p>
+ <div class="snd">
+  <div><p><b>Wind.</b> Noise that gets louder and brighter with speed. End of the dive, then slow motion.</p><audio controls preload="none" src="{{layer:wind:53:9}}"></audio></div>
+  <div><p><b>Wings.</b> One heavy sweep for each downward stroke. The launch in shot 2.</p><audio controls preload="none" src="{{layer:wings:11.8:4}}"></audio></div>
+  <div><p><b>Calls.</b> The second eagle’s thin yelps, answered by the valley.</p><audio controls preload="none" src="{{layer:call:23:6}}"></audio></div>
+  <div><p><b>Marmot.</b> One warning whistle, slowed and lowered with the picture.</p><audio controls preload="none" src="{{layer:call:60.8:5}}"></audio></div>
+  <div><p><b>Lake.</b> Ripples: noise, and about 150 tiny bubbles.</p><audio controls preload="none" src="{{layer:lake:78:7}}"></audio></div>
+  <div><p><b>Music.</b> Three voices for the three colours you see. At the blink a fourth joins, for violet.</p><audio controls preload="none" src="{{layer:music:14.6:12}}"></audio></div>
+ </div>
+</section>
+
+<section id="shots" class="w">
+ <h2>The eight shots</h2>
+ <div class="shots">
+  <figure><img src="{{still:6.4:960}}" alt="View from the perch" width="960" height="540"><figcaption><b>1. Waking, 0:00.</b> The eye opens in human colour. One stroke of the third eyelid brings in violet.</figcaption></figure>
+  <figure><img src="{{still:18:960}}" alt="The full field of view after launch" width="960" height="540"><figcaption><b>2. Launch, 0:11.</b> The view opens to 233° in under four seconds.</figcaption></figure>
+  <figure><img src="{{still:28:960}}" alt="Circling in rising air" width="960" height="540"><figcaption><b>3. Rising air, 0:20.</b> The wings bank and the head stays level.</figcaption></figure>
+  <figure><img src="{{still:42.4:960}}" alt="The lens of sharpness on a distant marmot" width="960" height="540"><figcaption><b>4. Searching, 0:31.</b> The lens opens on something 620 m away.</figcaption></figure>
+  <figure><img src="{{still:54:960}}" alt="Diving with the lens on the prey" width="960" height="540"><figcaption><b>5. The dive, 0:44.</b> 700 m of curve in 15 seconds.</figcaption></figure>
+  <figure><img src="{{still:63.6:960}}" alt="The strike, slowed down" width="960" height="540"><figcaption><b>6. The strike, 1:00.</b> The last 36 m, stretched to almost seven seconds.</figcaption></figure>
+  <figure><img src="{{still:71.4:960}}" alt="Flying off over the edge of the meadow" width="960" height="540"><figcaption><b>7. Missed, 1:07.</b> Over the edge, and the ground falls away.</figcaption></figure>
+  <figure><img src="{{still:83.4:960}}" alt="Low over the lake towards the light" width="960" height="540"><figcaption><b>8. Home, 1:15.</b> Three metres above the lake, until the eye closes.</figcaption></figure>
+ </div>
+</section>
+
+<section id="checks" class="w">
+ <h2>Checks and limits</h2>
+ <h3>What was checked</h3>
+ <ul class="l">{{CHECKED}}</ul>
+ <h3>What to doubt</h3>
+ <ul class="l">
+  <li>Nobody listened to the sound while it was made, and nobody watched the film in real time. I checked levels, a frequency picture and timing against the shots, and I looked at still frames.</li>
+  <li>Several papers could be read only as summaries. They are marked in the list below.</li>
+  <li>The 140 stripes per degree come from a wedge-tailed eagle, not a golden eagle, and from very few birds.</li>
+  <li>Eagles may also see faster motion than we do. That is measured in falcons and a hawk, not in eagles, so the film claims nothing about it. The slow motion is only for you.</li>
+  <li>The valley is invented. So are the marmots’ behaviour, the timing of the hunt, and everything about what it feels like.</li>
+  <li>The eagle’s own beak is not drawn, though part of it probably lies in its view.</li>
+ </ul>
+</section>
+
+<section id="build" class="w">
+ <h2>Make it again</h2>
+ <p>You need Node, Python with numpy and Pillow, ffmpeg, and Chrome. <code>WORKDIR</code> is any folder outside the project, with about 3 GB free.</p>
+<pre>node world.mjs WORKDIR            # the landscape, about a minute
+node render.mjs film WORKDIR 12   # every frame; run it again to resume
+node render.mjs events WORKDIR    # flight data for the sound
+STEMS=1 python src/sound.py WORKDIR
+node render.mjs final WORKDIR 95  # joins picture and sound, under 95 MB
+node page.mjs WORKDIR             # this page</pre>
+ <h3>Sources</h3>
+ <ul class="l" style="font-size:15.5px">
+  <li id="s1">[1] Fernández-Juricic and others, final report DE-EE0007882, Purdue University and US Department of Energy, 2020. <a href="https://www.osti.gov/biblio/1671330">osti.gov/biblio/1671330</a>. Read in full text. Golden eagle eyes: field of view, colour cones, foveas.</li>
+  <li id="s2">[2] Tucker, “The deep fovea, sideways vision and spiral flight paths in raptors”, <i>Journal of Experimental Biology</i> 203, 3745, 2000. Summary only.</li>
+  <li id="s3">[3] Reymond, “Spatial visual acuity of the eagle <i>Aquila audax</i>”, <i>Vision Research</i> 25, 1985. Summary only.</li>
+  <li id="s4">[4] Lanzone and others, 2012, golden eagle flight and wind energy. <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3440984/">PMC3440984</a>.</li>
+  <li id="s5">[5] Garstang and others, 2022, one golden eagle in a thermal. <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9179650/">PMC9179650</a>.</li>
+  <li id="s6">[6] About 20% of 115 attempts in Idaho, as quoted in later studies. Another study found 23 to 30.5% on small mammals (Collopy 1983). I did not read the original papers.</li>
+  <li>Lind and others, 2013: ultraviolet matters little to birds of prey, so vole trails are unlikely to guide them. Summary only.</li>
+  <li>Potier and others, 2018 and 2020: blind areas and speed of vision in birds of prey. Summaries only.</li>
+ </ul>
+</section>
+</main>
+<footer><div class="w">Made by Claude (Opus 5.6) in Claude Code, December 2026. This page is one file and works offline. The links above are the only things that lead to the internet.</div></footer>
+<script id="data" type="application/json">{{json}}</script>
+<script>
+const $ = s => document.querySelector(s), D = JSON.parse($('#data').textContent), el = (n, a = {}, t) => { const e = document.createElementNS('http://www.w3.org/2000/svg', n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; return e; };
+$('#trees').textContent = D.trees.toLocaleString('en');
+// degree scale
+{ const r = $('#ruler'), F = 232.6, x = d => (d + F / 2) / F * 100; r.insertAdjacentHTML('beforeend', `<div class="bin" style="left:${x(-15.7)}%;width:${31.4 / F * 100}%"></div>`); for (let d = -115; d <= 115; d += 5) r.insertAdjacentHTML('beforeend', `<i style="left:${x(d)}%;height:${d % 45 ? d % 15 ? 6 : 11 : 18}px"></i>`); for (const [d, t, o] of [[-90, '90° left', 0], [-45, '45°', 1], [0, 'straight ahead', 0], [45, '45°', 1], [90, '90° right', 0]]) r.insertAdjacentHTML('beforeend', `<b class="${o ? 'o' : ''}" style="left:${x(d)}%">${t}</b>`); }
+// navigation
+{ const L = [...document.querySelectorAll('nav a')], S = L.map(a => $(a.getAttribute('href'))), bar = $('nav ul'); let last = null; const f = () => { let k = 0; S.forEach((s, i) => { if (s.getBoundingClientRect().top < 130) k = i; }); if (innerHeight + scrollY > document.body.scrollHeight - 4) k = L.length - 1; if (L[k] === last) return; last = L[k]; L.forEach(a => { a.classList.toggle('on', a === last); a === last ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }); bar.scrollLeft = last.offsetLeft - bar.offsetLeft - 60; }; addEventListener('scroll', f, { passive: true }); f(); }
+document.querySelectorAll('[data-wipe]').forEach(w => { const i = w.nextElementSibling, f = () => w.style.setProperty('--x', i.value + '%'); i.oninput = f; f(); });
+const choose = (box, f) => { const B = [...$(box).children]; B.forEach((b, i) => b.onclick = () => { B.forEach((c, j) => c.setAttribute('aria-pressed', i === j)); f(i); }); f(0); };
+const stack = (box, i) => $(box).querySelectorAll('img').forEach((m, j) => m.hidden = i !== j);
+choose('#nb', i => stack('#ns', i));
+const LT = ['24 km across. Rock rises while rivers cut into it, over and over, first on a coarse grid of 256 cells, then 512, then 1024. Each river’s cutting power grows with the area it drains. This makes ridges and side valleys fall into place by themselves.', 'Rubble fills the valley floors. The main valley gets a lake, gravel flats and a winding river.', '3.6 km across, around the spur where the film happens, on the coarse grid.', 'The central 10 km square is refined to 5 m cells. Ridges and rock bands are added, then 1.5 million raindrops run downhill, each picking up soil where it is fast and dropping it where it is slow. The small flat patch is the marmots’ meadow, placed by hand.'];
+choose('#lb', i => { stack('#ls', i); $('#lc').textContent = LT[i]; });
+// the film's own colour arithmetic
+{ const agx = v => { const m = (a, v) => [0, 1, 2].map(i => a[i] * v[0] + a[i + 3] * v[1] + a[i + 6] * v[2]); v = m([.842479, .0423282, .0423757, .0784336, .878468, .0784336, .0792237, .0791661, .879142], v).map(x => Math.min(1, Math.max(0, (Math.log2(Math.max(x, 1e-6)) + 12.47393) / 16.5))).map(x => { const a = x * x, b = a * a; return 15.5 * b * a - 40.14 * b * x + 31.96 * b - 6.868 * a * x + .4298 * a + .1191 * x - .00232; }).map(x => Math.max(0, x)); const l0 = v[0] * .2126 + v[1] * .7152 + v[2] * .0722; const s = v.map(x => Math.pow(x, 1.34)).map(x => l0 + 1.32 * (x - l0)); return m([1.19688, -.0528969, -.0529716, -.0980209, 1.1519, -.0980434, -.0990297, -.0989612, 1.15107], s).map(x => Math.min(1, Math.max(0, x))); };
+  const show = (c, eye) => { c = [c[0] * .9, c[1], c[2] * 1.23, c[3] * 1.8]; let r = c.slice(0, 3); if (eye) { const v = c[3] - c[2], p = Math.max(v, 0), n = Math.min(v, 0), L = (c[0] + c[1]) / 2; r = [r[0] + p * .21 - n * .30, r[1] - p * .025 - n * .05, r[2] + p * .12 + n * .28].map(x => Math.max(0, L + (x - L) * 1.16)); } return 'rgb(' + agx(r.map(x => x * 1.1)).map(x => Math.round(x * 255)) + ')'; };
+  const names = ['Red', 'Green', 'Blue', 'Violet'], box = $('#bands'), I = names.map(n => { const r = document.createElement('label'); r.className = 'row'; r.innerHTML = `<span>${n}</span><input type="range" min="0" max="200"><output></output>`; box.append(r); return r.querySelector('input'); });
+  const draw = () => { const c = I.map(i => i.value / 100); I.forEach(i => i.nextElementSibling.textContent = (i.value / 100).toFixed(2)); $('#swh').style.background = show(c, 0); $('#swe').style.background = show(c, 1); }; I.forEach(i => i.oninput = draw);
+  const set = v => { v.forEach((x, i) => I[i].value = x * 100); draw(); };
+  for (const [n, v] of [['Shaded blue sky', [.26, .36, .57, .52]], ['Golden larch', [1.52, .70, .08, .03]], ['Grey stone in sun', [.73, .65, .51, .34]], ['Pure violet light', [0, 0, .25, 1.4]], ['Blue without violet', [.1, .25, .8, .05]]]) { const b = document.createElement('button'); b.textContent = n; b.onclick = () => set(v); $('#pre').append(b); } set([.26, .36, .57, .52]); }
+// field of view from above
+{ const s = $('#fov'), C = [210, 205], R = 170, pt = (d, r = R) => { const a = (d - 90) * Math.PI / 180; return [C[0] + Math.cos(a) * r, C[1] + Math.sin(a) * r]; }, wedge = (a, b, r = R) => { const p = pt(a, r), q = pt(b, r); return `M${C}L${p}A${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${q}Z`; };
+  const modes = [{ r: [-15.7, 116.3], l: [-116.3, 15.7], t: 'Together the eyes cover 232.6°. The brighter part, 31.4°, is seen by both. 127.4° behind the head is blind.' }, { r: [3.05, 139.05], l: [-139.05, -3.05], t: 'Each eye covers 136°. The fields no longer meet: 6° straight ahead is blind, but the blind area behind shrinks to 82°.' }];
+  choose('#eyes', i => { const m = modes[i]; s.replaceChildren(); s.append(el('circle', { cx: C[0], cy: C[1], r: R, fill: '#1a2433' }), el('path', { d: wedge(...m.r), fill: '#7d63dd', opacity: .62 }), el('path', { d: wedge(...m.l), fill: '#7d63dd', opacity: .62 }));
+    s.append(el('path', { d: `M${C[0]} ${C[1] - 38}q10 6 13 16q18 8 17 30q-2 24 -14 44h-32q-12 -20 -14 -44q-1 -22 17 -30q3 -10 13 -16z`, fill: '#8a5a2b', stroke: '#fff', 'stroke-width': 2 }), el('path', { d: `M${C[0] - 9} ${C[1] - 20}L${C[0]} ${C[1] - 44}L${C[0] + 9} ${C[1] - 20}Z`, fill: '#e2b23c', stroke: '#fff', 'stroke-width': 1.5 }));
+    for (const q of [-1, 1]) s.append(el('circle', { cx: C[0] + q * 21, cy: C[1] - 6, r: 5, fill: '#17202d', stroke: '#f3c64e', 'stroke-width': 2 }));
+    const T = (d, r, t, c = '#17202d') => { const p = pt(d, r); s.append(el('text', { x: p[0], y: p[1] + 5, 'text-anchor': 'middle', 'font-size': 14, fill: c }, t)); }; T(0, 186, 'ahead'); T(180, 118, 'blind', '#c5d0df'); T(74, 122, i ? '136°' : '116°', '#fff'); T(-74, 122, i ? '136°' : '116°', '#fff'); if (!i) T(0, 130, '31°', '#fff'); $('#fovt').textContent = m.t; }); }
+// the dive
+{ const V = D.dive, top = $('#dtop'), side = $('#dside'), n = V.length, ex = a => [Math.min(...a), Math.max(...a)], X = ex(V.map(v => v[1]).concat(0)), Z = ex(V.map(v => v[3]).concat(0)), k = Math.min(380 / (X[1] - X[0]), 330 / (Z[1] - Z[0])), px = v => [40 + (v[1] - X[0]) * k, 62 + (v[3] - Z[0]) * k], gd = V.map(v => Math.hypot(v[1], v[3])), G = Math.max(...gd), ks = Math.min(380 / G, 300 / 345), ps = (v, i) => [430 - gd[i] * ks, 380 - v[2] * ks];
+  const M = px([0, 0, 0, 0]), N = [430, 380], base = (s, P, m, t) => { s.append(el('text', { x: 14, y: 26, 'font-size': 15, 'font-weight': 600, fill: '#17202d' }, t), el('polyline', { points: P.map(p => p.map(q => q.toFixed(1))).join(' '), fill: 'none', stroke: '#5a3cc0', 'stroke-width': 3 }), el('circle', { cx: m[0], cy: m[1], r: 6, fill: '#a86a06' })); };
+  const A = V.map(px), B = V.map(ps); base(top, A, M, 'From above'); base(side, B, N, 'From the side'); side.append(el('line', { x1: 14, y1: 387, x2: 446, y2: 387, stroke: '#94a3b8' })); top.append(el('text', { x: M[0] + 12, y: M[1] + 5, 'font-size': 14, fill: '#17202d' }, 'marmot')); side.append(el('text', { x: 430, y: 408, 'text-anchor': 'middle', 'font-size': 14, fill: '#17202d' }, 'marmot'));
+  { const s = 100 * k; top.append(el('line', { x1: 14, y1: 408, x2: 14 + s, y2: 408, stroke: '#51607a', 'stroke-width': 2 }), el('text', { x: 22 + s, y: 413, 'font-size': 14, fill: '#51607a' }, '100 m')); }
+  const mk = s => { const sight = el('line', { stroke: '#a86a06', 'stroke-width': 2, 'stroke-dasharray': '6 5' }), go = el('line', { stroke: '#5a3cc0', 'stroke-width': 2 }), b = el('circle', { r: 8, fill: '#5a3cc0', stroke: '#fff', 'stroke-width': 2 }); s.append(sight, go, b); return { sight, go, b }; }, a = mk(top), b = mk(side), L = (e, p, q) => { e.setAttribute('x1', p[0]); e.setAttribute('y1', p[1]); e.setAttribute('x2', q[0]); e.setAttribute('y2', q[1]); };
+  const f = () => { const i = Math.min(+$('#dt').value, n - 1), v = V[i]; for (const [m, P, T] of [[a, A, M], [b, B, N]]) { const p = P[i], q = P[Math.min(i + 1, n - 1)], o = P[Math.max(i - 1, 0)], d = [q[0] - o[0], q[1] - o[1]], l = Math.hypot(...d) || 1; L(m.sight, p, T); L(m.go, p, [p[0] + d[0] / l * 62, p[1] + d[1] / l * 62]); m.b.setAttribute('cx', p[0]); m.b.setAttribute('cy', p[1]); }
+    $('#dr').innerHTML = [[v[0].toFixed(1) + ' s', 'time'], [Math.round(v[4]) + ' m', 'to the prey'], [Math.round(v[5] * 3.6) + ' km/h', 'speed'], [Math.round(v[6]) + '°', 'prey to the side'], [Math.round(v[7]) + ' ×', 'lens']].map(([x, y]) => `<span><b>${x}</b>${y}</span>`).join(''); }; $('#dt').max = n - 1; $('#dt').oninput = f; f(); }
+document.querySelectorAll('audio').forEach(a => a.onplay = () => document.querySelectorAll('audio').forEach(b => b !== a && b.pause()));
+</script>
+</body>
+</html>

@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
+process.chdir(path.dirname(import.meta.dirname));
 const work=path.resolve(process.argv[2]||'work'), action=process.argv[3]||'all';
 const shots=JSON.parse(fs.readFileSync(path.join(work,'shots.json'))),output='Green Wave.mp4',web=path.join(work,'screening.mp4');
 const check=(exe,args,opts={})=>{const z=spawnSync(exe,args,{stdio:'inherit',...opts});if(z.status!==0)throw z.error||Error(exe+' failed, status '+z.status);return z.stdout};
@@ -17,7 +18,7 @@ if(n!==2400)throw Error("Expected 2400 frames");
 for(const [a,b,title] of [[0,26,'Blackout'],[26,44,'Air cover'],[44,74,'Interception'],[74,100,'Across the river']])lines.push('[CHAPTER]','TIMEBASE=1/1000','START='+a*1000,'END='+b*1000,'title='+title);
 const l=path.join(work,'cut.txt'),chap=path.join(work,'chapters.txt');
 fs.writeFileSync(l,cut.join('\n')+'\n');fs.writeFileSync(chap,lines.join('\n')+'\n');
-const input=['-f','concat','-safe','0','-i',l,'-i',path.join(work,'sound.wav'),'-i','Green Wave.en.srt','-f','ffmetadata','-i',chap];
+const input=['-f','concat','-safe','0','-i',l,'-i',path.join(work,'sound.wav'),'-i','src/Green Wave.en.srt','-f','ffmetadata','-i',chap];
 const common=['-map','0:v:0','-map','1:a:0','-map_metadata','3','-map_chapters','3','-vf','settb=1/24,setpts=N','-r','24','-pix_fmt','yuv420p','-c:v','libx264','-profile:v','high','-level:v','4.1','-g','48','-force_key_frames',times.join(','),'-x264-params','aq-mode=3:aq-strength=0.92:deblock=-1,-1','-colorspace','bt709','-color_trc','bt709','-color_primaries','bt709','-color_range','tv','-movflags','+faststart','-c:a','aac','-ar','48000','-ac','2','-metadata:s:a:0','language=eng','-t','100'];
 if(['all','master'].includes(action)){
  const tmp=path.join(work,'finished.mp4');

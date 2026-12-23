@@ -1,0 +1,23 @@
+// Builds the world, then renders what render.mjs asks for and posts the frames to it.
+const nextTick = () => new Promise(r => setTimeout(r));
+async function build() {
+  const T0 = performance.now(), lap = n => { console.log(n, Math.round(performance.now() - T0), 'ms'); return nextTick(); };
+  await bakeWorld(); await lap('light, sky, maps'); initLand(); await lap('land'); sowForest(typeof keepTree === 'function' ? keepTree : undefined); await lap(TREE.n + ' trees'); initView(); await lap('view'); if (typeof initActors === 'function') { initActors(); await lap('actors'); } if (typeof makeFilm === 'function') { makeFilm(); await lap('film'); }
+}
+const post = (url, body) => fetch(url, { method: 'POST', body });
+async function shot(id, u, N = 8, name) { const s = SHOTS.find(x => x.id === id); if (!s) throw Error('no shot ' + id); const f = round(u * FPS); drawFrame(s, f, 1); readFrame(); await nextTick(); const a = performance.now(); drawFrame(s, f, N); readFrame(); const ms = performance.now() - a, e = gl.getError(); await post(`/shot?name=${name || id + '-' + u.toFixed(2)}`, pixels.slice()); return `${id} ${u}s ${round(ms)} ms, ${(stat.tris / 1e6 / N).toFixed(2)} Mtri per image, ${round(stat.calls / N)} draws${e ? ' GLERR ' + e : ''}${window.LOST ? ' LOST' : ''}`; }
+async function renderShot(id, a, b, N, step = 1) { const s = SHOTS.find(x => x.id === id); for (let f = a; f < b; f += step) { drawFrame(s, f, s.N || N); readFrame(); if (window.LOST || gl.isContextLost()) throw Error('context lost'); const r = await post(`/frame?id=${id}&i=${f}`, pixels.slice()); if (!r.ok) throw Error('frame refused'); } return b - a; }
+// free camera for scouting: at x,z, height above ground, heading (degrees, 0 = north, 90 = east), pitch, field of view
+const SCOUT = { id: 'scout', dur: 1, cam: () => SCOUT.c }; window.scout = (x, z, up, head, tilt, fov = 90, N = 4, name = 'scout', o = {}) => { SCOUT.c = { p: [x, max(land(x, z), waterY(x)) + up, z], yaw: head * PI / 180, tilt: tilt * PI / 180, fov: fov * PI / 180, vfov: min(fov * 9 / 16, 104) * PI / 180, ...o }; if (!SHOTS.includes(SCOUT)) SHOTS.push(SCOUT); return shot('scout', o.t || 0, N, name); };
+const TOTAL = () => SHOTS.filter(s => s !== SCOUT).reduce((a, s) => a + s.dur, 0);
+window.list = () => SHOTS.filter(s => s !== SCOUT).map(s => [s.id, round(s.dur * FPS)]);
+window.ready = build().then(() => { window.READY = true; }, e => { console.log(e.stack || e); window.FAILED = String(e.stack || e); });
+// flicker test: the eye is held still at one moment while the frame number runs on. Anything that still changes from frame to frame is flicker.
+window.hold = async (id, t, N, frames = 5, still = false) => { const s = SHOTS.find(x => x.id === id), h = { ...s, cam: () => s.cam(t), pose: (a, b) => s.pose(t, b), text: null }, n = W * H, A = []; for (let q = 0; q < frames; q++) { if (still) h.t0 = (s.t0 || 0) - q / FPS; drawFrame(h, round(t * FPS) + q, N); readFrame(); const g = new Uint8Array(n); for (let i = 0; i < n; i++) g[i] = (pixels[i * 4] * 54 + pixels[i * 4 + 1] * 183 + pixels[i * 4 + 2] * 19) >> 8; A.push(g); } let sum = 0; const B = 40, bl = new Float64Array(B * B), hist = new Uint32Array(256); for (let i = 0; i < n; i++) { let d = 0; for (let q = 1; q < frames; q++) d += abs(A[q][i] - A[q - 1][i]); d /= frames - 1; sum += d; hist[min(255, round(d))]++; bl[floor(floor(i / W) / H * B) * B + floor(i % W / W * B)] += d / (n / B / B); } let c = 0, p = 255; for (; p > 0 && c < n * .001; p--) c += hist[p]; let b = 0; bl.forEach((v, i) => { if (v > bl[b]) b = i; }); return `shot ${id} ${t}s N=${N}: mean ${(sum / n).toFixed(2)} levels, 1 pixel in 1000 above ${p}, worst area ${bl[b].toFixed(1)} at x ${floor((b % B + .5) / B * W)} y ${H - floor((floor(b / B) + .5) / B * H)}`; };
+// pictures and numbers for the details page (page.mjs asks for them)
+window.figures = async () => {
+  const go = async (id, t, N, name, ch) => { const s = SHOTS.find(x => x.id === id), h = { ...s, cam: q => ({ ...s.cam(q), ...ch }), text: null }; drawFrame(h, round(t * FPS), N); readFrame(); await post('/shot?name=pg-' + name, pixels.slice()); };
+  await go('1', 7, 16, 'eye0', { eye: 0, exp: 1.1 }); await go('1', 7, 16, 'eye1', { eye: 1, exp: 1.1 }); await go('4', 11, 16, 'hum', { soft: HUMAN }); await go('4', 11, 16, 'eag', { soft: EAGLE }); for (const n of [1, 4, 12]) await go('2', 7, n, 'n' + n, {});
+  const dive = []; for (let t = 0; t <= DIVE.T; t += .1) { const r = DIVE.r(t), p = sub(DIVE.at(r), DIVE.M), d = DIVE.dir(r); dive.push([t, ...p, dist(p, [0, 0, 0]), DIVE.v(r), Math.acos(clamp(dot(d, nrm(mul(p, -1))), -1, 1)) / DEG, max(1, MAG * pow(r / 620, 1.3))].map(v => round(v * 10) / 10)); }
+  return { trees: TREE.n, dive };
+};

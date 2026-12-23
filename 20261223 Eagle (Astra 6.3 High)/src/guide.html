@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>On the Wing — How the film was made</title>
+<style>
+:root{color-scheme:dark;--paper:#f5efdf;--fog:#aec1be;--sea:#81d5c6;--gold:#ffbf7a;--rule:#33484c;--ink:#0d1a20}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.6 system-ui,"Segoe UI",sans-serif}
+main,header,footer{width:min(1360px,90%);margin:auto}
+header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:18px}
+header{padding:21px 0;border-bottom:1px solid var(--rule)}
+.mono,header,footer,summary,button{font:600 11px/1.5 Consolas,monospace;text-transform:uppercase;letter-spacing:.12em}
+header>span,nav{display:flex;align-items:center;gap:16px}
+header svg{width:45px;color:var(--gold)}
+nav{gap:28px}a{color:var(--fog);text-decoration:none}
+a:hover,summary:hover,button:hover{color:var(--gold)}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.02;letter-spacing:-.04em;margin:0}
+h1{font-size:clamp(52px,6.6vw,94px)}h2{font-size:clamp(39px,4.3vw,66px)}h3{font-size:clamp(30px,2.8vw,44px)}
+em{color:var(--gold);font-weight:400}
+p{color:var(--fog);margin:12px 0 0;max-width:68ch}
+.intro{padding:35px 0 32px;align-items:flex-end}
+.intro p{font-size:clamp(16px,1.55vw,23px);margin:0 0 5px;text-align:right}
+#theater{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(300px,1fr);background:#13272e;border:1px solid var(--rule)}
+video{display:block;width:100%;height:100%;aspect-ratio:16/9;background:#020a0e;object-fit:contain}
+aside{display:flex;flex-direction:column;justify-content:center;padding:clamp(17px,2.1vw,34px);gap:11px}
+aside .mono{color:var(--sea)}
+output{font:normal 26px/1 Georgia;letter-spacing:0;color:var(--paper);text-transform:none}
+#chart{position:relative;margin:4px 5px 0}
+#chart svg{display:block;width:100%;height:clamp(65px,7vw,112px);overflow:visible}
+#chart input{position:absolute;inset:-4px -7px;width:calc(100% + 14px);height:calc(100% + 8px);opacity:0;cursor:ew-resize;margin:0}
+#chart:focus-within{outline:1px solid var(--gold);outline-offset:6px}
+#marker{position:absolute;border-radius:100%;width:11px;height:11px;border:2px solid #15272c;background:var(--gold);box-shadow:0 0 0 4px #ffbd732a;transform:translate(-50%,-50%);pointer-events:none}
+#needle{position:absolute;top:0;bottom:0;width:1px;background:#ffbf7aa3;pointer-events:none}
+.chapters{display:grid}
+button{background:none;color:var(--fog);padding:10px 0;border:0;border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:15px;font-weight:400;text-align:left;cursor:pointer}
+button b{font:500 15px system-ui;letter-spacing:0;text-transform:none}
+button::after{content:'↗';margin-left:auto;font-size:14px;line-height:1}button[aria-current=true]{color:var(--gold)}
+.filmnote{padding:13px 0 0;color:var(--fog);font-weight:400;letter-spacing:.065em}
+section{padding:66px 0 0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:7%;padding:34px 0;align-items:center;border-bottom:1px solid var(--rule)}
+.row img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.row .mono,#rebuild .mono{color:var(--gold);display:block;margin-bottom:14px}
+.row:nth-of-type(even) img{order:2}
+#rebuild{display:grid;grid-template-columns:1fr 1fr;gap:7%;padding-bottom:60px}
+code,pre{font:14px/1.65 Consolas,monospace;color:var(--sea)}
+pre{white-space:pre;max-height:430px;overflow:auto;padding:17px;background:#08151b;margin:13px 0;tab-size:2;text-transform:none;letter-spacing:0}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:14px 0;color:var(--paper);letter-spacing:.055em;text-transform:none;font-size:14px}
+#files,article{min-width:0}
+footer{border-top:1px solid var(--rule);padding:26px 0 36px;color:var(--fog)}
+@media(max-width:1050px){
+#theater{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:6px 40px;align-items:center;padding:24px}.chapters{grid-column:2;grid-row:1/3}
+.row,#rebuild{gap:4%}
+}
+@media(max-width:700px){
+header{font-size:10px;letter-spacing:.06em}nav{gap:13px}header>span{gap:8px}header svg{width:32px}
+.intro{display:block;padding:27px 0 22px}.intro p{text-align:left;font-size:16px;margin:10px 0 0}
+aside{display:flex;align-items:stretch;padding:20px;gap:14px}
+.row,#rebuild{grid-template-columns:1fr;gap:23px}
+.row:nth-of-type(even) img{order:0}
+.filmnote{font-size:10px;display:block}.filmnote span{display:block}
+section{padding-top:42px}.row{padding:27px 0}
+footer{font-size:10px}
+}
+</style>
+</head>
+<body id="top">
+<header><span><svg viewBox="0 0 90 36" fill="currentColor" aria-hidden="true"><path d="M0 2Q26 4 42 18L48 18Q66 4 90 2L72 10L82 9L60 19L69 17L51 26L48 34L42 34L39 26L21 17L30 19L8 9L18 10Z"/></svg>Film notes &nbsp; / &nbsp; 01</span><nav><a href="#process">Process</a><a href="#rebuild">Source</a></nav></header>
+<main>
+<div class="line intro"><h1>On the <em>Wing</em></h1><p>Through an eagle’s eyes, from ridge to river.</p></div>
+<div id="theater">
+<video controls playsinline preload="metadata" aria-label="On the Wing, a 26-second animated flight with music and no dialogue" poster="@poster@" src="@film@"></video>
+<aside>
+<div class="line mono"><label for="scrub">Height above river</label><output for="scrub" id="height">188 m</output></div>
+<div id="chart"><svg viewBox="0 0 520 200" preserveAspectRatio="none" aria-hidden="true">
+<defs><linearGradient id="a" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#80dbca" stop-opacity=".29"/><stop offset="1" stop-color="#80dbca" stop-opacity=".02"/></linearGradient></defs>
+<path d="M0 10H520M0 100H520M0 195H520" stroke="#49636b" stroke-dasharray="4 6" stroke-width="1.6"/>
+<path id="area" fill="url(#a)"/><path id="curve" fill="none" stroke="#8ce5d2" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+<div id="needle"></div><div id="marker"></div><input id="scrub" aria-label="Seek through the flight" type="range" min="0" max="26" step=".01" value="0"></div>
+<div class="chapters"><button data-t="0" aria-current="true">00:00.00 <b>Above the ridge</b></button><button data-t="5">00:05.00 <b>The dive</b></button><button data-t="13.65">00:13.65 <b>Over the water</b></button><button data-t="18.7">00:18.70 <b>Into the light</b></button></div>
+</aside></div>
+<div class="line filmnote mono"><span>26 seconds &nbsp; / &nbsp; 30 fps &nbsp; / &nbsp; Stereo</span><span>Drag the height curve or select a chapter to seek.</span></div>
+<section id="process">
+<h2>Inside the <em>shot</em></h2>
+<div class="row"><img src="@ridge@" alt="Looking down the valley with the second bald eagle banking ahead"><article><span class="mono">01 &nbsp; / &nbsp; Point of view</span><h3>Two birds, one camera</h3><p>The camera moves with the eagle’s head. Its outer feathers rise into the corners during a wingbeat. A second bald eagle crosses ahead, banks away and returns during the climb.</p><p>The renderer builds the companion’s wings around a continuous surface. Overlapping feather strips follow the bend at the wrist. A separate angle controls the bank, so the bird can turn while gliding.</p></article></div>
+<div class="row"><img src="@dive@" alt="The river winding beneath the flight path between pine forests"><article><span class="mono">02 &nbsp; / &nbsp; Terrain and camera</span><h3>A valley built for a dive</h3><p>Two sine waves define the river’s bends. Each bank rises from the channel into a seeded noise field. The renderer places 61,909 trees on eligible slopes and projects their shadows across the terrain. Each tree uses one of eight procedurally drawn silhouettes.</p><p>At five seconds the camera starts descending from roughly 188 metres. A cubic easing curve smooths the pullout. The graph above uses the same height formula as the renderer, with the river surface as zero.</p></article></div>
+<div class="row"><img src="@water@" alt="Reflected sunrise and golden trees as the camera skims the surface"><article><span class="mono">03 &nbsp; / &nbsp; Reflection pass</span><h3>Light on moving water</h3><p>At the bottom of the dive, the camera skims about two metres above the river. The renderer mirrors the banks, trees and flock across the water plane, then draws them into a second image.</p><p>Two moving noise patterns shift the reflection samples. Shallow water takes on a pale green tint, while rays that graze the surface pick up more of the reflected sky. Fourteen small birds scatter across the channel.</p></article></div>
+<div class="row"><img src="@climb@" alt="The broad valley opens toward a glowing sunrise on the climb"><article><span class="mono">04 &nbsp; / &nbsp; Finishing</span><h3>Returning to the sun</h3><p>A 2,172 × 724 panorama made with OpenAI Imagegen supplies the sky and distant peaks. The renderer samples it by viewing direction. The closer ridges, forest and river move at different rates as the camera flies past.</p><p>OpenAI Sound generated the stereo mix of an eagle call, rushing air and orchestral strings. The camera lifts as the music opens up. A soft glow spreads the brightest highlights before FFmpeg scales each frame to 1080p.</p></article></div>
+</section>
+<section id="rebuild"><article><span class="mono">05 &nbsp; / &nbsp; Implementation</span><h2>Render the <em>film</em></h2>
+<p>The custom C# renderer runs on the CPU. It draws six frames at a time and streams the pixels in order to FFmpeg. The 780 frames start at 2560 × 1440. The master uses H.264 video and AAC stereo in an MP4 container.</p>
+<p>This page includes a 960 × 540 viewing copy and a snapshot of the source. To rebuild the 1920 × 1080 master, use the project folder with its original sky PNG and WAV. Install .NET SDK 10, FFmpeg with libx264 and PowerShell 7.4 or newer. From the project folder, run the command below. It replaces <code>Eagle.mp4</code>.</p>
+<pre>pwsh -File ./Render.ps1</pre>
+<p>Run <code>python src/guide.py</code> after rendering to refresh the standalone page and its embedded viewing copy.</p><p>This stylized flight uses a scripted camera path. The height and timing describe the animation.</p>
+</article><div id="files"><span class="mono">Source files &nbsp; / &nbsp; Expand to read</span>@source@</div></section>
+</main>
+<footer><span>On the Wing &nbsp; / &nbsp; Production notes</span><a href="#top">Back to film ↑</a></footer>
+<script>
+const $=q=>document.querySelector(q),v=$('video'),range=$('#scrub'),chapters=Array.from(document.querySelectorAll('button'));
+function ease(a,b,t){const x=Math.max(0,Math.min(1,(t-a)/(b-a)));return x*x*(3-2*x)}
+function height(t){return 188-186.1*ease(5,13.65,t)+83*ease(18.7,27.6,t)+1.8*Math.sin(t*1.25)*ease(10,5,t)+.25*Math.cos(2.7*t)}
+const path=Array.from({length:521},(_,i)=>(i?'L':'M')+i+' '+(195-height(i/20))).join(' ');
+$('#curve').setAttribute('d',path);$('#area').setAttribute('d',path+' L520 200H0Z');
+function paint(t){
+const h=height(t);
+range.value=t;range.setAttribute('aria-valuetext',t.toFixed(1)+' seconds, '+h.toFixed(1)+' metres');
+$('#height').textContent=h.toFixed(1)+' m';
+$('#marker').style.left=$('#needle').style.left=t*100/26+'%';$('#marker').style.top=(195-h)/2+'%';
+chapters.forEach((b,i)=>b.setAttribute('aria-current',t>=+b.dataset.t&&(!chapters[i+1]||t<+chapters[i+1].dataset.t)));
+}
+function animate(){paint(v.currentTime);if(!v.paused&&!v.ended)requestAnimationFrame(animate)}
+v.onplay=animate;v.ontimeupdate=()=>paint(v.currentTime);v.onseeked=()=>paint(v.currentTime);
+range.oninput=()=>{v.currentTime=+range.value;paint(+range.value)};
+chapters.forEach(b=>b.onclick=()=>{v.currentTime=+b.dataset.t;paint(v.currentTime);v.play().catch(()=>{})});
+paint(0);
+</script>
+</body>
+</html>

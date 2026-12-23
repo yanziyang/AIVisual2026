@@ -1,15 +1,17 @@
 // Offline renderer driver. Serves src/ to a headless Chrome, receives finished frames and pipes them to ffmpeg.
-//   node render.mjs shots WORKDIR 02:2.5,07:4 [samples]   still frames as JPEG (shot id : seconds into the shot)
-//   node render.mjs film  WORKDIR [base samples] [ids]         action shots add 16 samples, writes WORKDIR/shot-ID.mkv; run again to resume
-//   node render.mjs final WORKDIR              joins the shots with WORKDIR/sound.wav into the MP4 in this folder
+//   node src/render.mjs shots WORKDIR 02:2.5,07:4 [samples]   still frames as JPEG (shot id : seconds into the shot)
+//   node src/render.mjs film  WORKDIR [base samples] [ids]         action shots add 16 samples, writes WORKDIR/shot-ID.mkv; run again to resume
+//   node src/render.mjs final WORKDIR              joins the shots with WORKDIR/sound.wav into the MP4 in this folder
 // Use work for ignored intermediates. Mode plates renders guide comparisons. FFMPEG=path if ffmpeg is not on PATH.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { spawn, spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import { createHash } from 'node:crypto';
-const root = path.dirname(fileURLToPath(import.meta.url)), [mode, work, ...rest] = process.argv.slice(2);
-if (!mode || !work) { console.log('usage: node render.mjs shots|film|plates|final WORKDIR ...'); process.exit(1); }
+const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+process.chdir(root);
+const [mode, work, ...rest] = process.argv.slice(2);
+if (!mode || !work) { console.log('usage: node src/render.mjs shots|film|plates|final WORKDIR ...'); process.exit(1); }
 const W = 1920, H = 1080, FPS = 24; fs.mkdirSync(work, { recursive: true });
 const findFf = () => { if (process.env.FFMPEG) return process.env.FFMPEG; const base = path.join(process.env.LOCALAPPDATA || '', 'Microsoft/WinGet/Packages'); try { for (const d of fs.readdirSync(base)) if (d.startsWith('Gyan.FFmpeg')) for (const e of fs.readdirSync(path.join(base, d))) { const f = path.join(base, d, e, 'bin/ffmpeg.exe'); if (fs.existsSync(f)) return f; } } catch { } return 'ffmpeg'; }, FF = findFf();
 if(mode==='final'){
-  const job=spawnSync(process.execPath,[path.join(root,'assemble.mjs'),work,'all'],{cwd:root,stdio:'inherit'});process.exit(job.status??1);
+  const job=spawnSync(process.execPath,[path.join(root,'src','assemble.mjs'),work,'all'],{cwd:root,stdio:'inherit'});process.exit(job.status??1);
 }
 const exe = process.env.BROWSER || ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(f => fs.existsSync(f));
 const raw = ['-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${W}x${H}`], vf = 'vflip,scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv420p';

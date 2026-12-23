@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Through the eyes of a hummingbird • How the film was made</title>
+<style>
+:root{--ink:#102e2a;--paper:#f7f6ef;--lime:#daef93;--fine:#c7cebf;--muted:#4b645c;--gold:#ffd08a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.58 "Segoe UI",Arial,sans-serif}header,footer,.dark{color:var(--paper);background:#082d29}
+.wrap{width:min(1140px,88%);margin:auto}header{position:relative;isolation:isolate;overflow:hidden;background:#11382f}
+header>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% 44%;z-index:-2}
+header:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#031e21ed 0%,#03262bc2 33%,#031f243d 58%,transparent 72%),linear-gradient(0deg,#051f20a8,transparent 28%);z-index:-1}
+nav,.row,footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+nav{padding:24px 0;border-bottom:1px solid #ffffff70}
+a{color:inherit;text-decoration:none}nav a:hover,footer a:hover{text-decoration:underline;text-underline-offset:.4em}
+.small,nav,footer,.time,dt,summary,button,figcaption{font:600 12px/1.5 "Consolas",monospace;letter-spacing:.11em;text-transform:uppercase}
+nav a{background:#102b30aa;border-radius:30px;padding:.56em 1.4em}
+h1,h2,h3,p,figure{margin:0}h1,h2,h3{font-family:Georgia,'Times New Roman',serif;font-weight:400;line-height:1.03;letter-spacing:-.04em}
+h1{font-size:clamp(42px,5.85vw,90px);padding:clamp(74px,10vw,148px) 0 32px;line-height:1.03}
+em{font-weight:400}h1 em,.dark .small,footer a{color:var(--lime)}
+header .cta{display:inline-flex;align-items:center;gap:14px;margin-bottom:clamp(70px,8vw,132px);padding:.86em 1.55em;border-radius:48px;background:var(--lime);color:var(--ink);font-weight:650;font-size:16px;transition:transform .2s}
+.cta:hover{transform:translateY(-3px)}.cta:before{content:"";border-left:12px solid;border-top:7px solid transparent;border-bottom:7px solid transparent}
+header .row{padding-bottom:24px;color:white}h2{font-size:clamp(40px,5vw,68px);margin:14px 0 20px}h3{font-size:clamp(30px,3vw,42px);margin-bottom:20px}
+section{padding:clamp(54px,7vw,108px) 0}.intro{max-width:740px;color:var(--muted);font-size:clamp(18px,1.6vw,22px);margin-bottom:36px}
+video,figure>img,.reveal{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;background:#092423}
+video{border-radius:4px}.chapters{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--fine)}
+button{border:none;background:none;color:inherit;padding:18px 0;cursor:pointer;display:flex;gap:11px;align-items:center;text-align:left}
+.chapters button{border-top:4px solid transparent}.chapters button[aria-current=true],.chapters button:hover{border-color:#26765c;color:#206950}
+button span{font-family:Georgia,serif;font-size:21px;letter-spacing:-.02em;text-transform:none;font-weight:400}
+.info{display:grid;grid-template-columns:1fr 1.6fr;align-items:center;gap:6%;margin-top:55px}.info p+p,article p+p{margin-top:15px}
+.chart{border:1px solid var(--fine);padding:18px 22px 8px}.chart svg{display:block;width:100%;height:auto;overflow:visible}.chart text{font:14px Consolas,monospace;fill:var(--muted)}
+output{font:14px Consolas,monospace}.dark .intro,.dark p{color:#c3d9ce}
+.reveal{position:relative;overflow:hidden;--split:50%}.reveal img{position:absolute;inset:0;width:100%;height:100%}.reveal .base{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.reveal input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;z-index:3}
+.reveal:focus-within{outline:3px solid var(--gold);outline-offset:5px}
+.divider{position:absolute;inset:0 auto 0 var(--split);width:2px;background:white;transform:translateX(-50%)}.divider:after{content:"↔";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;text-align:center;line-height:41px;color:#153631;background:white;font-size:25px}
+.tag{position:absolute;bottom:16px;left:16px;background:#051819cc;border-radius:2px;padding:.5em 1em;font-size:11px;letter-spacing:.09em;text-transform:uppercase}
+.tag:last-of-type{left:auto;right:16px}figcaption{margin-top:13px;color:var(--muted);font-size:11px}.dark figcaption{color:#a9c6bb}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:7%;margin-top:48px}.pair article{min-width:0}
+article img{width:100%;display:block;margin-bottom:30px}.pair p{color:var(--muted)}.dark .pair p{color:#c3d9ce}
+.build{border-top:1px solid var(--fine)}.build .info{align-items:start;margin-top:15px}
+dl{margin:0}dt{margin:18px 0 3px}dd{margin:0;color:var(--muted)}code{font:15px/1.55 Consolas,monospace}
+pre{margin:14px 0;background:#092a28;color:#e3f6d9;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;padding:18px;font:14px/1.55 Consolas,monospace;overflow:auto;max-height:550px}
+details{border-top:1px solid var(--fine)}summary{cursor:pointer;padding:18px 0}summary:hover{color:#26765c}.source{margin-top:44px}footer .wrap{padding:36px 0}
+@media(max-width:760px){body{font-size:16px}.info,.pair{grid-template-columns:1fr;gap:30px}.chapters{grid-template-columns:1fr 1fr}button{padding:10px 0}button span{font-size:18px}header>img{object-position:68% center}header:after{background:linear-gradient(180deg,#071f24ad,transparent 19%),linear-gradient(15deg,#042127e8 18%,#062a2b88 50%,transparent 72%)}h1{padding-top:176px}nav{font-size:10px}header .cta{margin-bottom:48px}.small{font-size:11px}.tag{font-size:9px;bottom:6px;left:6px}.tag:last-of-type{right:6px}.chart{padding:12px}.divider:after{width:32px;height:32px;line-height:29px}.wrap{width:90%}.info{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head>
+<body id="top">
+<header><img src="@@cover@@" alt=""><div class="wrap">
+<nav><span>Field notes &nbsp; / &nbsp; Animation</span><a href="#build">Source code ↓</a></nav>
+<h1>Through the eyes<br>of a <em>hummingbird</em></h1>
+<a class="cta" href="#player">Play the film</a>
+<div class="row small"><span>Behind the scenes</span><span>00:30 &nbsp; / &nbsp; 900 frames</span></div>
+</div></header>
+<main>
+<section class="wrap" id="film"><div class="small">01 &nbsp; / &nbsp; Choreography</div>
+<h2>A flight in one take</h2>
+<p class="intro">Watch the tip of the bill. It gives your eye a steady point as the garden rushes past, then leads you into the center of a flower. Pick a moment below to jump there.</p>
+<video id="player" controls playsinline preload="metadata" poster="@@garden@@" aria-label="A hummingbird banks through a garden, feeds at a pink flower, follows blue butterflies and meets another bird above a valley. Instrumental music only." src="@@video@@"></video>
+<div class="chapters"><button data-t="0" aria-current="true">00:00 <span>Understory</span></button><button data-t="8.3">00:08 <span>Hover</span></button><button data-t="15">00:15 <span>Pursuit</span></button><button data-t="24.5">00:24 <span>Valley</span></button></div>
+<div class="info"><article><h3>How the bird backs away</h3>
+<p>The camera follows 23 timed poses. Cubic Hermite interpolation rounds each turn while keeping the camera on its marks. Position, gaze and bank have separate curves, so the bird can move sideways while looking at the flower.</p>
+<p>The dip in the line marks the retreat. After two short approaches, the camera reverses along the garden path before banking left.</p></article>
+<figure class="chart">
+<div class="row"><span class="small">Forward position · scene units</span><output>0.0 s</output></div>
+<svg viewBox="0 0 600 232" role="img" aria-label="Forward position with time. Two small peaks at 12 and 13 seconds, then a retreat, followed by a climb to 42.5 units.">
+<rect x="181" y="17" width="125" height="178" fill="#e8ecd5"/>
+<path d="M35 35H575 M35 115H575 M35 195H575" stroke="#ced6c7" fill="none"/>
+<g text-anchor="end"><text x="27" y="40">40</text><text x="27" y="120">20</text><text x="27" y="200">0</text></g>
+<g text-anchor="middle"><text x="35" y="221">0s</text><text x="215" y="221">10s</text><text x="395" y="221">20s</text><text x="575" y="221">30s</text><text x="244" y="52">HOVER</text></g>
+<path id="curve" fill="none" stroke="#23775b" stroke-width="3.3"/><path id="cursor" stroke="#b64e31" stroke-width="1.5"/><circle id="marker" r="6" fill="#c44c30" stroke="white" stroke-width="2"/>
+</svg></figure></div></section>
+<section class="dark"><div class="wrap">
+<div class="small">02 &nbsp; / &nbsp; Color and geometry</div>
+<h2>Inside the bloom</h2>
+<p class="intro">Drag the divider across the same frame at 10.5 seconds. A palette shift reveals a star of cyan around the nectar, while the petal folds and pollen stay in place.</p>
+<figure><div class="reveal"><img src="@@violet@@" alt="Violet and cyan flower with yellow stamens"><img class="base" src="@@base@@" alt="The same flower in the base coral palette">
+<span class="tag">Base color</span><span class="tag">False color</span><i class="divider"></i><input type="range" min="0" max="100" value="50" aria-label="Percentage of base color visible"></div>
+<figcaption>Frame 315 &nbsp; / &nbsp; Both passes use the same camera and geometry</figcaption></figure>
+<div class="pair">
+<article><h3>Six curved petals</h3><p>Each petal starts as a grid of 36 by 35 cells. The surface widens, twists and curls back toward its edge. A second layer of detail comes from the pigment function, which paints radial veins, soft ridges and speckles. Nine stamens rise in front of the petals.</p></article>
+<article><h3>A color cue for nectar</h3><p>Between 8.3 and 9.85 seconds, the renderer blends two textures on the central flower and cools the surrounding light. The effect fades as the bird withdraws. The colors are an artistic interpretation of ultraviolet cues. They do not reconstruct a hummingbird’s perception.</p></article>
+</div></div></section>
+<section class="wrap">
+<div class="small">03 &nbsp; / &nbsp; Motion and depth</div><h2>From leaf to landscape</h2>
+<div class="pair">
+<article><img src="@@chase@@" alt="Blue butterflies above a garden of coral flowers"><h3>Near the ground</h3><p>Over 13,000 meshes form the garden around a winding corridor. A fixed random seed keeps each plant in the same spot from frame to frame. The leafy tips sway while their stems stay rooted.</p><p>A depth buffer hides distant surfaces behind nearer ones. Texture mipmaps soften fine veins as leaves recede, and haze reduces contrast toward the end of the tunnel.</p></article>
+<article><img src="@@cover@@" alt="Another hummingbird hovers in the sunset light above a valley"><h3>Above the canopy</h3><p>The mountains and waterfalls share a distant painted backdrop generated with OpenAI ImageGen. Camera rotation changes the part of the panorama in view. The bill, plants, insects and second hummingbird are separate 3D geometry.</p><p>Each wing on the visiting bird has ten feather strips. Seven translucent poses along its stroke suggest rapid motion while the eye and bill remain sharp.</p></article>
+</div>
+</section>
+<section class="wrap build" id="build"><div class="small">04 &nbsp; / &nbsp; Production files</div>
+<h2>Rebuilding the film</h2>
+<div class="info"><article><p>The project folder contains the renderer, the painted valley and the generated stereo score. With Python 3, the .NET 10 SDK and FFmpeg with libx264 on your path, run this command from the folder.</p>
+<pre>python src/render.py</pre>
+<p>It rebuilds the renderer and replaces the master MP4. To inspect the implementation offline, expand any file below.</p></article>
+<dl><dt>Rendering</dt><dd>Four frames at a time on the CPU. The C# renderer clips triangles, interpolates textures in perspective, then adds pollen, glow, grain and a vignette.</dd>
+<dt>Sound</dt><dd>OpenAI Sound generated the instrumental score and forest ambience. The mix gains 8 dB and fades over the final second. There is no dialogue.</dd>
+<dt>Master</dt><dd>1920 × 1080 · 30 fps · H.264 · AAC stereo at 48 kHz</dd>
+<dt>Offline edition</dt><dd>This page embeds a 960 × 540 copy, stills, the camera data and source listings. It makes no network requests.</dd></dl></div>
+<div class="source">@@source@@</div></section>
+</main>
+<footer><div class="wrap"><span>The world through the eyes of a hummingbird</span><a href="#top">Back to top ↑</a></div></footer>
+<script>
+const one=s=>document.querySelector(s),v=one('video'),buttons=[...document.querySelectorAll('[data-t]')],track=@@track@@;
+function z(t){
+ let i=0;while(i<track.length-2&&track[i+1][0]<t)i++;
+ const a=track[Math.max(0,i-1)],b=track[i],c=track[i+1],d=track[Math.min(track.length-1,i+2)],dt=c[0]-b[0],u=(t-b[0])/dt;
+ return b[3]+(c[3]-b[3])*u*u*(3-2*u)+u*(1-u)*dt*((c[3]-a[3])/(c[0]-a[0])*(1-u)-(d[3]-b[3])/(d[0]-b[0])*u);
+}
+one('#curve').setAttribute('d',Array.from({length:601},(_,i)=>(i?'L':'M')+(35+.9*i)+' '+(195-z(.05*i)*4)).join(' '));
+function sync(){
+ const t=Math.min(30,v.currentTime),x=35+t*18;
+ one('#marker').setAttribute('cx',x);one('#marker').setAttribute('cy',195-z(t)*4);
+ one('#cursor').setAttribute('d','M'+x+' 17V195');one('output').value=t.toFixed(1)+' s';
+ buttons.forEach((b,i)=>b.setAttribute('aria-current',String(t>=+b.dataset.t&&(!buttons[i+1]||t<+buttons[i+1].dataset.t))));
+}
+v.addEventListener('timeupdate',sync);sync();
+function play(){v.play().catch(()=>{})}
+one('.cta').onclick=play;
+buttons.forEach(b=>b.onclick=()=>{v.currentTime=+b.dataset.t;sync();play()});
+one('input').oninput=e=>one('.reveal').style.setProperty('--split',e.target.value+'%');
+</script></body></html>
+
