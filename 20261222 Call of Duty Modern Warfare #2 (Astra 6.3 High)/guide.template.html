@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Green Wave • Inside the film</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#090e10;--panel:#10181b;--ink:#ecf1ec;--muted:#9caeae;--line:#293739;--green:#77efbb;--orange:#ffb57c;--mono:"Cascadia Mono",Consolas,monospace;--sans:"Segoe UI",Arial,sans-serif;--display:Bahnschrift,"Arial Narrow",Arial,sans-serif}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.57 var(--sans)}
+a{color:inherit;text-decoration:none}
+p{margin:.65rem 0 1.18rem;color:#c1cece}
+h1,h2,h3,figure{margin:0}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.05;letter-spacing:-.035em}
+h2{font-size:clamp(34px,3.75vw,60px)}
+h3{font-size:clamp(22px,2vw,31px)}
+.wrap{width:min(1440px,91%);margin:0 auto}
+.mono,.tag,small,nav a,dt,button.tiny,summary{font:12px/1.45 var(--mono);letter-spacing:.07em}
+.tag,small,nav a,dt,summary{text-transform:uppercase}
+.tag{color:var(--green);display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.tag:before{content:"";width:30px;height:1px;background:currentColor}
+header{display:flex;align-items:center;justify-content:space-between;height:74px;gap:10px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:12px;font:600 15px var(--display);text-transform:uppercase;letter-spacing:.14em}
+.logo svg{width:52px;height:34px;color:var(--green)}
+nav{display:flex;gap:clamp(14px,2.25vw,38px);align-items:center}
+nav a,small,dt{color:var(--muted)}
+nav a:hover,button:hover,summary:hover{color:var(--green)}
+button,select{background:none;color:var(--ink);font:inherit;border:0;padding:0;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,video:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.intro{display:flex;justify-content:space-between;align-items:center;gap:4%;padding:clamp(24px,3vw,45px) 0 26px}
+h1{font-size:clamp(48px,7.5vw,112px);letter-spacing:-.055em;text-transform:uppercase;line-height:.93;white-space:nowrap}
+h1 span{color:var(--green)}
+.intro p{max-width:520px;flex-basis:46%;margin:0;font-size:clamp(15px,1.29vw,20px);line-height:1.45;color:#bac8ca}
+.screening{display:grid;grid-template-columns:minmax(0,2.33fr) minmax(290px,1fr);background:var(--panel);box-shadow:0 18px 46px #0004}
+#stage{position:relative;aspect-ratio:16/9;width:100%;overflow:hidden;background:#000}
+video{display:block;width:100%;height:100%;object-fit:contain}
+video::cue{color:#fff;background:#070d12d6;font-family:var(--sans);font-size:90%}
+#play{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(0deg,#0410186b,transparent 35%)}
+#play[hidden]{display:none}
+#play b{border:1.5px solid #fff9;background:#071417ab;backdrop-filter:blur(9px);border-radius:100%;width:86px;height:86px;display:grid;place-items:center;transition:.2s}
+#play b:before{content:"";margin-left:6px;border-left:21px solid white;border-top:13px solid transparent;border-bottom:13px solid transparent}
+#play:hover b{transform:scale(1.07);border-color:var(--green);background:#122920df}
+#play small{position:absolute;bottom:22px;left:24px;color:white;text-shadow:0 2px 4px black}
+aside{position:relative;min-width:0}
+.asideInner{position:absolute;inset:0;display:flex;flex-direction:column}
+.toolbar{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:17px 20px;border-bottom:1px solid var(--line)}
+.toolbar small{color:var(--green)}
+.arrows{display:flex;gap:9px}
+.arrows button{line-height:1;border:1px solid #455658;padding:5px 12px;border-radius:4px}
+.arrows button:disabled{opacity:.3;cursor:default}
+#list{overflow-y:auto;scrollbar-color:#43625a transparent;scrollbar-width:thin;min-height:0}
+.row{display:grid;grid-template-columns:70px 1fr 45px;align-items:center;gap:13px;width:100%;text-align:left;padding:10px 16px;border-bottom:1px solid #263032;border-left:3px solid transparent;font:500 15px/1.26 var(--sans)}
+.row:hover{background:#192425}
+.row img{display:block;width:100%;border-radius:2px}
+.row.active{background:#18342f;color:var(--green);border-left-color:var(--green)}
+.row .mono{font-size:11px;color:var(--muted);letter-spacing:0}
+.row i{font:10px/1.6 var(--mono);color:var(--muted);display:block}
+.row.active i{color:inherit}
+.strip{display:flex;justify-content:space-between;gap:14px;align-items:center;margin:16px 0 25px}
+.strip small{letter-spacing:.025em;text-transform:none;font-size:12px}
+#tc{color:var(--green);white-space:nowrap}
+#readout{display:grid;grid-template-columns:.92fr 1.54fr .82fr;gap:4%;align-items:center;padding:24px 0 30px;border-top:1px solid var(--line)}
+#readout p{margin:0;font-size:16px}
+#readout small{display:block;color:var(--green);margin-bottom:7px}
+#lens{border-left:1px solid var(--line);padding-left:24px;color:#c0caca;font-size:13px}
+section{border-top:1px solid var(--line);margin-top:62px;padding-top:44px}
+.sectionTitle{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:end;margin-bottom:32px}
+.sectionTitle p{margin:0;max-width:660px}
+.tabs{display:flex;align-items:center;gap:22px;border-bottom:1px solid var(--line);margin-bottom:24px;overflow:auto}
+.tabs button{font:500 16px/1.4 var(--sans);color:var(--muted);white-space:nowrap;padding:6px 1px 15px;border-bottom:2px solid transparent}
+.tabs .selected{color:var(--green);border-color:var(--green)}
+.two{display:grid;grid-template-columns:1.92fr 1fr;gap:4.2%;align-items:center}
+#compare{position:relative;aspect-ratio:16/9;isolation:isolate;--x:50%;overflow:hidden;background:#101719}
+#compare img,#wipe{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+#before{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+#handle{position:absolute;width:2px;height:100%;background:#edf9ed;left:var(--x)}
+#handle:after{position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);content:"‹  ›";font:600 23px var(--mono);color:#152924;border:1px solid #fff;background:var(--ink);border-radius:50%;width:44px;height:44px;display:grid;place-items:center;white-space:pre}
+#compare small{position:absolute;color:#fff;top:14px;left:14px;padding:6px 10px;background:#041014c9;font-size:11px}
+#compare small.right{left:auto;right:14px}
+#wipe{opacity:0;cursor:ew-resize;margin:0}
+#compare:focus-within{outline:2px solid var(--green)}
+.link{font-weight:600;font-size:15px;color:var(--green);border-bottom:1px solid #498f73;padding:3px 0}
+#explainer p{font-size:17px}
+.process{display:grid;grid-template-columns:repeat(4,1fr);gap:30px;margin-top:46px}
+.process article{border-top:1px solid #435657;padding-top:19px}
+.process h3{font-size:23px;margin:11px 0}
+.process p{font-size:15px}
+.process small{color:var(--orange)}
+dl{display:grid;grid-template-columns:repeat(4,1fr);margin:26px 0;gap:2px}
+dl div{background:var(--panel);padding:20px 23px}
+dd{margin:7px 0 0;font:500 clamp(22px,2.9vw,44px)/1.16 var(--display);letter-spacing:-.03em}
+#bars{height:224px;display:flex;gap:clamp(1px,.46vw,8px);border-bottom:1px solid #364446;background:repeating-linear-gradient(0deg,transparent,transparent 55px,#233033 55px,#233033 56px);margin:28px 0 0}
+#bars button{flex:1;display:flex;align-items:end;position:relative;justify-content:center;min-width:0}
+#bars b{width:80%;background:#5bbfa3;display:block}
+#bars .fast b{background:#e5a36d}
+#bars button:hover b,#bars .picked b{background:white}
+#bars span{position:absolute;bottom:-26px;font:12px var(--mono);color:var(--muted)}
+.chartfoot{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:46px;justify-content:space-between}
+.legend{display:flex;gap:22px}
+.legend span:before{content:"";display:inline-block;width:9px;height:9px;background:#5bbfa3;margin-right:8px}
+.legend span:last-of-type:before{background:#e5a36d}
+#barInfo{color:var(--ink);letter-spacing:0}
+#soundwave{position:relative;height:132px;overflow:hidden;background:#10191c}
+#soundwave svg{width:100%;height:100%;display:block}
+#soundCursor{height:100%;width:2px;position:absolute;top:0;left:0;background:#fff}
+#soundwave input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#soundwave:focus-within{outline:2px solid var(--green)}
+.cues{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;margin:18px 0}
+.cues button{font:14px var(--mono)}
+.cues b{color:var(--green);margin-right:9px;font-weight:400}
+details{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:24px;padding:18px 0}
+summary{color:var(--green);cursor:pointer}
+select{font:14px var(--mono);max-width:100%;padding:10px 12px;background:var(--panel);border:1px solid #3a494d;border-radius:3px}
+pre{color:#ceeadf;background:#101819;border:1px solid #273638;padding:18px;line-height:1.74;overflow:auto;font:13px/1.65 var(--mono);max-height:470px;tab-size:2;white-space:pre-wrap;overflow-wrap:anywhere}
+footer{display:grid;grid-template-columns:1fr 1fr;gap:6%;margin-top:48px;border-top:1px solid var(--line);padding:32px 0 74px}
+footer p{font-size:14px;color:#a7b7b8}
+footer a{text-decoration:underline}
+@media(max-width:1000px){.wrap{width:93%}.screening{grid-template-columns:1fr}aside{height:auto}.asideInner{position:static}#list{display:flex;overflow-x:auto}.row{flex:0 0 212px;grid-template-columns:64px 1fr;padding:10px}.row .mono{display:none}.toolbar{padding:10px 14px}.two{grid-template-columns:1fr;gap:24px}.process{grid-template-columns:1fr 1fr;gap:22px}.intro{align-items:flex-start;flex-direction:column;gap:14px}.intro p{max-width:780px}#readout{grid-template-columns:1fr 1.6fr}#lens{border:0;padding:0;grid-column:1/-1}.sectionTitle{grid-template-columns:1fr;gap:16px}section{margin-top:36px}dl div{padding:16px 11px}}
+@media(max-width:650px){.wrap{width:92%}header{height:60px}.logo span,nav a:first-child{display:none}.logo svg{width:39px}nav a{font-size:10px}nav{gap:11px}h1{font-size:13vw}.intro p{font-size:15px}.intro{padding:24px 0 20px}.strip{flex-direction:column;align-items:start;gap:6px}.strip small{font-size:11px}#play b{width:56px;height:56px}#play small{bottom:10px;left:12px;font-size:10px}#play b:before{border-left-width:15px;border-top-width:9px;border-bottom-width:9px}#readout,footer{display:flex;flex-direction:column;gap:14px;align-items:start}#readout{padding:16px 0}#explainer p{font-size:16px}.sectionTitle{margin-bottom:22px}section{padding-top:28px}.tabs{gap:16px}.tabs button{font-size:14px}.process{grid-template-columns:1fr;gap:10px}dl{grid-template-columns:1fr 1fr}#bars{height:160px}#bars span{font-size:10px}#bars button:nth-child(even) span{display:none}.chartfoot{gap:10px}#barInfo{font-size:12px}#compare small{top:7px;font-size:9px;padding:4px 6px}.cues{justify-content:flex-start}.cues button{font-size:12px}.two{gap:20px}.intro .tag{margin-bottom:12px}pre{font-size:12px;padding:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<a href="#film" class="logo"><svg viewBox="0 0 60 30" aria-hidden="true"><path stroke="currentColor" fill="none" stroke-width="2.6" d="M0 16H14L19 10L25 25L32 2L38 20L42 16H60"/></svg><span>Inside the film</span></a>
+<nav><a href="#film">Film</a><a href="#layers">Rendering</a><a href="#cost">Performance</a><a href="#audio">Sound</a><a href="#source">Code</a></nav>
+</header>
+<main>
+<div class="intro" id="film"><div><div class="tag">Paris &nbsp; / &nbsp; 05:14 &nbsp; / &nbsp; 01:40</div><h1>Green <span>Wave</span></h1></div>
+<p>An ambulance carries a donor heart across Paris. As two drones close in, a rooftop team and a helicopter have one job. Keep Unit Twelve moving.</p></div>
+<div class="screening">
+<div id="stage"><video id="filmVideo" preload="metadata" playsinline aria-label="Green Wave, the complete animated short" poster="@@POSTER@@"><track id="english" label="English CC" kind="captions" srclang="en" src="@@VTT@@"></video>
+<button id="play" aria-label="Play Green Wave"><b></b><small>Play film &nbsp; / &nbsp; 01:40</small></button></div>
+<aside aria-label="Shot index"><div class="asideInner"><div class="toolbar"><small>Shot index &nbsp; / &nbsp; 26</small><div class="arrows"><button id="prev" aria-label="Previous shot">←</button><button id="next" aria-label="Next shot">→</button></div></div><div id="list"></div></div></aside>
+</div>
+<div class="strip"><div class="mono" id="tc">00:00:00 &nbsp; / &nbsp; 01:40:00</div><small>1920 × 1080 &nbsp; · &nbsp; 24 fps &nbsp; · &nbsp; Stereo &nbsp; · &nbsp; English CC &nbsp; · &nbsp; Contains flashing lights and gunfire</small></div>
+<div id="readout" aria-live="polite"><div><small id="chapter"></small><h3 id="shotTitle"></h3></div><p id="shotNote"></p><div class="mono" id="lens"></div></div>
+<section id="layers">
+<div class="sectionTitle"><div><div class="tag">01 &nbsp; / &nbsp; Picture</div><h2>Inside a frame</h2></div><p>Drag the divider to compare two renders of the same moment. Each view changes one part of the picture pipeline. The camera and scene follow the same timeline.</p></div>
+<div class="tabs" id="tabs" role="group" aria-label="Render comparison"></div>
+<div class="two">
+<div id="compare">
+<img id="after" alt="Final image"><img id="before" alt="Diagnostic image"><div id="handle"></div><small id="leftLabel"></small><small class="right" id="rightLabel">Final</small>
+<input id="wipe" aria-label="Comparison divider" type="range" min="0" max="100" value="50">
+</div>
+<div id="explainer"><div class="tag" id="compareShot"></div><h3 id="compareTitle"></h3><p id="compareNote"></p><button class="link" id="goCompare">See this shot in motion ↑</button></div>
+</div>
+<div class="process">
+<article><small>01 / Geometry</small><h3>Build the block</h3><p>Two texture sheets supply limestone windows and shopfronts. Balconies, chimneys and lamps use separate meshes so their silhouettes change with the camera. The ambulance travels along the negative Z axis, with one unit per metre.</p></article>
+<article><small>02 / Lighting</small><h3>Test visibility</h3><p>The renderer builds up to six 1,536-pixel square shadow maps per frame. Eight more maps sample the sky above the static set. A moving spotlight cuts through the fog as the helicopter banks.</p></article>
+<article><small>03 / Exposure</small><h3>Sample the shutter</h3><p>Each 24 fps frame collects light for 1/48 second. The virtual lens moves across a disk while the shutter advances. The projection shifts with it to hold the focus plane steady.</p></article>
+<article><small>04 / Finish</small><h3>Shape the highlights</h3><p>A 16-bit floating-point buffer accumulates the samples. Six reduced images spread bright lamps into the shadows. A horizontal blur adds streaks before tone mapping, grain and titles.</p></article>
+</div></section>
+<section id="cost">
+<div class="sectionTitle"><div><div class="tag">02 &nbsp; / &nbsp; GPU timing</div><h2>What each shot cost</h2></div><p>The Intel Iris Xe rendered the film offline in Chrome using WebGL2. These are measured seconds per finished frame. Select a bar to see its shot name, sample count and elapsed time.</p></div>
+<dl><div><dt>Frames</dt><dd>2,400</dd></div><div><dt>Scene samples</dt><dd id="samples"></dd></div><div><dt>Render time</dt><dd id="elapsed"></dd></div><div><dt>Mean per frame</dt><dd id="mean"></dd></div></dl>
+<div id="bars" role="group" aria-label="Seconds per frame by shot"></div>
+<div class="chartfoot"><div class="legend mono"><span>48 samples</span><span>64 samples</span></div><button id="barInfo" class="mono"></button></div>
+<p id="timingNote"></p>
+<details><summary>How the timing was measured</summary><p>Node starts a timer before the first frame of a shot. Chrome sends each 1920 × 1080 RGBA image over a local loopback connection, and FFmpeg encodes a high-quality H.264 intermediate. The timer stops when FFmpeg closes the shot. Startup, test frames, audio editing, final encoding and building this page are excluded.</p><p>Each frame transfers 8,294,400 bytes from the graphics context. Over the film, that comes to 19.91 GB before compression. Keeping one file per shot allows a restart at the last successful cut.</p></details>
+</section>
+<section id="audio">
+<div class="sectionTitle"><div><div class="tag">03 &nbsp; / &nbsp; Sound edit</div><h2>The silence after impact</h2></div><p>The final blast lands at 01:10. The orchestra drops away, leaving rain and an unanswered call. The siren returns before the ambulance comes back into view. Select a cue to hear the transition.</p></div>
+<div id="soundwave"><div id="soundCursor"></div><input id="soundSeek" type="range" min="0" max="99.95" step="0.05" value="0" aria-label="Seek in the film using the audio waveform"></div>
+<div class="cues" id="cues"></div>
+<p>Four recordings from OpenAI Sound supply the instrumental score, radio dialogue and two sets of effects. The edit cuts individual rifle sounds to the firing times in the animation. A volume envelope follows the voice track and briefly lowers the score and exterior noise under speech.</p>
+<p id="audioMeasure"></p>
+</section>
+<section id="source">
+<div class="sectionTitle"><div><div class="tag">04 &nbsp; / &nbsp; Implementation</div><h2>Read the source</h2></div><p>Start with the shot script to see the camera paths and action cues. The renderer evaluates those functions repeatedly over each exposure. The source below is embedded as text and can be read without a network connection.</p></div>
+<div class="toolbar" style="padding-left:0;padding-right:0"><select id="files" aria-label="Source file"></select><button id="saveSource" class="link">Save file ↓</button></div>
+<pre tabindex="0"><code id="code"></code></pre>
+<details><summary>Render again from the project folder</summary>
+<p>Use Node.js 22 or later, Chrome or Edge with hardware WebGL2, and FFmpeg with libx264 and ffprobe on the path. The source folder contains the two façade images. The audio editor reads the four original WAV files from the local work directory.</p>
+<pre>node render.mjs shots work 02:2.25,21:1.21 16
+node render.mjs film work 48
+node mix.mjs work
+node assemble.mjs work all
+node render.mjs plates work
+node guide.mjs work</pre>
+<p>The film command skips finished shots. Use an empty work directory to render new versions or move the relevant shot files out of the working folder before running it again. A clean build also needs the WAV inputs in its audio subdirectory.</p></details>
+</section>
+</main>
+<footer>
+<div><small>Production notes</small><p>The aerial, street and rooftop scenes are separate sets with their own camera coordinates. The skyline is staged for composition. Poses use a 16-bone rig and inverse kinematics. Smoke and fire use animated particles. These approximations are most visible in close views of the operators and buildings.</p><p>Green Wave is an original computer-animated film. No game footage or game assets appear in the cut.</p></div>
+<div><small>Credits &amp; formats</small><p>The WebGL2 renderer, character system and base aircraft model were adapted from <em>Dead Tonnage</em> in this workspace. The building textures come from the workspace’s <em>Black Transit</em> project. The street, medical transport, aircraft accessories, drones and shot script were built for this film.</p><p id="formats"></p><a class="link" href="#film">Back to the film ↑</a></div>
+</footer>
+</div>
+<script id="data" type="application/json">@@DATA@@</script>
+<script>
+@@JS@@
+</script>
+<script id="media" type="application/octet-stream">@@MP4@@</script>
+<script>loadScreening()</script>
+</body></html>
+

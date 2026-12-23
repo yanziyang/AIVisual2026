@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How the redwood zoom works</title>
+<style>
+:root{color-scheme:light dark;--bg:#e8ebe4;--card:#f6f7f3;--ink:#211b16;--soft:#5b554c;--line:#c6cabf;--wood:#9b4122;--moss:#4d6a3c;--code:#dfe3da;--lane:#b9bfb0}
+@media(prefers-color-scheme:dark){:root{--bg:#171a16;--card:#20241f;--ink:#e9e8e0;--soft:#a9aa9e;--line:#3a4037;--wood:#e58a5f;--moss:#9dbb85;--code:#262b25;--lane:#454c41}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.62 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+main,header.top{max-width:1120px;margin:auto;padding:0 24px}
+header.top{padding-top:56px}
+h1,h2,h3{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;line-height:1.15;text-wrap:balance;letter-spacing:-.015em}
+h1{font-size:clamp(34px,5.4vw,60px);font-weight:650;margin:0 0 16px;max-width:17ch}
+h2{font-size:clamp(25px,3vw,34px);font-weight:650;margin:84px 0 14px}
+h3{font-size:20px;font-weight:650;margin:34px 0 6px}
+p,li{max-width:68ch}p{margin:0 0 14px}
+.lead{font-size:20px;color:var(--soft);max-width:58ch}
+a{color:var(--wood);text-underline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin:26px 0 34px;font-size:15px}
+nav a{text-decoration:none;padding:4px 0;border-bottom:1px solid var(--line)}nav a:hover{border-color:var(--wood)}
+:focus-visible{outline:2px solid var(--wood);outline-offset:3px}
+code{font:.88em/1.5 "Cascadia Code",Consolas,monospace;background:var(--code);padding:1px 5px;border-radius:3px}
+pre{background:var(--code);border-radius:6px;padding:16px 18px;overflow-x:auto;font:13.5px/1.6 "Cascadia Code",Consolas,monospace;margin:16px 0 20px}pre code{background:none;padding:0;font:inherit}
+figure{margin:22px 0}figure img{display:block;width:100%;height:auto;border-radius:6px;background:#111}
+figcaption{font-size:14.5px;color:var(--soft);margin-top:8px;max-width:75ch}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px;align-items:start}.split figure{margin-top:6px}
+.wide{overflow-x:auto;margin:18px 0}table{border-collapse:collapse;width:100%;min-width:560px;font-size:15.5px}
+th{text-align:left;font-weight:600;color:var(--soft);font-size:14px}th,td{padding:9px 16px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+/* explorer */
+#ex{--name:190px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+#ex .pic{aspect-ratio:16/9;background:#111}#ex .pic img{width:100%;height:100%;object-fit:cover;display:block}
+#ex .body{padding:20px 24px 24px}
+#ex input{width:calc(100% + 16px);accent-color:var(--wood);height:28px;margin:0 -8px;display:block}
+.facts{display:flex;flex-wrap:wrap;gap:10px 40px;margin:0 0 14px}.facts div{min-width:120px}.facts dt{font-size:13.5px;color:var(--soft)}.facts dd{margin:0;font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}
+#say{min-height:3.3em;margin:0 0 8px}
+.lanes{position:relative;margin-top:14px}.lane{display:grid;grid-template-columns:var(--name) 1fr;align-items:center;height:27px;font-size:14.5px;color:var(--soft)}.lane.on{color:var(--ink);font-weight:600}
+.lane .t{position:relative;height:100%}.lane .t::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--line)}
+.lane i{position:absolute;top:7px;bottom:7px;border-radius:3px;background:var(--lane)}.lane.on i{background:var(--moss)}
+#cur{position:absolute;top:0;bottom:22px;width:2px;background:var(--wood)}.axis{margin-left:var(--name);position:relative;height:22px;font-size:13px;color:var(--soft)}.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.sl{margin-left:var(--name)}
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;padding:0;margin:20px 0;list-style:none;counter-reset:p}.pipe li{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px;font-size:15px;line-height:1.45;counter-increment:p}.pipe b{display:block;font-size:16px;margin-bottom:3px}.pipe b::before{content:counter(p) ". ";color:var(--wood)}
+.bars{display:grid;grid-template-columns:auto 1fr auto;gap:7px 14px;align-items:center;font-size:15px;margin:18px 0;font-variant-numeric:tabular-nums}.bars i{display:block;height:15px;border-radius:0 3px 3px 0;background:var(--moss)}
+footer{max-width:1120px;margin:90px auto 0;padding:22px 24px 50px;color:var(--soft);font-size:15px;border-top:1px solid var(--line)}
+svg text{fill:var(--ink);font:14px "Segoe UI",system-ui,sans-serif}svg .s{fill:var(--soft);font-size:13px}
+@media(max-width:760px){.split,.pair{grid-template-columns:1fr;gap:12px}#ex{--name:0px}.lane{height:44px;grid-template-columns:1fr;grid-template-rows:20px 22px}.lane .t{height:22px}main,header.top{padding-left:16px;padding-right:16px}#ex .body{padding:16px}h2{margin-top:64px}}
+</style>
+</head>
+<body>
+<header class="top">
+<h1>How the redwood zoom works</h1>
+<p class="lead">One camera moves from a forest 300 m wide to a single carbon atom, in a view 0.6 nm wide. This page explains how that is drawn live in a browser, with no cuts and a scale bar that is always true.</p>
+<nav aria-label="Sections"><a href="#explore">Explore the levels</a><a href="#camera">Camera</a><a href="#bar">Scale bar</a><a href="#levels">Each level</a><a href="#handover">Handovers</a><a href="#frame">One frame</a><a href="#speed">Speed</a><a href="#files">Files</a><a href="redwood-to-atom.html">Open the zoom</a></nav>
+</header>
+<main>
+
+<section id="explore" aria-label="Explore the levels">
+<div id="ex">
+  <div class="pic"><img id="pic" alt=""></div>
+  <div class="body">
+    <dl class="facts"><div><dt>Picture width</dt><dd id="fW"></dd></div><div><dt>Camera to target</dt><dd id="fD"></dd></div><div><dt>Magnified since the start</dt><dd id="fM"></dd></div></dl>
+    <p id="say"></p>
+    <div class="sl"><input id="sl" type="range" min="0" max="1000" step="1" aria-label="Zoom level"></div>
+    <div class="lanes" id="lanes"></div>
+  </div>
+</div>
+<p style="margin-top:12px;font-size:15px;color:var(--soft)">Move the slider; it stops at 15 places. Green rows are the drawing methods at work in that picture. Where two overlap, one is handing over to the next. All pictures are from the finished zoom.</p>
+</section>
+
+<section id="camera">
+<h2>One target, one number</h2>
+<p>Everything in the scene is placed around a single point: a carbon atom, C6 of one glucose unit, in the cut face of a fallen redwood. The forest, the growth rings, the cells and the molecules all have that atom at their origin.</p>
+<p>The whole zoom is then controlled by one number, <code>L</code>, the base-10 logarithm of the camera's distance to that atom in metres. It runs from 2.48 (300 m) to −9.21 (0.62 nm). It falls at a steady 0.125 per second, so the picture grows ten times larger every 8 seconds.</p>
+<figure>
+<div class="wide" style="margin:0"><svg style="min-width:620px;display:block" viewBox="0 0 1000 250" role="img" aria-label="Two sketches. In both, the camera sits at distance one from the target. In the first the world is divided by 100 metres, in the second by 100 nanometres.">
+<g fill="none" stroke="var(--line)" stroke-width="1.5"><path d="M20 200H470M530 200H980"/></g>
+<g fill="var(--moss)" opacity=".75"><path d="M60 200l16-120 16 120zM130 200l18-140 18 140zM215 200l14-110 14 110z"/></g><g fill="var(--wood)" opacity=".7"><circle cx="575" cy="150" r="24"/><circle cx="618" cy="178" r="20"/><circle cx="592" cy="104" r="22"/><circle cx="636" cy="132" r="22"/></g>
+<g fill="var(--ink)"><circle cx="190" cy="180" r="5"/><circle cx="660" cy="180" r="5"/><path d="M430 88l22-11v32l-22-11zM452 74h30v38h-30zM900 88l22-11v32l-22-11zM922 74h30v38h-30z"/></g>
+<g stroke="var(--ink)" stroke-dasharray="5 5" stroke-width="1.5"><path d="M196 178L428 96M666 178L898 96"/></g>
+<text x="300" y="118">1</text><text x="770" y="118">1</text><text x="172" y="222" class="s">target atom</text><text x="642" y="222" class="s">same atom</text><text x="260" y="244" class="s">forest divided by d = 100 m</text><text x="730" y="244" class="s">fibrils divided by d = 100 nm</text>
+</svg></div>
+<figcaption>The camera never gets closer in the numbers the graphics chip sees. It always sits at distance 1, and the world is divided by the real distance <code>d</code>.</figcaption>
+</figure>
+<p>This solves the main technical problem. Graphics chips work with about seven significant digits, and this zoom covers almost twelve powers of ten. If the camera really moved in metres, its position would run out of digits long before the atoms. Here every visible thing has a size near 1 at every scale.</p>
+<pre><code>const d = 10 ** L;                              // metres
+const dir = [sin(az)*cos(el), sin(el), cos(az)*cos(el)];
+// positions are divided by d: camera at dir, target at 0</code></pre>
+<p>Only the viewing angle follows a path. Sixteen key positions set the direction, tilt and roll. A smooth curve joins them, so the camera slowly swings from a level view of the forest to a slanted view into the wood.</p>
+<h3>Places where digits still run out</h3>
+<p>The cut face is drawn by one shader that must know its distance from the centre of the tree, about 523 mm, to within a fraction of a micrometre. Subtracting two large, nearly equal numbers would lose that. The shader uses an equal formula that never forms the large number:</p>
+<pre><code>// distance from the pith, minus the target's distance from the pith
+a = (2*dot(q,P) + dot(q,q)) / (length(P+q) + R0);</code></pre>
+</section>
+
+<section id="bar">
+<h2>A scale bar taken from the camera</h2>
+<p>For every frame, the page asks the camera that drew it how many metres one pixel covers at the target. Then it picks the longest round length (1, 2 or 5 times a power of ten) that fits the space.</p>
+<pre><code>const metresPerPixel = (cam, heightPx) =&gt;
+  2 * TAN * cam.d * -dot(cam.dir, cam.f) / heightPx;</code></pre>
+<p>There is no second timeline to drift out of step. If you pause, scrub, reverse or resize the window, the bar follows because the camera does.</p>
+<p>It was tested by marking objects of known size in the picture and reading them off with the bar:</p>
+<div class="wide"><table><thead><tr><th>Object</th><th class="n">Real size, seen from that angle</th><th class="n">Read with the bar</th></tr></thead><tbody>
+<tr><td>Wood of the fallen trunk</td><td class="n">2.898 m</td><td class="n">2.900 m</td></tr>
+<tr><td>One cell wall</td><td class="n">3.021 µm</td><td class="n">3.024 µm</td></tr>
+<tr><td>One carbon to carbon bond</td><td class="n">143 pm</td><td class="n">138 pm</td></tr></tbody></table></div>
+<p>The bond reads a little short because one of its atoms lies 3% deeper than the target. The same effect is much stronger in the forest, where near trees look up to 1.65 times larger than the bar suggests. That is why a ring marks the target there.</p>
+</section>
+
+<section id="levels">
+<h2>Each level</h2>
+
+<h3>The forest, 300 m to 2 m</h3>
+<div class="split"><div>
+<p>The grove has {{TREES}} trees and {{FERNS}} fern plants, scattered by a fixed random seed. Large trees stand 60 to 100 m tall. Trunks, crowns and ferns are each a few shapes drawn many times, with a simpler version for distant ones.</p>
+<p>The sun does not move while you are among the trees, so its shadows are worked out once at the start. One shadow map covers 270 m of forest and a finer one covers the 16 m around the log.</p>
+<p>The mist is real volume. For each pixel the shader takes 22 steps towards the scene and asks the shadow map at each step whether the sun gets through. That makes the light shafts.</p>
+</div><figure><img src="{{L1.2}}" alt="The sawn end of a fallen redwood between standing trunks"><figcaption>The fallen trunk at the end of the trail. The ring marks the target.</figcaption></figure></div>
+
+<h3>The cut face, 2 m to 0.4 µm</h3>
+<p>Rings, cells and wall layers are all drawn by the same shader on the same flat surface. Nothing is swapped here. More detail simply becomes large enough to see.</p>
+<div class="pair"><figure><img src="{{L.3}}" alt="Sawn face with growth rings, drying cracks and one smooth planed strip"><figcaption>Most of the face is rough from the saw. The camera heads for the planed strip.</figcaption></figure><figure><img src="{{L-2.1}}" alt="Several growth rings made of tiny cells"><figcaption>Growth rings are bands of wide spring cells and narrow summer cells.</figcaption></figure></div>
+<p><b>Rings.</b> A table holds 1,458 rings from the centre outwards, averaging 0.99 mm. The shader looks up which ring each pixel is in. When rings are too small to see, it reads a pre-blurred version of the same table.</p>
+<p><b>Cells.</b> Three patterns of a ring, 6,403 cells in all, are built when the page loads. Each cell is an exact polygon stored in a texture. A map gives the shader a first guess at which cell it is in, and the cell's edges settle it exactly. Edges stay sharp at any zoom.</p>
+<div class="pair"><figure><img src="{{L-3.2}}" alt="Hollow wood cells seen at an angle"><figcaption>The holes have depth, though the surface is flat. The shader follows each line of sight to the inner wall.</figcaption></figure><figure><img src="{{L-4.95}}" alt="One double cell wall with visible layers"><figcaption>One double wall: thin S3, thick S2, thin S1, then the glue layer between two cells.</figcaption></figure></div>
+
+<h3>Cellulose fibrils, 0.7 µm to 40 nm</h3>
+<div class="split"><div>
+<p>The thick wall layer is a repeating tile 512 nm wide. It holds 16,706 microfibrils in 324 bundles of about 28 nm.</p>
+<p>At load time the page photographs this tile from above. That photograph is the wall texture while the camera is far away. Close up, the same fibrils are drawn as real rods in the same places, so the handover changes how they are drawn and not what is there.</p>
+<p>Each rod wears a picture of its own atoms, unrolled from the side like a label from a tin.</p>
+</div><figure><img src="{{L-6.7}}" alt="Bundles of cellulose rods with dark gaps between them"><figcaption>Bundles of microfibrils, with lignin and other sugars in the gaps.</figcaption></figure></div>
+
+<h3>Atoms, 40 nm to 1 nm</h3>
+<div class="split"><div>
+<p>One microfibril is built from 24 cellulose chains: 18,192 atoms, of which 7,541 can be seen from outside. Hidden ones are found once and never drawn.</p>
+<p>Each atom is a flat square facing the camera. The shader works out where the line of sight meets a perfect sphere, so atoms are round at any size. The busiest view draws about 285,000 of them.</p>
+<p>The atom positions come from a small fitting program, <code>tools/cellulose.mjs</code>. It bends one glucose unit until it matches the published crystal cell, symmetry, usual bond lengths and hydrogen-bond distances. The published coordinates themselves were not available.</p>
+</div><figure><img src="{{L-8.1}}" alt="The end of one microfibril drawn as red, white and grey atoms"><figcaption>The end of the target microfibril. Carbon is grey, oxygen red, hydrogen white. These colours are invented.</figcaption></figure></div>
+
+<h3>The electron cloud, below 1 nm</h3>
+<div class="split"><div>
+<p>Atoms have no hard surface, so the last step replaces the spheres with a soft cloud. For each pixel the shader takes 22 steps through the 26 nearest atoms and adds up an electron density that falls off exponentially from each nucleus.</p>
+<p>It is an approximation made to look right. It is not a quantum chemistry result, and the nuclei are drawn far too large.</p>
+</div><figure><img src="{{L-9.2076}}" alt="Soft glowing cloud around one carbon atom and its neighbours"><figcaption>The end of the zoom, 632 pm across.</figcaption></figure></div>
+</section>
+
+<section id="handover">
+<h2>How the handovers stay invisible</h2>
+<p>Three rules cover every change of drawing method:</p>
+<ul><li><b>Same data on both sides.</b> The texture, the rods and the atoms are made from one list of positions.</li>
+<li><b>Opposite dissolves.</b> While one method fades in, each pixel shows either the old or the new. The two use the same noise pattern, so there are no holes and nothing is drawn twice.</li>
+<li><b>Hand over when both look alike.</b> The mix ends only where the two pictures already match.</li></ul>
+<p>To test this, a script draws the picture just before and just after every switch and compares the pixels. A value of 255 would mean black turning white.</p>
+<div class="wide"><table><thead><tr><th>Switch</th><th class="n">Picture width</th><th class="n">Average change, of 255</th></tr></thead><tbody id="seams"></tbody></table></div>
+</section>
+
+<section id="frame">
+<h2>What happens in one frame</h2>
+<ol class="pipe">
+<li><b>Camera</b>Work out position and direction from <code>L</code>. Shift the pixel grid by less than one pixel.</li>
+<li><b>Scene</b>Draw whatever exists at this scale: forest, fibrils and atoms, cut face.</li>
+<li><b>Mist or cloud</b>March through the volume at a third or half of the resolution, then lay it over the scene.</li>
+<li><b>Sharpen over time</b>Move the previous picture to where the camera is now, then blend in the new one. Many shifted frames add up to a sharp image.</li>
+<li><b>Glow and tone</b>Spread the brightest light, set the exposure, convert to screen colours.</li>
+<li><b>Scale bar</b>Measure it from the same camera and place it.</li></ol>
+<p>Step 4 needs one extra term, because the world has been divided by a different <code>d</code> since the last frame. The old position of each pixel is multiplied by <code>d / d_old</code> before it is looked up.</p>
+<p>The page uses plain WebGL2 with no libraries. All pictures and shapes are generated by code when it loads, so there are no image files and nothing is downloaded.</p>
+</section>
+
+<section id="speed">
+<h2>Speed</h2>
+<p>Measured in Chrome at 1920×1080 on a laptop with Intel Iris Xe graphics, playing at 2× speed (the start and the cloud at 1×). Average frames per second:</p>
+<div class="bars" id="bars"></div>
+<p>The page lowers the drawing resolution when it falls behind, down to half, and raises it again when there is room. In this run it moved between 1536×864 and 960×540. The result is always sharpened to full size.</p>
+<p>There were 19 single stalls longer than 70 ms in about 50 seconds. The longest was about a third of a second, in the forest. Another browser was using about 11% of the graphics chip at the time. No other computer or phone was tested.</p>
+</section>
+
+<section id="files">
+<h2>Files</h2>
+<div class="wide"><table><thead><tr><th>File</th><th>Contents</th></tr></thead><tbody>
+<tr><td><code>src/01-core.js</code></td><td>Maths and WebGL helpers</td></tr>
+<tr><td><code>src/02-cellulose.js</code></td><td>Atom positions of one glucose unit, written by <code>tools/cellulose.mjs</code></td></tr>
+<tr><td><code>src/03-path.js</code></td><td>Camera path and metres per pixel</td></tr>
+<tr><td><code>src/04-wood.js</code></td><td>Growth rings and cell polygons</td></tr>
+<tr><td><code>src/05-glsl.js</code>, <code>06-face.js</code></td><td>Shared lighting, then the cut face shader</td></tr>
+<tr><td><code>src/07-fibrils.js</code>, <code>08-cloud.js</code></td><td>Microfibrils, atoms and the electron cloud</td></tr>
+<tr><td><code>src/08-forest.js</code></td><td>Trees, ferns, ground, log and shadows</td></tr>
+<tr><td><code>src/09-post.js</code></td><td>Mist, sharpening, glow and final picture</td></tr>
+<tr><td><code>src/10-ui.js</code>, <code>11-app.js</code></td><td>Scale bar, captions, controls and the main loop</td></tr>
+<tr><td><code>tools/seams.js</code>, <code>scale.js</code></td><td>The handover and scale bar tests used on this page</td></tr></tbody></table></div>
+<p>Sizes, sources and a full list of simplifications are in <code>README.md</code>.</p>
+</section>
+</main>
+<footer>Part of “Redwood forest down to the atom”. This page works offline.</footer>
+<script>
+const START = Math.log10(300), END = Math.log10(6.2e-10), PICS = {{PICS}};
+const SAY = { 2.477: 'The start: old redwoods in morning mist. The small ring marks the target.', 1.9: 'On the trail. The fallen trunk is already in sight, dead ahead.', 1.2: 'The log fills more of the view. Its sawn end is a flat disc drawn by the wood shader.', 0.3: 'The forest is almost out of view. The shader now draws saw marks, cracks and the planed strip.', '-1.1': 'The forest is gone. Rings are looked up one by one.', '-2.1': 'Cells become large enough to see, inside the same rings.', '-3.2': 'Each opening is traced to its inner wall, with round pits.', '-4.3': 'A corner where three cells meet. The wall layers start to show.', '-4.95': 'One double wall. The fine grain in the thick layer is the photographed fibril tile.', '-5.9': 'The ends of the fibril bundles, still a flat picture.', '-6.7': 'Now they are real rods standing in the same places.', '-7.45': 'Atoms are replacing the rods nearest to the target.', '-8.1': 'Every ball is an exact sphere. The cut end of one microfibril points at you.', '-8.6': 'Single glucose units. The target carbon is near the centre.', '-9.2076': 'The spheres have dissolved into an electron cloud.' };
+const LANES = [['Forest and mist', START, Math.log10(.45)], ['Wood: rings', Math.log10(12), -3.1], ['Wood: cells and walls', -2.0, -6.6], ['Fibril tile picture', -4.3, -6.42], ['Fibril rods', -6.18, END], ['Atoms as spheres', Math.log10(41e-9), END], ['Electron cloud', -8.98, END]];
+const SEAMS = [['Forest switched off', .45, .33], ['Sun shadows on the wood off', .05, .04], ['Saw marks off', 2e-3, .05], ['Rods begin to replace the texture', 10 ** -6.18, .04], ['Rods alone', 10 ** -6.42, .11], ['Wood shader off', 10 ** -6.6, .12], ['Atoms begin', 41e-9, .05], ['Atoms alone, near the target', 22e-9, .58], ['Cloud begins', 10 ** -8.98, .02]];
+const FPS = [['Forest', 36.3], ['Trail and log', 41.4], ['Sawn face', 54.9], ['Growth rings', 55.2], ['Cells', 53.4], ['Cell wall', 51.2], ['Fibrils', 44.4], ['Atoms', 38.8], ['Electron cloud', 37.6]];
+const $ = id => document.getElementById(id), UNITS = [[1, 'm'], [1e-2, 'cm'], [1e-3, 'mm'], [1e-6, 'µm'], [1e-9, 'nm'], [1e-12, 'pm']];
+const size = m => { const [u, n] = UNITS.find(([u]) => m >= u * .9995) || UNITS[5]; return +(m / u).toPrecision(3) + ' ' + n; }, at = L => (START - L) / (START - END) * 100;
+const Ls = Object.keys(PICS).map(Number).sort((a, b) => b - a), WIDE = 2 * Math.tan(16 * Math.PI / 180) * 16 / 9;
+$('lanes').innerHTML = LANES.map(([n, a, b]) => `<div class="lane"><span>${n}</span><span class="t"><i style="left:${at(a)}%;right:${100 - at(b)}%"></i></span></div>`).join('') + '<div id="cur"></div><div class="axis">' + [[2, '100 m'], [0, '1 m'], [-2, '1 cm'], [-4, '100 µm'], [-6, '1 µm'], [-8, '10 nm']].map(([e, t]) => `<span style="left:${at(e)}%">${t}</span>`).join('') + '</div>';
+const sl = $('sl'); let now = 2;   // number of the still on show
+function show() { const L = Ls[now], d = 10 ** L; $('pic').src = PICS[L]; $('pic').alt = SAY[L]; $('say').textContent = SAY[L]; $('fW').textContent = size(d * WIDE); $('fD').textContent = size(d); const m = 300 / d; $('fM').innerHTML = m < 1.05 ? '1×' : m < 1e4 ? +m.toPrecision(2) + '×' : (m / 10 ** Math.floor(Math.log10(m))).toFixed(1) + ' × 10<sup>' + Math.floor(Math.log10(m)) + '</sup>'; sl.setAttribute('aria-valuetext', size(d * WIDE) + ' wide'); [...document.querySelectorAll('.lane')].forEach((e, i) => e.classList.toggle('on', L <= LANES[i][1] + 1e-3 && L >= LANES[i][2] - 1e-3)); sl.value = at(L) * 10; place(); }
+function place() { const t = document.querySelector('.lane .t').getBoundingClientRect(), b = $('lanes').getBoundingClientRect(); $('cur').style.left = t.left - b.left + t.width * at(Ls[now]) / 100 + 'px'; }
+sl.oninput = () => { const v = sl.value / 10; now = Ls.reduce((b, L, i) => Math.abs(at(L) - v) < Math.abs(at(Ls[b]) - v) ? i : b, 0); show(); };
+sl.onkeydown = e => { const s = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (s) { e.preventDefault(); now = Math.min(Ls.length - 1, Math.max(0, now + s)); show(); } };
+addEventListener('resize', place); show();
+$('seams').innerHTML = SEAMS.map(([n, d, v]) => `<tr><td>${n}</td><td class="n">${size(d * WIDE)}</td><td class="n">${v.toFixed(2)}</td></tr>`).join('');
+$('bars').innerHTML = FPS.map(([n, v]) => `<span>${n}</span><i style="width:${v / 60 * 100}%"></i><span>${v.toFixed(0)}</span>`).join('');
+</script>
+</body>
+</html>

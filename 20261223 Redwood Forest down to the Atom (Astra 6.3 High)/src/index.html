@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Redwood · From forest to atom</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#041115;color:#fffbed;overflow:hidden;font:14px system-ui,sans-serif;user-select:none;--edge:clamp(22px,4vw,84px);--gold:#ffdc91}
+canvas,main,#loading{position:fixed;inset:0;width:100%;height:100%}
+canvas{touch-action:manipulation}
+main{display:flex;justify-content:space-between;align-items:flex-end;padding:0 var(--edge) max(98px,12vh);background:linear-gradient(0deg,#01090dc9,#02090e69 14%,transparent 38%);pointer-events:none;text-shadow:0 1px 16px #0008;transition:padding .45s}
+h1{font:normal clamp(30px,3.5vw,67px)/1.08 Georgia,serif;letter-spacing:-.028em;margin:10px 0 0}
+#chapter{transition:opacity .2s}
+#eyebrow{display:flex;align-items:center;gap:13px;color:var(--gold);font:600 clamp(10px,.8vw,14px) system-ui;letter-spacing:.185em;text-transform:uppercase}
+#eyebrow i{display:inline-block;width:30px;height:1px;background:currentColor}
+aside{text-align:right;font:500 clamp(16px,1.45vw,27px)/1.1 system-ui;font-variant-numeric:tabular-nums;white-space:nowrap;padding-bottom:3px}
+#ruler{margin-top:11px;display:flex;height:12px;align-items:flex-end;justify-content:space-between;border-bottom:2px solid currentColor}
+#ruler i{height:40%;width:1px;background:currentColor}
+#ruler i:first-child,#ruler i:last-child{width:2px;height:100%}#ruler i:nth-child(6){height:74%}
+#bar{position:fixed;bottom:2.2vh;left:var(--edge);right:var(--edge);display:flex;gap:clamp(10px,1.64vw,33px);align-items:center;transition:opacity .4s;opacity:1}
+button{background:none;color:inherit;border:0;padding:0;height:44px;min-width:30px;font:600 15px system-ui;cursor:pointer}
+button:hover{color:var(--gold)}svg{width:22px;height:22px;vertical-align:middle;fill:currentColor}
+#time{font:500 12px ui-monospace,Consolas,monospace;white-space:nowrap;letter-spacing:.04em}
+#rail{position:relative;flex:1;height:36px;cursor:pointer}
+#track,#fill,#markers{position:absolute;top:17px;left:0;height:2px;width:100%;background:#fff5}
+#fill{background:var(--gold);width:0}
+#fill:after,#markers b{content:'';position:absolute;top:50%;transform:translate(-50%,-50%);display:block;border-radius:50%;background:white;height:5px;width:5px}
+#fill:after{left:100%;background:var(--gold);height:11px;width:11px}
+#markers{background:none}
+#seek{position:absolute;inset:0;cursor:pointer;opacity:0;width:100%;margin:0}
+#rail:focus-within{outline:1px dotted #fff8}
+#hint{position:absolute;bottom:33px;display:none;white-space:nowrap;font-size:13px;padding:6px 10px;background:#051216d9;border-radius:4px;transform:translateX(-50%)}
+#rail:hover #hint{display:block}
+.quiet #bar{opacity:0;pointer-events:none}.quiet main{padding-bottom:6.4vh}.quiet{cursor:none}
+#loading{display:grid;place-content:center;font:italic 21px Georgia;background:#081616;transition:opacity .46s;pointer-events:none}
+@media(max-width:680px){
+ main{padding-bottom:95px}aside{font-size:15px}h1{font-size:clamp(21px,5.8vw,31px)}
+ #eyebrow{font-size:8px;gap:7px;letter-spacing:.14em}#eyebrow i{width:13px}#time{display:none}
+ #ruler{height:9px}#bar{bottom:14px}#hint{font-size:11px}#chapter{max-width:64%}
+}
+@media(max-height:470px){main{padding-bottom:67px}h1{font-size:26px;margin-top:3px}#bar{bottom:5px}}
+</style></head>
+<body>
+<canvas id="view" aria-label="Continuous zoom through a coast redwood. Space pauses. Arrow keys seek."></canvas>
+<main><section id="chapter"><div id="eyebrow"><span id="number"></span><i></i><span id="note"></span></div><h1 id="title"></h1></section>
+<aside><span id="scale"></span><div id="ruler" aria-hidden="true"></div></aside></main>
+<div id="bar">
+<button id="play" aria-label="Play or pause" title="Play or pause (Space)"><svg viewBox="0 0 24 24"><path id="icon"/></svg></button>
+<span id="time"></span>
+<div id="rail"><div id="track"></div><div id="markers"></div><div id="fill"></div><span id="hint"></span><input id="seek" type="range" aria-label="Playback position" min="0" max="72" step=".01" value="0"></div>
+<button id="rate" title="Playback speed" aria-label="Playback speed">1×</button>
+<button id="full" title="Fullscreen (F)" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
+</div>
+<div id="loading">Entering the grove…</div>
+<script>
+'use strict'
+/*embed*/
+</script></body></html>

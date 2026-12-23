@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Redwood, forest to atom</title>
+<style>
+:root{--ink:#f3efe6;--dim:rgba(243,239,230,.72);--line:rgba(243,239,230,.34);--edge:clamp(16px,2.6vw,44px)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b0d0b;overflow:hidden;color:var(--ink);font:15px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.shade{position:fixed;inset:auto 0 0 0;height:270px;background:linear-gradient(transparent,rgba(6,8,6,.58));pointer-events:none}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 0 2px rgba(0,0,0,.75),0 1px 6px rgba(0,0,0,.7)}
+#hud button,#track{pointer-events:auto}
+#scale{position:absolute;left:var(--edge);bottom:118px}
+#barT{font-size:34px;font-weight:600;letter-spacing:-.01em;line-height:1.1;font-variant-numeric:tabular-nums}
+#bar{height:9px;margin:7px 0 6px;border:2px solid var(--ink);border-top:0;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.85)) drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+#wide{color:var(--dim);font-variant-numeric:tabular-nums}
+#mark{position:absolute;left:0;top:0;width:30px;height:30px;margin:-15px;border:2px solid var(--ink);border-radius:50%;box-shadow:0 0 4px rgba(0,0,0,.6),inset 0 0 4px rgba(0,0,0,.4);opacity:0}
+#cap{position:absolute;right:var(--edge);bottom:118px;width:min(370px,46vw);text-align:left}
+#cap.in{animation:in .7s ease-out}
+@keyframes in{from{opacity:0}to{opacity:1}}
+#name{font-size:24px;font-weight:600;line-height:1.15;margin:0 0 5px}
+#text{margin:0;color:var(--ink)}
+#note{margin:6px 0 0;color:var(--dim);opacity:0;transition:opacity .6s;font-size:13.5px}
+#note.on{opacity:1}
+#ctl{position:absolute;left:var(--edge);right:var(--edge);bottom:26px;display:flex;align-items:center;gap:10px}
+#ctl button{background:rgba(12,15,12,.42);border:1px solid var(--line);color:var(--ink);min-width:44px;height:44px;border-radius:8px;padding:0 11px;font:600 14px/1 inherit;font-family:inherit;cursor:pointer;display:grid;place-items:center}
+#ctl button:hover{background:rgba(243,239,230,.18)}
+#ctl button.on{background:var(--ink);color:#141714}
+#ctl button:focus-visible,#track:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+#ctl svg{width:22px;height:22px;fill:currentColor}
+#track{position:relative;flex:1;height:44px;margin:0 10px;cursor:pointer;touch-action:none}
+#track:before,#done{content:"";position:absolute;left:0;top:15px;height:3px;background:var(--line);width:100%}
+#done{background:var(--ink)}
+#knob{position:absolute;top:7px;width:19px;height:19px;margin-left:-9.5px;border-radius:50%;background:var(--ink);box-shadow:0 1px 5px rgba(0,0,0,.6)}
+#ticks i{font-style:normal;position:absolute;top:21px;width:1px;height:5px;background:var(--dim)}
+#ticks i.big{height:8px}
+#ticks b{position:absolute;top:8px;left:0;transform:translateX(-50%);white-space:nowrap;font:500 12.5px/1 inherit;font-family:inherit;color:var(--dim)}
+#fps{position:absolute;left:var(--edge);top:16px;font-variant-numeric:tabular-nums;color:var(--dim)}
+#load{position:fixed;inset:0;display:grid;place-content:center;background:#0b0d0b;font-size:18px;color:var(--dim);transition:opacity 1.1s;text-align:center;padding:24px}
+#load.off{opacity:0;pointer-events:none}
+body.clean #cap,body.clean #ctl,body.clean .shade{display:none}
+body.clean #scale{bottom:30px}
+@media (max-width:760px){#cap{left:var(--edge);right:var(--edge);width:auto;bottom:88px}#scale{bottom:226px}#barT{font-size:28px}#name{font-size:20px}#ticks b{font-size:11px}#ctl{bottom:18px;gap:6px}#spd{display:none!important}}
+@media (max-width:520px){#ticks i:nth-child(6) b{display:none}}
+@media (max-height:480px){#cap,#scale{bottom:80px}#ctl{bottom:10px}#text{font-size:13.5px}}
+@media (prefers-reduced-motion:reduce){#cap.in{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Zoom from a redwood forest down to a carbon atom"></canvas>
+<div class="shade"></div>
+<div id="hud">
+  <div id="fps"></div>
+  <div id="mark"></div>
+  <div id="scale"><div id="barT"></div><div id="bar"></div><div id="wide"></div></div>
+  <div id="cap"><h1 id="name"></h1><p id="text"></p><p id="note">Smaller than a wave of light: colours here are invented.</p></div>
+  <div id="ctl">
+    <button id="play" title="Pause (Space)" aria-label="Pause"></button>
+    <button id="rev" title="Zoom back out (R)" aria-label="Zoom back out"><svg viewBox="0 0 24 24"><path d="M12 6l-8 6 8 6zM20 6l-8 6 8 6z"/></svg></button>
+    <button id="spd" title="Speed (S)" aria-label="Speed">1×</button>
+    <div id="track" role="slider" tabindex="0" aria-label="Zoom level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="done"></div><div id="ticks"></div><div id="knob"></div></div>
+  </div>
+</div>
+<div id="load" role="status">Growing the forest…</div>
+<script>
+(()=>{'use strict';
+// ---- 01-core.js
+// Small maths and WebGL2 helpers.
+const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+const V = {
+  add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mul: (a, s) => [a[0] * s, a[1] * s, a[2] * s],
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  len: a => Math.hypot(a[0], a[1], a[2]), norm: a => { const l = Math.hypot(a[0], a[1], a[2]); return [a[0] / l, a[1] / l, a[2] / l]; },
+};
+function rng(seed) { let s = seed >>> 0 || 1; const f = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; f.range = (a, b) => a + (b - a) * f(); f.gauss = () => Math.sqrt(-2 * Math.log(1 - f())) * Math.cos(TAU * f()); return f; }
+// column-major 4x4
+const mat = {
+  mul(a, b) { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; },
+  // rows r, u, b of a rotation, then translation so that eye maps to 0
+  view: (r, u, b, eye) => new Float32Array([r[0], u[0], b[0], 0, r[1], u[1], b[1], 0, r[2], u[2], b[2], 0, -V.dot(r, eye), -V.dot(u, eye), -V.dot(b, eye), 1]),
+  persp: (th, aspect, n, f, jx = 0, jy = 0) => new Float32Array([1 / (th * aspect), 0, 0, 0, 0, 1 / th, 0, 0, jx, jy, -(f + n) / (f - n), -1, 0, 0, -2 * f * n / (f - n), 0]),
+  ortho: (w, h, n, f) => new Float32Array([1 / w, 0, 0, 0, 0, 1 / h, 0, 0, 0, 0, -2 / (f - n), 0, 0, 0, -(f + n) / (f - n), 1]),
+};
+
+const canvas = document.getElementById('c');
+const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
+const fail = m => { document.getElementById('load').textContent = m; throw new Error(m); };
+if (!gl) fail('This page needs WebGL2. Please open it in a current Chrome or Edge.');
+if (!gl.getExtension('EXT_color_buffer_float')) fail('This graphics chip cannot draw to floating-point images, which this page needs.');
+gl.getExtension('OES_texture_float_linear');
+const aniso = gl.getExtension('EXT_texture_filter_anisotropic'), parallel = gl.getExtension('KHR_parallel_shader_compile');
+
+const programs = [];
+function prog(name, vs, fs, defs = '') {
+  const p = gl.createProgram(), mk = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, `#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;precision highp sampler2DArray;precision highp usampler2D;precision highp sampler2DShadow;\n${defs}\n${src}`); gl.compileShader(s); gl.attachShader(p, s); return s; };
+  const a = mk(gl.VERTEX_SHADER, vs), b = mk(gl.FRAGMENT_SHADER, fs); gl.linkProgram(p);
+  const P = { name, p, u: null, ready: () => !parallel || gl.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR) };
+  P.finish = () => {
+    if (P.u) return;
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { const log = [gl.getShaderInfoLog(a), gl.getShaderInfoLog(b), gl.getProgramInfoLog(p)].join('\n'); console.error('shader', name, log); fail('A shader did not compile: ' + name); }
+    P.u = {}; let unit = 0; gl.useProgram(p);
+    for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
+      const v = gl.getActiveUniform(p, i), n = v.name.replace('[0]', ''), l = gl.getUniformLocation(p, v.name), arr = v.name.endsWith(']');
+      const T = { [gl.FLOAT]: '1f', [gl.FLOAT_VEC2]: '2f', [gl.FLOAT_VEC3]: '3f', [gl.FLOAT_VEC4]: '4f', [gl.INT]: '1i', [gl.BOOL]: '1i' }[v.type];
+      if (v.type === gl.FLOAT_MAT4) P.u[n] = x => gl.uniformMatrix4fv(l, false, x);
+      else if (v.type === gl.FLOAT_MAT3) P.u[n] = x => gl.uniformMatrix3fv(l, false, x);
+      else if (T) P.u[n] = T[0] === '1' && !arr ? x => gl['uniform' + T](l, x) : x => gl['uniform' + T + 'v'](l, x);
+      else { const k = unit++; gl.uniform1i(l, k); P.u[n] = t => { gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(t.target, t.tex); }; }
+    }
+  };
+  P.use = o => { P.finish(); gl.useProgram(p); if (o) P.set(o); return P; };
+  P.set = o => { for (const k in o) if (P.u[k]) P.u[k](o[k]); return P; };
+  programs.push(P); return P;
+}
+function texture(w, h, internal, { data = null, format, type, filter = gl.LINEAR, mips = false, wrap = gl.CLAMP_TO_EDGE, layers = 0, af = 0, compare = false } = {}) {
+  const F = {
+    [gl.RGBA8]: [gl.RGBA, gl.UNSIGNED_BYTE], [gl.SRGB8_ALPHA8]: [gl.RGBA, gl.UNSIGNED_BYTE], [gl.RGBA16F]: [gl.RGBA, gl.HALF_FLOAT], [gl.R11F_G11F_B10F]: [gl.RGB, gl.HALF_FLOAT], [gl.RGBA32F]: [gl.RGBA, gl.FLOAT], [gl.R32F]: [gl.RED, gl.FLOAT],
+    [gl.R8]: [gl.RED, gl.UNSIGNED_BYTE], [gl.R16UI]: [gl.RED_INTEGER, gl.UNSIGNED_SHORT], [gl.DEPTH_COMPONENT32F]: [gl.DEPTH_COMPONENT, gl.FLOAT], [gl.DEPTH_COMPONENT24]: [gl.DEPTH_COMPONENT, gl.UNSIGNED_INT],
+  }[internal], target = layers ? gl.TEXTURE_2D_ARRAY : gl.TEXTURE_2D, tex = gl.createTexture(), levels = mips ? Math.floor(Math.log2(Math.max(w, h))) + 1 : 1;
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(target, tex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  if (layers) gl.texStorage3D(target, levels, internal, w, h, layers); else gl.texStorage2D(target, levels, internal, w, h);
+  if (data) gl.texSubImage2D(target, 0, 0, 0, w, h, format || F[0], type || F[1], data);
+  gl.texParameteri(target, gl.TEXTURE_MAG_FILTER, filter); gl.texParameteri(target, gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : filter);
+  gl.texParameteri(target, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(target, gl.TEXTURE_WRAP_T, wrap);
+  if (compare) { gl.texParameteri(target, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); gl.texParameteri(target, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL); }
+  if (mips && data) gl.generateMipmap(target); if (af && aniso) gl.texParameterf(target, aniso.TEXTURE_MAX_ANISOTROPY_EXT, af);
+  const t = { tex, target, w, h, internal }; t.mip = () => { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(target, tex); gl.generateMipmap(target); }; t.free = () => gl.deleteTexture(tex); return t;
+}
+function target(colors, depth, layer = -1) {
+  const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+  colors.forEach((c, i) => c.target === gl.TEXTURE_2D_ARRAY ? gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, c.tex, 0, layer) : gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, c.tex, 0));
+  if (depth) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth.tex, 0);
+  gl.drawBuffers(colors.length ? colors.map((_, i) => gl.COLOR_ATTACHMENT0 + i) : [gl.NONE]);
+  const s = gl.checkFramebufferStatus(gl.FRAMEBUFFER); if (s !== gl.FRAMEBUFFER_COMPLETE) fail('Framebuffer problem ' + s);
+  const r = colors[0] || depth; return { f, w: r.w, h: r.h, bind() { gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, r.w, r.h); }, free() { gl.deleteFramebuffer(f); } };
+}
+// attributes: [location, size, array or buffer, divisor, stride, offset]
+function buffer(data, kind = gl.ARRAY_BUFFER) { const b = gl.createBuffer(); gl.bindVertexArray(null); gl.bindBuffer(kind, b); gl.bufferData(kind, data, gl.STATIC_DRAW); return b; }
+function mesh(attrs, index, count, mode = gl.TRIANGLES) {
+  const bufs = attrs.map(a => a[2] instanceof WebGLBuffer ? a[2] : buffer(a[2])), ib = index && buffer(index, gl.ELEMENT_ARRAY_BUFFER), vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  attrs.forEach((a, i) => { gl.bindBuffer(gl.ARRAY_BUFFER, bufs[i]); gl.enableVertexAttribArray(a[0]); gl.vertexAttribPointer(a[0], a[1], gl.FLOAT, false, a[4] || 0, a[5] || 0); if (a[3]) gl.vertexAttribDivisor(a[0], a[3]); });
+  if (ib) gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bindVertexArray(null); const n = count ?? index.length, it = index instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT;
+  return { vao, n, draw(inst = 0, cnt = n) { gl.bindVertexArray(vao); if (index) inst ? gl.drawElementsInstanced(mode, cnt, it, 0, inst) : gl.drawElements(mode, cnt, it, 0); else inst ? gl.drawArraysInstanced(mode, 0, cnt, inst) : gl.drawArrays(mode, 0, cnt); }, bufs };
+}
+const screenTri = mesh([[0, 2, new Float32Array([-1, -1, 3, -1, -1, 3])]], null, 3);
+const VS_SCREEN = `layout(location=0) in vec2 p;out vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
+
+// ---- 02-cellulose.js
+// Written by tools/cellulose.mjs. One glucose unit of a cellulose I-beta chain, in nanometres. The chain axis is z.
+const CELL = { a: 0.7784, b: 0.8201, c: 1.038, gamma: 96.5 };
+const UNIT = [
+  ['C1', -0.01000, 0.03442, 0.14001],
+  ['C2', -0.00425, 0.14885, 0.03951],
+  ['C3', -0.05807, 0.10349, -0.09510],
+  ['C4', 0.01228, -0.02429, -0.14001],
+  ['C5', 0.00385, -0.13082, -0.03066],
+  ['C6', 0.08077, -0.25415, -0.07193],
+  ['O2', -0.08302, 0.25761, 0.08712],
+  ['O3', -0.03596, 0.20733, -0.19099],
+  ['O4', -0.05016, -0.07429, -0.25940],
+  ['O5', 0.05982, -0.07865, 0.09032],
+  ['O6', 0.00526, -0.32865, -0.16714],
+  ['H1', -0.11494, 0.00738, 0.15891],
+  ['H2', 0.10004, 0.18181, 0.02779],
+  ['H3', -0.16605, 0.08439, -0.08649],
+  ['H4', 0.11796, -0.00207, -0.16092],
+  ['H5', -0.10152, -0.15746, -0.01365],
+  ['H61', 0.17663, -0.22412, -0.11675],
+  ['H62', 0.09981, -0.31665, 0.01657],
+  ['HO2', -0.04233, 0.29062, 0.16875],
+  ['HO3', -0.00783, 0.16592, -0.27407],
+  ['HO6', 0.03745, -0.42014, -0.16596],
+];
+
+// ---- 03-path.js
+// The camera path. Every level of the world has its origin at the same point, the atom at the end of the zoom.
+// The only thing that changes the scale is the camera's distance d to that point, in metres. L = log10(d).
+const FOV = 32 * Math.PI / 180, TAN = Math.tan(FOV / 2);
+const L_START = Math.log10(300), L_END = Math.log10(6.2e-10);
+// L, azimuth, elevation (direction from the target to the camera, degrees), look-up angle, roll
+const KEYS = [
+  [2.48, 8, 5.5, 8.5, 0], [2.0, 4, 6.5, 5.5, 0], [1.5, -3, 7, 3, 0], [1.0, -8, 7, 1, 0], [.5, -11, 6, .2, 0], [0, -9, 7, 0, 0], [-1, 0, 13, 0, 0], [-2, 14, 20, 0, 3], [-3, 26, 24, 0, 8],
+  [-4, 32, 27, 0, 15], [-5, 34, 30, 0, 22], [-6, 36, 32, 0, 28], [-7, 40, 34, 0, 32], [-8, 46, 34, 0, 30], [-8.7, 50, 30, 0, 24], [-9.3, 54, 24, 0, 18],
+];
+// smooth curve through the keys (monotone in L, Catmull-Rom style slopes)
+const slopes = KEYS.map((k, i) => { const a = KEYS[Math.max(0, i - 1)], b = KEYS[Math.min(KEYS.length - 1, i + 1)]; return k.map((_, j) => j && (b[j] - a[j]) / (b[0] - a[0])); });
+function pathAt(L) {
+  L = clamp(L, KEYS.at(-1)[0], KEYS[0][0]); let i = 0; while (i < KEYS.length - 2 && KEYS[i + 1][0] > L) i++;
+  const a = KEYS[i], b = KEYS[i + 1], h = b[0] - a[0], t = (L - a[0]) / h, t2 = t * t, t3 = t2 * t;
+  return a.map((_, j) => (2 * t3 - 3 * t2 + 1) * a[j] + (t3 - 2 * t2 + t) * h * slopes[i][j] + (3 * t2 - 2 * t3) * b[j] + (t3 - t2) * h * slopes[i + 1][j]);
+}
+const RAD = Math.PI / 180;
+// orbit = small extra angles from dragging with the mouse
+function cameraAt(L, orbit = [0, 0]) {
+  const k = pathAt(L), az = (k[1] + orbit[0]) * RAD, el = (k[2] + orbit[1]) * RAD, d = 10 ** L;
+  const dir = [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)];   // unit vector, target to camera
+  let r = V.norm(V.cross([0, 1, 0], dir)), u = V.cross(dir, r), f = V.norm(V.add(V.mul(dir, -1), V.mul(u, Math.tan(k[3] * RAD)))); u = V.norm(V.sub(u, V.mul(f, V.dot(u, f))));
+  const c = Math.cos(k[4] * RAD), s = Math.sin(k[4] * RAD); [r, u] = [V.add(V.mul(r, c), V.mul(u, s)), V.sub(V.mul(u, c), V.mul(r, s))];
+  return { L, d, dir, r, u, b: V.mul(f, -1), f };   // positions divided by d: the camera is always at dir, the target at 0
+}
+// metres per screen pixel for things at the target's depth. Used by the scale bar, from the same camera that draws the frame.
+const metresPerPixel = (cam, heightPx) => 2 * TAN * cam.d * -V.dot(cam.dir, cam.f) / heightPx;
+
+// The sun, as seen from the wood. Below 1 cm it swings and rises a little for a better view into the cells.
+function sunAt(L) { const t = smooth(-1.6, -4, L), u = smooth(-6, -8, L); return V.norm([mix(mix(-.66, -.62, t), -.35, u), mix(mix(.62, .45, t), .62, u), mix(mix(.46, .62, t), .72, u)]); }
+
+// ---- 04-wood.js
+// The anatomy of the trunk as data: growth rings, then the wood cells of a ring as exact polygons.
+// Lengths: rings in millimetres, cells in micrometres. Radial direction = +a, along the ring = +b.
+const WOOD = { R: 1450, bark: 175, pith: [-.382, -.357] };   // wood radius mm, bark mm, pith position in metres (the target is 0,0)
+WOOD.R0 = Math.hypot(...WOOD.pith) * 1000; WOOD.angle = Math.atan2(-WOOD.pith[1], -WOOD.pith[0]);
+const wobble = th => .010 * Math.sin(2 * th + 1) + .006 * Math.sin(3 * th + 4) + .0035 * Math.sin(5 * th + 2);
+const WOBBLE_GLSL = `float wobble(float t){return .010*sin(2.*t+1.)+.006*sin(3.*t+4.)+.0035*sin(5.*t+2.);}`;
+const barkAt = th => WOOD.bark + 22 * Math.sin(7 * th + 1.3) + 14 * Math.sin(13 * th + .4);
+const lateness = p => smooth(.5, .92, p);   // 0 earlywood, 1 latewood
+
+const CELLS = (() => {
+  const files = 64, pitch = 52, period = files * pitch, variants = [1240, 860, 1720], cells = [], first = [];
+  const tile = variants.map((Lr, v) => {
+    const R = rng(101 + v * 7), seeds = [], rays = []; first.push(cells.length);
+    for (let j = R.range(3, 8) | 0; j < files - 2; j += R.range(6, 13) | 0) if (!(v === 0 && Math.abs(j - 32) < 4)) rays.push(j * pitch);
+    for (let j = 0; j < files; j++) {
+      const list = []; let q = 0; while (q < Lr) { const p = q / Lr, l = mix(61, 18, lateness(p)) * R.range(.84, 1.16) * (q ? 1 : R.range(.35, 1)); list.push(l); q += l; }
+      const k = Lr / q; q = 0; for (const l0 of list) { const l = l0 * k; seeds.push({ s: (j + .5) * pitch + R.range(-3.2, 3.2) * (1 - lateness(q / Lr)), j, q: q + l / 2, l, h: R(), late: lateness((q + l / 2) / Lr) }); q += l; }
+    }
+    const cellsHere = [], clip = (poly, nx, ny, c, tag) => {   // keep the side where n.x <= c
+      const o = []; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], da = nx * a.x + ny * a.y - c, db = nx * b.x + ny * b.y - c; if (da <= 0) o.push(a); if (da * db < 0) { const t = da / (da - db); o.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, tag: da <= 0 ? tag : a.tag }); } }
+      return o;
+    };
+    // grid for neighbour search
+    const G = 78, gx = Math.ceil(period / G), grid = new Map(), key = (x, y) => ((x % gx + gx) % gx) + y * 1000; seeds.forEach((s, i) => { const k = key(Math.floor(s.s / G), Math.floor(s.q / G)); (grid.get(k) || grid.set(k, []).get(k)).push(i); });
+    seeds.forEach((s, i) => {
+      let poly = [{ x: -90, y: -90, tag: -1 }, { x: 90, y: -90, tag: -1 }, { x: 90, y: 90, tag: -1 }, { x: -90, y: 90, tag: -1 }];
+      const near = []; for (let X = -2; X <= 2; X++) for (let Y = -2; Y <= 2; Y++) for (const j of grid.get(key(Math.floor(s.s / G) + X, Math.floor(s.q / G) + Y)) || []) if (j !== i) { let dx = seeds[j].s - s.s; dx -= period * Math.round(dx / period); const dy = seeds[j].q - s.q, d = Math.hypot(dx, dy); near.push([d, dx, dy, j]); }
+      near.sort((a, b) => a[0] - b[0]); for (const [d, dx, dy, j] of near) if (d < 150) { const o = seeds[j], k = o.j === s.j ? 0 : (o.late + s.late) / 2, nx = mix(dx / d, Math.sign(dx), k * .93), ny = mix(dy / d, 0, k * .93), l = Math.hypot(nx, ny); poly = clip(poly, nx / l, ny / l, (nx * dx + ny * dy) / 2 / l, j); }
+      poly = clip(poly, 0, 1, Lr - s.q, -1); poly = clip(poly, 0, -1, s.q, -1);
+      for (const r of rays) { let dx = r - s.s; dx -= period * Math.round(dx / period); if (Math.abs(dx) < 90) poly = clip(poly, Math.sign(dx), 0, Math.abs(dx) - 7.5, -1); }
+      const p = s.q / Lr, late = lateness(p); let type = 0; if (s.h < .03 && p > .12 && p < .9) type = 1;
+      cellsHere.push({ x: s.s, y: s.q, type, h: R(), tw: (2.2 + 3.6 * late) * R.range(.9, 1.1), poly, len: s.l });
+    });
+    // rays: a line of long narrow cells running outwards from the pith
+    for (const r of rays) { let q = 0; while (q < Lr) { let l = R.range(90, 190); if (Lr - q - l < 60) l = Lr - q; cellsHere.push({ x: r, y: q + l / 2, type: 2, h: R(), tw: 1.7, len: l, poly: [{ x: -7.5, y: -l / 2, tag: -1 }, { x: 7.5, y: -l / 2, tag: -1 }, { x: 7.5, y: l / 2, tag: -1 }, { x: -7.5, y: l / 2, tag: -1 }] }); q += l; } }
+    cells.push(...cellsHere); return { L: Lr, cells: cellsHere, rays, seeds: seeds.length };
+  });
+  // the target: middle of a long wall between two files, inside the thick S2 layer of the cell on one side
+  const T = tile[0].cells; let best = null;
+  T.forEach((c, i) => { if (c.type || c.y / 1240 < .55 || c.y / 1240 > .68 || Math.abs(c.x - 32 * pitch) > 90) return; c.poly.forEach((a, k) => { const b = c.poly[(k + 1) % c.poly.length], l = Math.hypot(b.x - a.x, b.y - a.y), nx = (b.y - a.y) / l; if (nx < -.8 && a.tag >= 0 && !T[a.tag].type && (!best || l > best.l)) best = { l, i, c, k, a, b, nx, ny: -(b.x - a.x) / l, other: a.tag }; }); });
+  const depth = 1.55; best.c.tw = 3.1; T[best.other].tw = 3.0;
+  const tx = best.c.x + (best.a.x + best.b.x) / 2 - best.nx * depth, ty = best.c.y + (best.a.y + best.b.y) / 2 - best.ny * depth;
+  // rows: [centre b, centre a, type, hash] [wall, edges, length, -] then edges [nb, na, c, neighbour row]
+  const W = 12, rows = cells.length, data = new Float32Array(W * rows * 4); let most = 0;
+  tile.forEach((t, v) => t.cells.forEach((c, i) => {
+    const o = (first[v] + i) * W * 4; let e = []; c.poly.forEach((a, k) => { const b = c.poly[(k + 1) % c.poly.length], l = Math.hypot(b.x - a.x, b.y - a.y); if (l > .02) e.push([(b.y - a.y) / l, -(b.x - a.x) / l, ((b.y - a.y) * a.x - (b.x - a.x) * a.y) / l, a.tag >= 0 ? first[v] + a.tag : -1, l]); });
+    e.sort((a, b) => b[4] - a[4]); most = Math.max(most, e.length); c.edges = e = e.slice(0, 10);
+    data.set([v ? c.x : c.x - tx, v ? c.y : c.y - ty, c.type, c.h, c.tw, e.length, c.len, 0], o);
+    for (let k = 0; k < 10; k++) data.set(k < e.length ? e[k].slice(0, 4) : [0, 0, 1e6, -1], o + 8 + k * 4);
+  }));
+  // a map from position to cell number; the shader then finds the exact cell by its edges
+  const mw = 2048, mh = 1024, map = new Uint16Array(mw * mh * 3);
+  tile.forEach((t, v) => t.cells.forEach((c, i) => {
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of c.poly) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+    const sx = period / mw, sy = t.L / mh; for (let y = Math.max(0, Math.floor((c.y + y0) / sy)); y <= Math.min(mh - 1, Math.ceil((c.y + y1) / sy)); y++) for (let x = Math.floor((c.x + x0) / sx); x <= Math.ceil((c.x + x1) / sx); x++) {
+      const px = (x + .5) * sx - c.x, py = (y + .5) * sy - c.y; let ok = true; for (const e of c.edges) if (e[0] * px + e[1] * py > e[2]) { ok = false; break; } if (ok) map[(v * mh + y) * mw + (x % mw + mw) % mw] = first[v] + i;
+    }
+  }));
+  return { files, pitch, period, variants, rows, W, data, map, mw, mh: mh * 3, tx, ty, target: best, depth, most, tile, first };
+})();
+
+// Ring by ring, from the pith to the bark. The ring that holds the target has exactly the width of cell pattern 0.
+const RINGS = (() => {
+  const R = rng(77), r0 = WOOD.R0, w = []; let slow = 0; const width = r => { slow = slow * .86 + R.gauss() * .16; return Math.max(.45, (.88 + 1.7 * Math.exp(-r / 90)) * Math.exp(slow + R.gauss() * .13)); };
+  const start = r0 - CELLS.ty / 1000, end = start + CELLS.variants[0] / 1000; let r = 0; while (r < start) { const x = width(r); w.push(x); r += x; }
+  const k = start / r; for (let i = 0; i < w.length; i++) w[i] *= k; const targetRing = w.length; w.push(CELLS.variants[0] / 1000); r = end; while (r < 1500) { const x = width(r); w.push(x); r += x; }
+  const n = w.length, data = new Float32Array(2048 * 4), idx = new Float32Array(8192), tone = new Uint8Array(16384); let b = -r0, wood = 0; const bounds = [];
+  for (let i = 0; i < n; i++) { if (i === targetRing) b = -CELLS.ty / 1000; if (i === targetRing + 1) b = (CELLS.variants[0] - CELLS.ty) / 1000; bounds.push(b); if (b + r0 < WOOD.R) wood = i + 1; let v = 0, s = 9; CELLS.variants.forEach((L, j) => { const d = Math.abs(Math.log(w[i] * 1000 / L)); if (d < s) { s = d; v = j; } }); data.set([b, w[i], i === targetRing ? 0 : v, i === targetRing ? 0 : Math.floor(R() * CELLS.files) * CELLS.pitch], i * 4); b += w[i]; }
+  let j = 0; for (let i = 0; i < 8192; i++) { const r = (i + .5) / 8192 * 1500 - r0; while (j < n - 1 && bounds[j + 1] < r) j++; idx[i] = j; }
+  j = 0; const dark = w.map(() => R.range(.75, 1)); for (let i = 0; i < 16384; i++) { const r = (i + .5) / 16384 * 1500 - r0; while (j < n - 1 && bounds[j + 1] < r) j++; tone[i] = 255 * lateness((r - bounds[j]) / w[j]) * dark[j]; }
+  return { n, wood, targetRing, w, bounds, data, idx, tone };
+})();
+
+// ---- 05-glsl.js
+// Shading code shared by all levels, and one tileable noise image.
+const noiseTex = (() => {
+  const n = 512, R = rng(9), out = new Uint8Array(n * n * 4), layer = (per, seed) => { const r = rng(seed), g = new Float32Array(per * per).map(() => r()); return (x, y) => { x = x / n * per; y = y / n * per; const X = Math.floor(x), Y = Math.floor(y); let u = x - X, v = y - Y; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); const a = g[Y % per * per + X % per], b = g[Y % per * per + (X + 1) % per], c = g[(Y + 1) % per * per + X % per], d = g[(Y + 1) % per * per + (X + 1) % per]; return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; }; };
+  const o1 = [8, 16, 32, 64, 128].map((p, i) => [layer(p, 20 + i), .5 ** (i + 1) * 1.03]), o2 = [4, 8, 16, 32, 64].map((p, i) => [layer(p, 40 + i), .5 ** (i + 1) * 1.03]), o3 = [8, 16, 32, 64].map((p, i) => [layer(p, 60 + i), .5 ** (i + 1) * 1.07]);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let a = 0, b = 0, c = 0; for (const [f, w] of o1) a += w * f(x, y); for (const [f, w] of o2) b += w * f(x, y); for (const [f, w] of o3) c += w * (1 - Math.abs(2 * f(x, y) - 1)); const i = (y * n + x) * 4; out[i] = 255 * a; out[i + 1] = 255 * b; out[i + 2] = 255 * c; out[i + 3] = 255 * R(); }
+  return texture(n, n, gl.RGBA8, { data: out, mips: true, wrap: gl.REPEAT, af: 4 });
+})();
+const GLSL = `
+uniform sampler2D uNoise;uniform float uTime,uFrame;uniform vec3 uSun;
+#define sat(x) clamp(x,0.,1.)
+const vec3 SUNC=vec3(1.,.83,.60)*5.2;
+vec4 nz(vec2 p){return texture(uNoise,p);}
+float ign(vec2 p){p+=5.588238*mod(uFrame,64.);return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
+float hash1(uint x){x^=x>>16;x*=0x7feb352dU;x^=x>>15;x*=0x846ca68bU;x^=x>>16;return float(x)/4294967295.;}
+// light on wood, from the size of the trunk down to the molecules: one low sun, soft light from the open side
+vec3 litWood(vec3 alb,vec3 n,vec3 v,float ao,float sh,float gloss,float cool){
+  float nl=dot(n,uSun);vec3 h=normalize(uSun+v);
+  vec3 amb=mix(vec3(.50,.52,.46),vec3(.42,.56,.72),cool)*(.62+.38*n.z)*ao;
+  vec3 c=alb*(SUNC*sh*(sat(nl)*.82+.18*sat(nl*.5+.5)*ao)+amb);
+  float fr=pow(1.-sat(dot(n,v)),4.);
+  return c+gloss*(SUNC*sh*sat(nl)*pow(sat(dot(n,h)),mix(18.,60.,gloss))*.35+fr*amb*.5);
+}`;
+
+// ---- 06-face.js
+// The sawn end of the trunk, from three metres across down to the texture of one cell wall.
+// The same shader draws it at every scale: rings and cells are looked up as exact shapes, so nothing is swapped on the way in.
+const FACE = (() => {
+  const tCells = texture(CELLS.W, CELLS.rows, gl.RGBA32F, { data: CELLS.data, filter: gl.NEAREST }), tMap = texture(CELLS.mw, CELLS.mh, gl.R16UI, { data: CELLS.map, filter: gl.NEAREST });
+  const tRing = texture(2048, 1, gl.RGBA32F, { data: RINGS.data, filter: gl.NEAREST }), tIdx = texture(8192, 1, gl.R32F, { data: RINGS.idx, filter: gl.NEAREST }), tTone = texture(16384, 1, gl.R8, { data: RINGS.tone, mips: true });
+  const f = x => { const s = String(x); return /[.e]/.test(s) ? s : s + '.'; };
+  const vs = `layout(location=0) in vec2 p;uniform mat4 uVP;uniform float uMul;out vec2 vP;void main(){vP=p*uMul;gl_Position=uVP*vec4(vP,0.,1.);}`;
+  const fs = GLSL + WOBBLE_GLSL + `
+in vec2 vP;layout(location=0) out vec4 o;
+uniform vec3 uDir;uniform float uD,uPix,uFib,uFibR,uShadowOn,uNano;uniform mat4 uVP;uniform sampler2D tRing,tIdx,tTone,tCells,tFibN,tFibC;uniform usampler2D tMap;uniform vec4 uChecks[9];
+uniform sampler2DShadow tShadow2;uniform mat4 uSh2;
+const vec2 U=vec2(${f(Math.cos(WOOD.angle))},${f(Math.sin(WOOD.angle))}),Q=vec2(-U.y,U.x);
+const float R0=${f(WOOD.R0)},TX=${f(CELLS.tx)},TY=${f(CELLS.ty)},PER=${f(CELLS.period)},RWOOD=${f(WOOD.R)};
+const vec3 LV=vec3(${CELLS.variants.map(f).join(',')});const int VARH=${CELLS.mh / 3},TARGET=${RINGS.targetRing};
+const vec3 EARLY=vec3(.440,.150,.070),LATE=vec3(.140,.038,.020);
+vec4 E[10];
+float lateness(float p){return smoothstep(.5,.92,p);}
+// distance to the middle line between cells, rounded in the corners. g = direction towards the nearest wall
+float wall(vec2 p,float k,out vec2 g){
+  float d[10];float m=1e6;for(int i=0;i<10;i++){d[i]=E[i].z-dot(E[i].xy,p);m=min(m,d[i]);}
+  float s=0.;g=vec2(0.);for(int i=0;i<10;i++){float w=exp((m-d[i])/k);s+=w;g+=w*E[i].xy;}
+  g=normalize(g+1e-6);return m-k*log(s);
+}
+float shadowAt(vec3 m){if(uShadowOn<.5)return 1.;vec4 s=uSh2*vec4(m,1.);vec3 c=s.xyz*.5+.5;if(any(lessThan(c.xy,vec2(.01)))||any(greaterThan(c.xy,vec2(.99))))return 1.;float a=6.2832*ign(gl_FragCoord.xy),r=0.;for(int i=0;i<4;i++){float t=a+float(i)*1.571;r+=texture(tShadow2,vec3(c.xy+vec2(cos(t),sin(t))*(.4+.4*float(i))*.0011,c.z-.0016));}return r*.25;}
+
+void main(){
+  // the fibril geometry takes over from the drawn texture around the target
+  if(uFib>0.&&length(vP*uD*1e9)<uFibR&&ign(gl_FragCoord.xy)<uFib)discard;
+  vec3 toP=vec3(vP,0.)-uDir;float t=length(toP);vec3 ray=toP/t,v=-ray;float cv=max(-ray.z,.05),fp=uPix*t/sqrt(cv);
+  float um=uD*1e6,fum=fp*um,fmm=fum*1e-3;vec2 mm=vP*uD*1e3;
+  // --- where are we on the disc
+  vec2 P=U*R0,q=mm;float rr=length(P+q),aEx=(2.*dot(q,P)+dot(q,q))/(rr+R0),near=smoothstep(4.,120.,length(q));
+  float th=atan(P.y+q.y,P.x+q.x),a=aEx+rr*wobble(th)*near,b=dot(q,Q)*R0/max(R0+a,1.);
+  float r=R0+a;
+  vec3 n=vec3(0.,0.,1.),alb;float ao=1.,gloss=.12,zhit=0.;
+  float barkT=${f(WOOD.bark)}+22.*sin(7.*th+1.3)+14.*sin(13.*th+.4);
+  if(r>RWOOD+barkT+30.*(nz(vec2(th*3.,.3)).r-.5))discard;
+  // --- rings, filtered: this is what the wood looks like from any distance at which cells are too small to see
+  float lod=log2(max(fmm/(1500./16384.),1e-3)),tone=textureLod(tTone,vec2(r/1500.,.5),lod).r;
+  int ri=int(texelFetch(tIdx,ivec2(clamp(r/1500.*8192.,0.,8191.),0),0).r);vec4 ring=texelFetch(tRing,ivec2(ri,0),0);
+  if(a<ring.x&&ri>0){ri--;ring=texelFetch(tRing,ivec2(ri,0),0);}else if(a>=ring.x+ring.y){ri++;ring=texelFetch(tRing,ivec2(ri,0),0);}
+  float ph=sat((a-ring.x)/ring.y),hr=hash1(uint(ri)+7u);
+  tone=mix(lateness(ph)*mix(.8,1.,hr*near+1.-near),tone,smoothstep(.02,.09,fmm));
+  float strip=1.,sun=1.;vec3 pm=vec3(mm*1e-3,0.);
+  alb=mix(EARLY,LATE,tone);
+  vec3 grain=vec3(0.);
+  if(uD>2e-3){  // everything here is zero close to the target, so leaving it out below 2 mm changes nothing
+    vec2 pr=q+P;float bw=dot(pr,Q),aw=dot(pr,U);
+    vec4 n1=nz(mm*.0011),n2=mix(nz(mat2(.8,.6,-.6,.8)*mm*.0063+.3),nz(mat2(.5,-.87,.87,.5)*mm*.0041+.7),.5),n3=nz(vec2(aw*.0009,bw*.05)),n4=mix(nz(mat2(.6,.8,-.8,.6)*mm*.041),nz(mat2(.9,-.44,.44,.9)*mm*.027+.1),.5);
+    strip=smoothstep(-1.,1.,(43.+3.*(n1.r-.5)-abs(bw))/max(fmm,.4))*smoothstep(-60.,-40.,aw);
+    float far=near*(1.-strip*.75);
+    alb*=mix(1.,.72+.56*n1.r,near);alb=mix(alb,alb*vec3(1.16,.92,.8),near*sat(n1.g*2.-.8));
+    // rough saw cut outside the planed strip: shallow arcs, torn fibres, a little grey from weather
+    float rough=1.-strip;vec2 sw=pr-vec2(-2600.,900.);float arc=length(sw)/13.+n1.r*1.5,fa=1.-smoothstep(.10,.35,fmm/13.);
+    float saw=sin(arc*6.2832)*fa,deep=smoothstep(.55,.9,nz(vec2(arc*.021,.5)).r);
+    grain.xy+=rough*normalize(sw)*cos(arc*6.2832)*(.03+.13*deep)*fa;grain.xy+=rough*(vec2(n4.r,n4.g)-.5)*.9*(1.-smoothstep(.5,3.,fmm));grain.xy+=rough*(n2.rg-.5)*.5;
+    alb=mix(alb,mix(dot(alb,vec3(.5,.4,.1))*vec3(1.32,.92,.70),alb,.62)*(.52+.86*n2.r+.03*saw)*(.80+.55*nz(vec2(r*.0031,.7)).r+.30*(nz(vec2(r*.021,.2)).r-.5)),rough*.85);
+    // sapwood: a pale band under the bark
+    float sap=smoothstep(RWOOD-46.,RWOOD-40.,r+10.*(n1.g-.5));alb=mix(alb,vec3(.52,.36,.205)*(.75+.5*n2.r)*(1.-.35*tone),sap*.85);
+    // pith and drying cracks, which follow the radius
+    float ck=0.;for(int i=0;i<9;i++){vec2 d=vec2(cos(uChecks[i].x),sin(uChecks[i].x));float along=dot(pr,d),ac=dot(pr,vec2(-d.y,d.x))+(nz(vec2(along*.0021,uChecks[i].x)).r-.5)*22.*smoothstep(0.,200.,along);float w=uChecks[i].w*smoothstep(uChecks[i].y,uChecks[i].y+120.,along)*(1.-smoothstep(uChecks[i].z-300.,uChecks[i].z,along));if(along>0.)ck=max(ck,sat((w-abs(ac))/max(fmm,.6)+.5)*step(.05,w));}
+    ck=max(ck,smoothstep(9.,4.,length(pr)));alb*=1.-.88*ck;ao*=1.-.6*ck;
+    alb*=1.-.30*rough*smoothstep(.5,.8,nz(vec2(mm.x*.0022,mm.y*.00022)).r);           // rain streaks
+    float edge=smoothstep(0.,1.,strip)*(1.-strip)*4.;alb*=1.-.35*edge*(1.-smoothstep(1.,6.,fmm));gloss=mix(.03,.16,strip);
+    // bark, seen end-on: layered fibres, cracked from outside
+    float bk=smoothstep(-1.,1.,(r-RWOOD)/max(fmm,1.2));if(bk>0.){float dep=(r-RWOOD)/barkT;vec4 b1=nz(vec2(th*5.,dep*.55+.1)),b2=nz(vec2(th*22.,dep*1.7));vec3 bc=mix(vec3(.12,.052,.030),vec3(.27,.135,.080),b1.r)*(.6+.8*b2.b);bc*=.5+.5*smoothstep(0.,.08,dep);float cr=smoothstep(.56,.70,b1.g+dep*.16);bc*=1.-.75*cr;bc=mix(bc,vec3(.060,.080,.022)*(.6+b2.r),smoothstep(.72,1.1,dep+.4*(b1.r-.5))*smoothstep(-.2,.9,sin(th))*.8);alb=mix(alb,bc,bk);grain.xy=mix(grain.xy,(b2.rg-.5)*1.6,bk);gloss*=1.-bk;}
+    // moss and damp at the rim
+    float ms=.75*smoothstep(.56,.86,n2.g+.35*smoothstep(1150.,1500.,r)*(.5+.5*sin(th*1.+.4))-.12)*near*rough*smoothstep(900.,1450.,r);alb=mix(alb,vec3(.062,.088,.024)*(.5+n4.r),ms);gloss*=1.-ms;
+    ao*=mix(1.,.55+.45*smoothstep(-1.35,-.6,pm.y),near);
+    sun=shadowAt(pm);n=normalize(vec3(grain.xy,1.));
+  }
+  vec3 colR=litWood(alb,n,v,ao,sun,gloss,0.),col=colR;
+  // --- the cells
+  float wc=1.-smoothstep(4.,15.,fum);
+  if(wc>0.){
+    vec2 am=vec2(dot(vP,Q),dot(vP,U))*um;  // (along the ring, outwards) in micrometres from the target
+    int va=int(ring.z);bool home=ri==TARGET;float L=va==0?LV.x:va==1?LV.y:LV.z,k=home?1.:L/(ring.y*1e3);
+    vec2 pc=home?am:vec2(b*1e3+ring.w,(a-ring.x)*1e3*k);if(!home&&va==0)pc-=vec2(TX,TY);
+    vec2 off=va==0?vec2(TX,TY):vec2(0.),tl=pc+off;
+    ivec2 mp=ivec2(floor(fract(tl.x/PER)*float(${CELLS.mw})),clamp(int(tl.y/L*float(VARH)),0,VARH-1)+va*VARH);
+    int row=int(texelFetch(tMap,mp,0).r);vec4 h0;vec2 rel;float best=0.;
+    for(int hop=0;hop<3;hop++){
+      h0=texelFetch(tCells,ivec2(0,row),0);rel=pc-h0.xy;rel.x-=PER*floor(rel.x/PER+.5);
+      float m=0.;int nx=-1;for(int i=0;i<10;i++){vec4 e=texelFetch(tCells,ivec2(2+i,row),0);E[i]=e;float d=dot(e.xy,rel)-e.z;if(d>m&&e.w>=0.){m=d;nx=int(e.w);}}
+      if(nx<0)break;row=nx;
+    }
+    vec4 h1=texelFetch(tCells,ivec2(1,row),0);float tw=h1.x,late=lateness(home?(am.y+TY)/L:ph),kr=mix(2.6,1.4,late);vec2 g;float e=wall(rel,kr,g);
+    // moving the eye into the hole: find the lumen wall along the ray
+    vec3 rd=vec3(dot(ray.xy,Q),dot(ray.xy,U),ray.z);float edge=smoothstep(-.5,.5,(e-tw)/max(fum*.9,.02)),z=0.;
+    vec3 cw=vec3(0.),cl=vec3(0.),wallA=mix(vec3(.56,.245,.118),vec3(.165,.047,.024),late*.95);
+    if(edge>0.){
+      float lat=max(length(rd.xy),1e-3),far=1e6;vec2 p2=rel;for(int i=0;i<10;i++){float dn=dot(E[i].xy,rd.xy);if(dn>1e-4)far=min(far,(E[i].z-tw-dot(E[i].xy,rel))/dn);}
+      float s=0.;vec2 gg=g;float ee=e;for(int i=0;i<6;i++){float st=ee-tw;if(st<.05)break;s=min(s+st/lat,max(far,0.));ee=wall(rel+rd.xy*s,kr,gg);}
+      vec2 hp=rel+rd.xy*s;z=rd.z*s;float w0=mix(26.,8.,late)*(h0.z>1.5?.35:1.);
+      float floorZ=h0.z>1.5?-13.-6.*h0.w:h0.z>.5?-6.-22.*h0.w:-1e5;vec3 nn=vec3(-gg,0.);vec3 aL=wallA*vec3(1.,.86,.76);float pit=0.;bool filled=false;
+      if(z<floorZ){filled=true;s=floorZ/rd.z;hp=rel+rd.xy*s;z=floorZ;ee=wall(hp,kr,gg);vec2 nn2=(nz(hp*.02+h0.w).rg-.5);float men=smoothstep(7.,0.,ee-tw);nn=normalize(vec3(-gg*men*1.2+nn2*.5,1.));aL=h0.z>1.5?vec3(.34,.13,.06):vec3(.15,.036,.016);}
+      else if(abs(gg.x)>.72&&late<.9&&h0.z<.5){ // bordered pits on the walls that face along the ring
+        float rows=h1.z>50.?2.:1.,sp=mix(20.,17.,rows-1.),y=hp.y,cx=rows>1.5?(abs(y)-9.5)*sign(y+1e-3):y;float zi=floor(z/sp),zc=(zi+.5)*sp;float pr=hash1(uint(int(zi)+9000)*31u+uint(row)*977u+uint(y>0.?1:0));
+        vec2 pp=vec2(cx,z-zc);float R=length(pp),Rp=mix(8.2,6.2,late);if(pr<.74&&length(vec2(rows>1.5?9.5:0.,0.))<30.){float dome=smoothstep(Rp,Rp-1.2,R),hole=smoothstep(2.4,1.8,R);vec2 dr=pp/max(R,.01);float sl=(smoothstep(Rp+.6,Rp-.8,R)-smoothstep(Rp-1.6,Rp-3.,R))*1.3-.25*dome*(1.-hole);
+          nn=normalize(nn+vec3(0.,dr.x,dr.y)*sl*(1.-smoothstep(.8,3.,fum)));pit=hole;aL*=1.-.8*hole;aL*=1.+.12*dome;}
+      }
+      vec4 nzl=nz(vec2(dot(hp,vec2(-gg.y,gg.x))*.031+h0.w,z*.013));aL*=.82+.36*nzl.r;if(!filled)nn=normalize(nn+vec3(-gg.y,gg.x,0.)*(nzl.g-.5)*.35);
+      float dz=-z,open=1./(1.+pow(dz/(w0*1.25),1.7)),glow=exp(-dz/(w0*2.6));
+      vec3 sunL=vec3(dot(uSun.xy,Q),dot(uSun.xy,U),uSun.z);vec2 gs;float up=dz/sunL.z,es=wall(hp+sunL.xy*up,kr,gs),lit=smoothstep(-.6,.6,(es-tw)/(.35+dz*.05));
+      if(dz>w0*3.)lit=0.;
+      vec3 A=aL*(vec3(.50,.52,.46)*open*(.55+.45*sat(nn.z+.6))+SUNC*lit*sat(dot(nn,sunL))*.85);
+      A+=aL*aL*vec3(2.6,1.25,.62)*glow*(filled?.12:.62)*(1.-pit);      // sunlight that has passed through the walls
+      if(filled)A+=vec3(1.,.8,.6)*pow(sat(dot(nn,normalize(sunL+vec3(-rd.xy,-rd.z)))),40.)*lit*1.2;
+      A=mix(A,vec3(.030,.011,.006),smoothstep(w0*2.5,w0*11.,dz));
+      cl=mix(A,(EARLY*.97+.012)*(SUNC*.36+vec3(.42,.42,.38)),smoothstep(.8,7.,fum)*(h0.z>.5?.25:.8)*(1.-.75*late));
+    }
+    if(edge<1.){ // the cut wall and its layers
+      float fw=max(fum,.012),lay=1.-smoothstep(.10,.5,fum);
+      float cml=1.-smoothstep(.20-fw,.20+fw,e),s1=smoothstep(.20-fw,.20+fw,e)*(1.-smoothstep(.45-fw,.45+fw,e)),s3=smoothstep(tw-.14-fw,tw-.14+fw,e);if(h0.z>1.5){s1=0.;s3=0.;}
+      vec3 A=wallA;A=mix(A,vec3(.36,.115,.05),cml*mix(.55,.85,lay));A=mix(A,vec3(.62,.31,.165),s1*.7*lay);A=mix(A,vec3(.66,.34,.18),s3*.7*lay);
+      vec3 nn=vec3(0.,0.,1.);vec2 tg=vec2(-g.y,g.x);float al=dot(rel,tg);
+      vec4 k1=nz(am*.045),k2=nz(am*.33+.4),k3=nz(vec2(al*1.6,e*16.)),k4=nz(am*2.1);
+      A*=mix(1.,.86+.28*k1.r,.9);A*=1.+(k2.r-.5)*.30*(1.-smoothstep(.2,1.4,fum));
+      float fine=1.-smoothstep(.01,.05,fum),s2=1.-max(cml,max(s1,s3));
+      nn.xy+=(k2.rg-.5)*.34*(1.-smoothstep(.15,.9,fum));nn.xy+=(k4.rg-.5)*.45*(1.-smoothstep(.02,.12,fum));
+      A*=1.+(k3.r-.5)*1.1*(s1+s3)*(1.-smoothstep(.015,.06,fum));nn.xy+=g*(k3.g-.5)*1.3*(s1+s3)*(1.-smoothstep(.015,.06,fum));
+      A*=1.+(k4.b-.55)*.8*cml*(1.-smoothstep(.02,.1,fum));
+      nn.xy+=g*.9*smoothstep(tw-.38,tw,e)*(1.-smoothstep(.1,.6,fum));   // rounded lip towards the hole
+      float aoW=1.;
+      if(fine>0.&&s2>0.){ // ends of the cellulose bundles, drawn beforehand from the same fibrils that take over further in
+        vec2 uvF=vP*uD*1e9/${'512.'}+.5;vec4 fn=texture(tFibN,uvF),fc=texture(tFibC,uvF);nn=normalize(mix(nn,vec3(fn.xy*2.-1.,.55+.45*(fn.z*2.-1.)),s2*fine));A=mix(A,fc.rgb*fc.rgb*1.6,s2*fine*.96);aoW=mix(1.,fn.a,s2*fine);
+      }
+      A*=1.+(nz(vec2(e*1.15+.2,al*.012)).r-.5)*.42*s2*(1.-smoothstep(.05,.25,fum))*smoothstep(.0015,.006,fum);   // faint layers within S2
+      nn=normalize(nn);vec3 nw=vec3(Q*nn.x+U*nn.y,nn.z);if(fine>0.)nw=normalize(mix(nw,vec3(nn),s2*fine));
+      cw=litWood(A,nw,v,aoW,1.,.10,uNano);cw+=A*A*vec3(.8,.38,.2)*(1.-uNano);  // light inside the wall
+    }
+    vec3 cc=mix(cw,cl,edge);zhit=z*edge/um;
+    col=mix(colR,cc,wc);
+  }
+  float s=zhit<0.?zhit/ray.z:0.;vec4 cp=uVP*vec4(vec3(vP,0.)+ray*s,1.);gl_FragDepth=cp.z/cp.w*.5+.5;
+  o=vec4(col,1.);
+}`;
+  const P = prog('face', vs, fs);
+  // a disc that ends in the bark, and a plain square for when the disc is larger than the picture
+  const N = 128, dv = [0, 0], di = []; dv[0] = WOOD.pith[0]; dv[1] = WOOD.pith[1]; for (let i = 0; i < N; i++) { const a = i / N * TAU; dv.push(WOOD.pith[0] + Math.cos(a) * 1.76, WOOD.pith[1] + Math.sin(a) * 1.76); di.push(0, i + 1, (i + 1) % N + 1); }
+  const disc = mesh([[0, 2, new Float32Array(dv)]], new Uint16Array(di)), quad = mesh([[0, 2, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1])]], null, 4, gl.TRIANGLE_STRIP);
+  const checks = new Float32Array([-2.5, 20, 1300, 5, 2.35, 60, 1050, 4, 3.3, 30, 1420, 6, -1.05, 40, 900, 3.5, 1.72, 120, 1250, 3.5, -.45, 90, 1430, 5, 4.35 - TAU, 250, 1440, 3, 1.25, 500, 1440, 2.5, .18, 700, 1450, 3]);
+  return { P, draw(cam, U0, extra) {
+    P.use({ ...U0, ...extra, uDir: cam.dir, uD: cam.d, uMul: cam.d > .5 ? 1 / cam.d : 5, tRing, tIdx, tTone, tCells, tMap, uChecks: checks, uShadowOn: cam.d > .05 ? 1 : 0 });
+    (cam.d > .5 ? disc : quad).draw();
+  } };
+})();
+
+// ---- 07-fibrils.js
+// Inside the cell wall. Lengths in nanometres, origin = the target atom.
+// One microfibril is built atom by atom from 24 cellulose chains. Pictures of it dress the rods that stand for
+// distant microfibrils; near the camera the same atoms are drawn as spheres in the same places.
+const TILE = 512, FH = 18;   // repeat of the fibril pattern, drawn length of a fibril
+const ELEM = { C: 0, O: 1, H: 2 }, VDW = [.170, .152, .110];
+const FIBRIL = (() => {
+  const { a, b, c, gamma } = CELL, g = gamma * RAD, bh = [Math.cos(g), Math.sin(g)];
+  // frame: X along the sheet (b axis), Y across the sheets, Z the chain axis
+  const toL = (x, y, z) => [x * bh[0] + y * bh[1], -x * bh[1] + y * bh[0], z];
+  // eight sheets of 2, 3, 4, 3, 4, 3, 3 and 2 chains; every second sheet holds the centre chains of the crystal cell
+  const rows = [2, 3, 4, 3, 4, 3, 3, 2], chains = []; let sx = 0; rows.forEach((n, i) => { const x0 = i * a / 2, off = i % 2 ? .5 : 0, m = Math.round(off + (n - 1) / 2 - .25), j0 = -(m); for (let j = 0; j < n; j++) { const q = j + j0 + off; chains.push({ x: x0 + q * b * bh[0], y: q * b * bh[1], z: (i % 2) * c / 4, i, j }); } });
+  let mx = 0, my = 0; for (const k of chains) { mx += k.x / 24; my += k.y / 24; }
+  const tint = rng(4), atoms = [], units = Math.ceil(FH / (c / 2)) + 1;
+  for (const k of chains) {
+    const t = tint.range(.86, 1.1), end = Math.floor(tint() * 2);
+    for (let u = 0; u < units; u++) { const s = u & 1 ? -1 : 1, z0 = k.z - (u + end + .5) * c / 2, flip = (u + end) & 1 ? -1 : 1;
+      for (const [n, x, y, z] of UNIT) atoms.push([...toL(k.x - mx + flip * x, k.y - my + flip * y, z0 + z), ELEM[n[0]], t, u, n, k.i, k.j]);
+      if (u === 0) { const o4 = UNIT.find(q => q[0] === 'O4'), p = toL(k.x - mx - flip * o4[1], k.y - my - flip * o4[2], z0 + o4[3] + c / 2); atoms.push([...p, 1, t, 0, 'O1', k.i, k.j], [p[0] + .03, p[1], p[2] + .092, 2, t, 0, 'HO1', k.i, k.j]); }
+    }
+  }
+  return { atoms, chains, c };
+})();
+// Which atoms can be seen from outside? Tests a ring of directions around each atom.
+function exposed(atoms, zMax, zMin, dirs) {
+  const G = .5, grid = new Map(), k = (x, y, z) => x + 64 * y + 4096 * z, cell = p => [Math.floor(p[0] / G) + 32, Math.floor(p[1] / G) + 32, Math.floor(p[2] / G) + 64];
+  atoms.forEach(p => { const [x, y, z] = cell(p), q = k(x, y, z); (grid.get(q) || grid.set(q, []).get(q)).push(p); });
+  return atoms.filter(p => {
+    if (p[2] > zMax || p[2] < zMin) return false; const near = [], [x, y, z] = cell(p);   // closest atoms first: they block most often
+    for (const ring of [0, 1, 2]) for (let i = -ring; i <= ring; i++) for (let j = -ring; j <= ring; j++) for (let l = -ring; l <= ring; l++) if (Math.max(Math.abs(i), Math.abs(j), Math.abs(l)) === ring) for (const q of grid.get(k(x + i, y + j, z + l)) || []) if (q !== p) near.push(q);
+    const r = VDW[p[3]];
+    for (const d of dirs) for (let o = 0; o < 3; o++) {   // from five points on the side of the sphere that faces d
+      const e = o ? V.norm(V.cross(d, [.3, .9, .2])) : [0, 0, 0], s = o === 0 ? 0 : o & 1 ? r * .7 : -r * .7, P = [p[0] + d[0] * r * .72 + e[0] * s, p[1] + d[1] * r * .72 + e[1] * s, p[2] + d[2] * r * .72 + e[2] * s];
+      let free = true; for (const q of near) { const wx = q[0] - P[0], wy = q[1] - P[1], wz = q[2] - P[2], t = Math.max(0, wx * d[0] + wy * d[1] + wz * d[2]), dx = wx - d[0] * t, dy = wy - d[1] * t, dz = wz - d[2] * t, R = VDW[q[3]]; if (dx * dx + dy * dy + dz * dz < R * R) { free = false; break; } }
+      if (free) return true;
+    }
+    return false;
+  });
+}
+const NANO = (() => {
+  const c = CELL.c, R = rng(31), dirs = []; for (let i = 0; i < 12; i++) for (const z of [0, .45]) dirs.push(V.norm([Math.cos(i / 12 * TAU + z), Math.sin(i / 12 * TAU + z), z])); dirs.push([0, 0, 1], V.norm([.3, .3, 1]), V.norm([-.3, .3, 1]), V.norm([.3, -.3, 1]), V.norm([-.3, -.3, 1]));
+  // the visible skin repeats every 1.038 nm down the fibril; only the end and one repeat need testing
+  const A = FIBRIL.atoms, key = p => p[6] + ',' + p[7] + ',' + p[8], top = exposed(A.filter(p => p[2] > -4), 9, -1.6, dirs), side = dirs.filter(d => Math.abs(d[2]) < .1), per = exposed(A.filter(p => p[2] < -.9 && p[2] > -5.4), -2.5, -2.5 - c, side);
+  const skin = [...top]; const lookup = new Set(per.map(p => key(p) + ',' + (p[5] & 1))); for (const p of A) if (p[2] <= -1.6 && lookup.has(key(p) + ',' + (p[5] & 1))) skin.push(p);
+  skin.sort((p, q) => q[2] - p[2]);
+  // --- layout: macrofibrils about 28 nm wide, each a bundle of parallel microfibrils
+  const cells = 18, step = TILE / cells, seeds = []; for (let i = 0; i < cells; i++) for (let j = 0; j < cells; j++) seeds.push({ x: (i + (j & 1) * .5 + .25 + R.range(-.2, .2)) * step - TILE / 2, y: (j + .5 + R.range(-.2, .2)) * step - TILE / 2, h: R.gauss() * 1.7, rot: R() * TAU, tone: R.range(.8, 1.12), big: R.range(-2.5, 2.5), gap: R.range(1.3, 2.4) });
+  const wrap = x => x - TILE * Math.round(x / TILE);
+  // the last part of the zoom looks at the fibril from this side
+  const camEnd = pathAt(-8.7), look = V.norm([Math.sin(camEnd[1] * RAD) * Math.cos(camEnd[2] * RAD), Math.sin(camEnd[2] * RAD), 0]), face = Math.atan2(look[1], look[0]);
+  // the target bundle: its near edge lies at the target, its flat sheet side faces the camera
+  let T = seeds[0]; for (const s of seeds) if (Math.hypot(s.x, s.y) < Math.hypot(T.x, T.y)) T = s;
+  T.rot = face + Math.PI / 2; T.h = .5; T.tone = 1; T.x = -look[0] * 10.4; T.y = -look[1] * 10.4;
+  const axis = V.norm([-.13, .16, 1]), rods = [], px = 3.72, py = 3.24;
+  // target atom: a carbon near the top of that side, chosen for a clear view from the final camera direction
+  const end = cameraAt(L_END).dir, ca = Math.cos(T.rot), sa = Math.sin(T.rot), ex = V.norm(V.cross([-sa, ca, 0], axis)), ey = V.cross(axis, ex);   // fibril frame in space
+  const frame = rot => { const c0 = Math.cos(rot), s0 = Math.sin(rot), y = [-s0, c0, 0], X = V.norm(V.cross(y, axis)), Y = V.cross(axis, X); return [X, Y, axis]; };
+  const FT = frame(T.rot), el = [V.dot(end, FT[0]), V.dot(end, FT[1]), V.dot(end, FT[2])];
+  let best = null; for (const p of skin) if (p[3] === 0 && p[2] < -.55 && p[2] > -1.75 && Math.abs(p[0]) < 1.1) { let clear = 9; for (const q of A) if (q !== p && Math.abs(q[2] - p[2]) < 1.5) { const w = V.sub(q, p), t = V.dot(w, el); if (t > 0) clear = Math.min(clear, V.len(V.sub(w, V.mul(el, t))) - VDW[q[3]]); } if (!best || clear > best.clear) best = { clear, p }; }
+  const tp = best.p, w = V.add(V.add(V.mul(FT[0], tp[0]), V.mul(FT[1], tp[1])), V.mul(FT[2], tp[2]));   // atom in the fibril, in space
+  const target = { x: -w[0], y: -w[1], z: -w[2], rot: T.rot, tone: 1, atom: tp, clear: best.clear };
+  const put = (x, y, z, rot, tone) => rods.push({ x, y, z, rot, tone });
+  for (const s of seeds) s.near = seeds.filter(q => q !== s).map(q => { const dx = wrap(q.x - s.x), dy = wrap(q.y - s.y); return { dx, dy, l: Math.hypot(dx, dy) }; }).filter(q => q.l < 58);
+  seeds.forEach((s, si) => {
+    const c0 = Math.cos(s.rot), s0 = Math.sin(s.rot), ox = s === T ? target.x : s.x, oy = s === T ? target.y : s.y;
+    for (let i = -8; i <= 8; i++) for (let j = -10; j <= 10; j++) {
+      const isT = s === T && !i && !j, jx = isT ? 0 : R.range(-.2, .2), jy = isT ? 0 : R.range(-.2, .2), lx = i * px + (j & 1) * px * .5 + jx, ly = j * py + jy, x = ox + lx * c0 - ly * s0, y = oy + lx * s0 + ly * c0;
+      const d0 = Math.hypot(wrap(x - s.x), wrap(y - s.y)); let own = d0 < 27; if (own) for (const q of s.near) { const { dx, dy, l } = q; if ( (wrap(x - s.x) * dx + wrap(y - s.y) * dy) / l > l / 2 - s.gap) { own = false; break; } } if (!own && !isT) continue;
+      if (s === T && !isT && x * look[0] + y * look[1] > target.x * look[0] + target.y * look[1] + 1.2) continue;   // nothing in front of the target
+      const rim = smooth(9, 17, d0); let z = s.h + s.big * .7 + R.range(-1, 1) - rim * R.range(0, 2.2); if (R() < .05) z -= R.range(1, 4);
+      const wx = wrap(x), wy = wrap(y), dl = Math.hypot(wx, wy), along = wx * look[0] + wy * look[1]; if (isT) z = target.z; else if (dl < 60) { if (along > .4 * dl) z = Math.min(z, -3.4 + .42 * along); else if (dl < 12) z = Math.min(z, target.z + R.range(-3.4, 1.2)); }
+      put(isT ? x : wx, isT ? y : wy, z, isT ? s.rot : s.rot + R.range(-.12, .12) + (R() < .5 ? Math.PI : 0), s.tone * R.range(.72, 1.18));
+    }
+  });
+  // --- the material between the bundles: ring-shaped lignin units and short pieces of sugar chain, placed at random
+  const MT = 9, filler = [], ringU = (() => { const u = []; for (let i = 0; i < 6; i++) { const t = i / 6 * TAU; u.push([Math.cos(t) * .139, Math.sin(t) * .139, 0, 0]); if (i > 2 && i < 5 || i === 1) u.push([Math.cos(t) * .247, Math.sin(t) * .247, 0, 2]); } const o = (t, r, z, e) => u.push([Math.cos(t) * r, Math.sin(t) * r, z, e]); o(0, .290, 0, 0); o(.18, .43, .06, 0); o(.05, .56, -.02, 0); o(.33, .45, .19, 1); o(.0, .30, .11, 2); o(-.1, .60, .08, 2); o(TAU / 3, .275, 0, 0); o(TAU / 3, .275, 0, 1); o(TAU / 3 + .32, .36, .05, 0); o(TAU / 3 + .5, .42, .1, 2); o(TAU / 2, .275, 0, 1); o(TAU / 2 + .2, .34, .04, 2); return u; })();
+  { const K = rng(8); for (let i = 0; i < 270; i++) { const o = [K() * MT, K() * MT, -K() * 1.5 - .1 + .5 * Math.sin(i)], ax = V.norm([K() - .5, K() - .5, K() - .5]), bx = V.norm(V.cross(ax, [K(), K(), 1])), cx = V.cross(ax, bx), sugar = i % 3 === 0, t = K.range(.8, 1.1); for (const q of sugar ? UNIT.map(q => [q[1], q[2], q[3], ELEM[q[0][0]]]) : ringU) filler.push([o[0] + ax[0] * q[0] + bx[0] * q[1] + cx[0] * q[2], o[1] + ax[1] * q[0] + bx[1] * q[1] + cx[1] * q[2], o[2] + ax[2] * q[0] + bx[2] * q[1] + cx[2] * q[2], q[3], t]); } }
+  const up = [[0, 0, 1], V.norm([.6, .3, 1]), V.norm([-.5, .5, 1]), V.norm([.1, -.7, 1]), V.norm([1, .8, .7])], fill = exposed(filler.map(p => p), 9, -9, up);
+  return { skin, rods, axis, frame, target, look, fill, MT, cells: { seeds, T }, floor: -6.2 };
+})();
+const microfibrilsPerBundle = NANO.rods.length / NANO.cells.seeds.length;
+
+const NANODRAW = (() => {
+  const COLOR = `vec3 atomA(float e,float t){vec3 c=e<.5?vec3(.115,.105,.10):e<1.5?vec3(.62,.060,.030):vec3(.66,.61,.53);return c*t;}`;
+  // --- atoms as exact spheres
+  const vsAtom = `layout(location=0) in vec4 a;layout(location=1) in float tint;layout(location=2) in vec2 q;
+uniform mat4 uVP;uniform vec3 uX,uY,uZ,uO,uDir;uniform float uS,uRep,uT;flat out vec3 vC;flat out float vR,vE,vT;out vec3 vW;uniform float uHi,uMine;
+void main(){float e=a.w;float r=(e<.5?.170:e<1.5?.152:.110);vec3 l=a.xyz;
+  // heat: every atom trembles by a few picometres
+  l+=.0045*sin(uT*vec3(7.,8.3,6.1)+a.yzx*41.+a.zxy*23.);
+  vec3 c=(uO+uX*l.x+uY*l.y+uZ*l.z)*uS;r*=uS;vec3 v=c-uDir;float d=length(v);v/=d;vec3 s=normalize(cross(v,abs(v.z)<.9?vec3(0.,0.,1.):vec3(1.,0.,0.))),u=cross(s,v);
+  float k=r*1.04/sqrt(max(1.-r*r/(d*d),.05));vW=c-v*r*.0+(s*q.x+u*q.y)*k;vC=c;vR=r;vE=e;vT=abs(tint)*mix(1.,tint<0.&&uMine>.5?1.25:.30,uHi);gl_Position=uVP*vec4(vW,1.);}`;
+  const fsAtom = GLSL + COLOR + `
+in vec3 vW;flat in vec3 vC;flat in float vR,vE,vT;layout(location=0) out vec4 o;uniform vec3 uDir;uniform mat4 uVP;uniform float uFade,uS,uLow,uMat,uDown,uTone,uBlend;
+void main(){vec3 d=normalize(vW-uDir),m=uDir-vC;float b=dot(m,d),c=dot(m,m)-vR*vR,h=b*b-c;if(h<0.)discard;if(uFade<1.&&ign(gl_FragCoord.xy+3.)>uFade)discard;
+  float t=-b-sqrt(h);vec3 p=uDir+d*t,n=(p-vC)/vR;vec4 k=uVP*vec4(p,1.);gl_FragDepth=k.z/k.w*.5+.5;
+  float z=p.z/uS,ao=mix(1.,.16,smoothstep(uLow+7.,uLow-1.,z))*(.42+.58*sat(n.z*.5+.5+.35*dot(n,-d)));ao*=mix(.22,1.,smoothstep(uDown+.6,uDown+3.6,z));vec3 A=atomA(vE,vT)*uTone;A=mix(A,vec3(.40,.225,.125)*uTone,uBlend*(1.-uMat));A=mix(A,A*vec3(.62,.50,.46),uMat);
+  vec3 col=litWood(A,n,-d,ao,mix(1.,.35,smoothstep(uLow+5.,uLow,z)),.42,1.);o=vec4(col,1.);}`;
+  const atom = prog('atoms', vsAtom, fsAtom);
+  const corner = buffer(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1])), pack = (l, f) => { const o = new Float32Array(l.length * 5); l.forEach((p, i) => o.set([p[0], p[1], p[2], p[3], f(p)], i * 5)); const b = buffer(o); return Object.assign(mesh([[0, 4, b, 1, 20, 0], [1, 1, b, 1, 20, 16], [2, 2, corner]], null, 4, gl.TRIANGLE_STRIP), { count: l.length }); };
+  const fill = pack(NANO.fill, p => p[4]), SIDES = 6, sideOf = p => p[2] > -.5 ? 0 : 1 + Math.floor(((Math.atan2(p[1], p[0]) / TAU + 1) % 1) * SIDES);
+  const skins = Array.from({ length: SIDES + 1 }, (_, i) => { const l = NANO.skin.filter(p => sideOf(p) === i), z = l.map(p => p[2]); return { m: pack(l, p => p[7] === NANO.target.atom[7] && p[8] === NANO.target.atom[8] ? -p[4] : p[4]), i, upTo(lim) { let a = 0, b = z.length; while (a < b) { const m = a + b >> 1; if (z[m] > lim) a = m + 1; else b = m; } return a; } }; });
+  // --- pictures of the microfibril: its side unrolled, its end, and the filler from above
+  const RR = 1.5, BW = TAU * RR, BH = 4 * CELL.c, TOP = 3.8, SX = 1024, SY = 512, tN = texture(SX, SY, gl.RGBA8, { mips: true, wrap: gl.REPEAT, layers: 3, af: 8 }), tC = texture(SX, SY, gl.RGBA8, { mips: true, wrap: gl.REPEAT, layers: 3, af: 8 });
+  const bake = prog('fibril pictures', `layout(location=0) in vec4 a;layout(location=1) in float tint;layout(location=2) in vec2 q;uniform vec2 uSize,uShift;uniform float uNear,uCyl;flat out float vR,vE,vT,vD;out vec2 vQ;
+void main(){float r=a.w<.5?.170:a.w<1.5?.152:.110;vec2 c=a.xy;vD=a.z;if(uCyl>.5){c=vec2(atan(a.y,a.x)*${RR},a.z);vD=length(a.xy);}c+=uShift;vQ=q;vR=r;vE=a.w;vT=tint;gl_Position=vec4((c+q*r)/uSize*2.,-(vD-uNear)*.2,1.);}`,
+    COLOR + `in vec2 vQ;flat in float vR,vE,vT,vD;layout(location=0) out vec4 n;layout(location=1) out vec4 c;uniform float uNear;void main(){float h=1.-dot(vQ,vQ);if(h<0.)discard;float z=sqrt(h),d=vD+z*vR;gl_FragDepth=clamp(.5-(d-uNear)*.1,0.,1.);n=vec4(vQ*.5+.5,z,1.);float ao=mix(.35,1.,clamp((d-uNear)/.55+1.,0.,1.));c=vec4(sqrt(atomA(vE,vT)*ao),1.);}`);
+  const all = pack(NANO.skin, p => p[4]);
+  function bakeAtoms() {
+    const dz = texture(SX, SY, gl.DEPTH_COMPONENT24, { filter: gl.NEAREST }), M = NANO.MT;
+    const shots = [[1, [BW, BH], RR, all, [-1, 0, 1].flatMap(i => [-.5, .5, 1.5].map(j => [i * BW, CELL.c * 4 + j * BH]))], [0, [TOP, TOP], .1, all, [[0, 0]]], [0, [M, M], .3, fill, [-1, 0, 1].flatMap(i => [-1, 0, 1].map(j => [i * M - M / 2, j * M - M / 2]))]];
+    shots.forEach(([cyl, size, near, m, shifts], l) => { const t = target([tN, tC], dz, l); t.bind(); gl.clearBufferfv(gl.COLOR, 0, [.5, .5, 1, 0]); gl.clearBufferfv(gl.COLOR, 1, [.2, .19, .18, 0]); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); bake.use({ uSize: size, uNear: near, uCyl: cyl }); for (const s of shifts) { bake.set({ uShift: s }); m.draw(m.count); } t.free(); });
+    tN.mip(); tC.mip(); dz.free();
+  }
+  // --- rods for distant microfibrils
+  const G = 4, order = NANO.rods, chunks = [], box = [], cut = [0];
+  for (const NS of [10, 5]) { for (let i = 0; i < NS; i++) { const a = i / NS, b = (i + 1) / NS, P = (u, z, f, k = 1) => box.push(Math.cos(u * TAU) * k, Math.sin(u * TAU) * k, z, f ? 2 : u); P(a, -1, 0); P(b, -1, 0); P(b, 0, 0); P(a, -1, 0); P(b, 0, 0); P(a, 0, 0); if (i && i < NS - 1) { P(0, 0, 1); P(a, 0, 1); P(b, 0, 1); } } cut.push(box.length / 4); }
+  const boxB = buffer(new Float32Array(box));
+  for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) { const s = TILE / G, l = order.filter(r => Math.min(G - 1, Math.max(0, Math.floor((r.x + TILE / 2) / s))) === i && Math.min(G - 1, Math.max(0, Math.floor((r.y + TILE / 2) / s))) === j), d = new Float32Array(l.length * 5); l.forEach((r, k) => d.set([r.x, r.y, r.z, r.rot, r.tone], k * 5)); const b = buffer(d); chunks.push(Object.assign(mesh([[0, 4, boxB], [1, 4, b, 1, 20, 0], [2, 1, b, 1, 20, 16]], null, cut[1]), { far: mesh([[0, 4, boxB, 0, 16, cut[1] * 16], [1, 4, b, 1, 20, 0], [2, 1, b, 1, 20, 16]], null, cut[2] - cut[1]), count: l.length, x: (i + .5) * s - TILE / 2, y: (j + .5) * s - TILE / 2 })); }
+  const rodVS = `layout(location=0) in vec4 p;layout(location=1) in vec4 r;layout(location=2) in float tone;uniform mat4 uVP;uniform vec3 uAxis,uShift;uniform float uS,uNearR,uSwap;out vec3 vP,vN,vTa,vB;out vec2 vUV;flat out float vL,vTone,vGo;
+void main(){float c=cos(r.w),s=sin(r.w);vec3 X=normalize(cross(vec3(-s,c,0.),uAxis)),Y=cross(uAxis,X);vec3 l=p.xyz*vec3(1.56,1.56,${FH}.);vec3 w=vec3(r.xy,r.z)+uShift+X*l.x+Y*l.y+uAxis*l.z;
+  vGo=length(r.xy+uShift.xy)<uNearR?uSwap:0.;if(vGo>=1.){gl_Position=vec4(2.,2.,2.,1.);return;}
+  bool top=p.w>1.5;vec3 rad=X*p.x+Y*p.y;vN=top?uAxis:rad;vTa=top?X:Y*p.x-X*p.y;vB=top?Y:uAxis;vUV=top?l.xy/${TOP}+.5:vec2(p.w+.5,l.z/${BH});
+  vL=top?1.:0.;vTone=tone;vP=w*uS;gl_Position=uVP*vec4(vP,1.);}`;
+  const rodFS = GLSL + `in vec3 vP,vN,vTa,vB;in vec2 vUV;flat in float vL,vTone,vGo;layout(location=0) out vec4 o;uniform sampler2DArray tN,tC;uniform vec3 uDir;uniform float uS,uFade,uLow,uBake,uBlend;layout(location=1) out vec4 o2;
+void main(){if(uFade<1.&&ign(gl_FragCoord.xy)>uFade)discard;if(vGo>0.&&ign(gl_FragCoord.xy+3.)<vGo)discard;vec4 c=texture(tC,vec3(vUV,vL)),nm=texture(tN,vec3(vUV,vL));vec3 q=vec3(nm.xy*2.-1.,nm.z);vec3 n=normalize(normalize(vTa)*q.x+normalize(vB)*q.y+normalize(vN)*(q.z+.15));
+  vec3 A=c.rgb*c.rgb*vTone;A=mix(A,vec3(.40,.225,.125)*vTone*(.35+.65*c.a),uBlend);float z=vP.z/uS,ao=mix(1.,.16,smoothstep(uLow+7.,uLow-1.,z));
+  if(uBake>.5){o=vec4(n.xy*.5+.5,n.z*.5+.5,ao*(.42+.58*sat(n.z*.8+.4)));o2=vec4(sqrt(A/1.6),1.);return;}
+  vec3 v=normalize(uDir-vP);ao*=.42+.58*sat(n.z*.5+.5+.35*dot(n,v));o=vec4(litWood(A,n,v,ao,mix(1.,.35,smoothstep(uLow+5.,uLow,z)),.25,1.),1.);}`;
+  const rod = prog('fibrils', rodVS, rodFS), rodTile = prog('fibril tile', rodVS, rodFS);
+  // --- the filler as a surface
+  const flVS = `layout(location=0) in vec2 p;uniform mat4 uVP;uniform float uS,uZ,uHalf;out vec3 vP;void main(){vec3 w=vec3(p*uHalf,uZ);vP=w;gl_Position=uVP*vec4(w*uS,1.);}`;
+  const flFS = GLSL + `in vec3 vP;layout(location=0) out vec4 o;layout(location=1) out vec4 o2;uniform sampler2DArray tN,tC;uniform vec3 uDir;uniform float uS,uFade,uBake,uMT;
+void main(){if(uFade<1.&&ign(gl_FragCoord.xy)>uFade)discard;vec2 u=vP.xy/uMT;vec4 c=texture(tC,vec3(u,2.)),nm=texture(tN,vec3(u,2.));vec4 k=nz(vP.xy/512.*4.);vec3 n=normalize(vec3(nm.xy*2.-1.,nm.z)+vec3((k.rg-.5)*1.2,0.));vec3 A=c.rgb*c.rgb*vec3(.62,.50,.46)*(.6+.8*k.b)+.004;
+  if(uBake>.5){o=vec4(n.xy*.5+.5,n.z*.5+.5,.17);o2=vec4(sqrt(A/1.6),1.);return;}
+  vec3 v=normalize(uDir-vP*uS);o=vec4(litWood(A,n,v,.24,.35,.12,1.),1.);}`;
+  const floor = prog('filler', flVS, flFS), floorTile = prog('filler tile', flVS, flFS), sq = mesh([[0, 2, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1])]], null, 4, gl.TRIANGLE_STRIP);
+  // --- the whole tile seen from above, for the wall texture
+  const TS = 2048, tFibN = texture(TS, TS, gl.RGBA8, { mips: true, wrap: gl.REPEAT, af: 8 }), tFibC = texture(TS, TS, gl.RGBA8, { mips: true, wrap: gl.REPEAT, af: 8 }), LOW = NANO.floor;
+  function bakeTile() {
+    const dz = texture(TS, TS, gl.DEPTH_COMPONENT24, { filter: gl.NEAREST }), t = target([tFibN, tFibC], dz); t.bind(); gl.clearColor(.5, .5, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+    const VP = mat.mul(mat.ortho(TILE / 2, TILE / 2, 1, 60), mat.view([1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 30])), u = { uVP: VP, uS: 1, uBake: 1, uFade: 1, uLow: LOW, tN, tC, uNoise: noiseTex, uFrame: 0, uBlend: .62 };
+    floorTile.use({ ...u, uZ: LOW, uHalf: TILE / 2, uMT: NANO.MT }); sq.draw(); rodTile.use({ ...u, uAxis: NANO.axis, uNearR: 0, uSwap: 0 });
+    for (const c of chunks) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (Math.abs(c.x + i * TILE) < 330 && Math.abs(c.y + j * TILE) < 330) { rodTile.set({ uShift: [i * TILE, j * TILE, 0] }); c.draw(c.count); }
+    t.free(); dz.free(); tFibN.mip(); tFibC.mip();
+  }
+  const near = NANO.rods.map(r => ({ ...r, d: Math.hypot(r.x, r.y), F: NANO.frame(r.rot) })).filter(r => r.d < 64).sort((a, b) => a.d - b.d);
+  // how far down a microfibril can be seen depends on how high its neighbours stand
+  for (const r of near) { let n = 0, low = 9; for (const q of near) if (q !== r) { const d = Math.hypot(q.x - r.x, q.y - r.y); if (d < 4.6) { n++; low = Math.min(low, q.z); } } r.down = n >= 6 ? low - 2.2 : LOW - 2.2; }
+  const stats = { atoms: 0, rods: 0 };
+  return { bake() { bakeAtoms(); bakeTile(); }, tFibN, tFibC, stats, near,
+    // on: how far the fibrils have replaced the wall texture (0..1)
+    draw(cam, U0, on, sees) {
+      const nm = cam.d * 1e9, s = 1 / nm; stats.atoms = stats.rods = 0; if (on <= 0) return;
+      const look = [cam.dir[0] * nm, cam.dir[1] * nm, cam.dir[2] * nm];
+      // atoms replace rods within a circle that depends on how large an atom looks
+      const R = clamp(nm * 1.9, 9, 44), full = smooth(41, 22, nm), blend = .62 * smooth(3, 32, nm), swap = full > 0 ? R : 0, common = { ...U0, uS: s, uDir: cam.dir, uLow: LOW, tN, tC };
+      rod.use({ ...common, uAxis: NANO.axis, uBake: 0, uFade: on, uNearR: swap, uSwap: full, uBlend: blend }); const reach = Math.min(nm * 2.2 + 40, 900);
+      for (const c of chunks) for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const x = c.x + i * TILE, y = c.y + j * TILE; if (Math.hypot(x, y) > reach + 90 || !sees([x * s, y * s, -4 * s], 96 * s)) continue; rod.set({ uShift: [i * TILE, j * TILE, 0] }); (Math.hypot(x - cam.dir[0] * nm, y - cam.dir[1] * nm) > 260 ? c.far : c).draw(c.count); stats.rods += c.count; }
+      floor.use({ ...common, uBake: 0, uFade: on, uZ: LOW - .35 * full, uHalf: Math.max(nm * 4, 60), uMT: NANO.MT }); sq.draw();
+      if (full > 0) {
+        atom.use({ ...common, uFade: full, uMat: 0, uT: U0.uTime, uBlend: blend, uHi: smooth(9.5, 5, nm) });
+        for (const r of near) { if (r.d > swap) break; { const h = (r.z - Math.max(r.down, LOW - 2)) / 2; if (!sees([(r.x - NANO.axis[0] * h) * s, (r.y - NANO.axis[1] * h) * s, (r.z - h) * s], (h + 2.2) * s)) continue; } atom.set({ uX: r.F[0], uY: r.F[1], uZ: r.F[2], uO: [r.x, r.y, r.z], uTone: r.tone, uDown: r.down, uMine: r.d < 2.2 && r.z === NANO.target.z ? 1 : 0 }); for (const k of skins) { if (k.i) { const t = (k.i - .5) / SIDES * TAU, c = Math.cos(t), q = Math.sin(t); if (c * V.dot(r.F[0], cam.dir) + q * V.dot(r.F[1], cam.dir) < -.42) continue; } const n = k.upTo(r.down - r.z); if (n) k.m.draw(n); stats.atoms += n; } }
+        const M = NANO.MT, lim = Math.min(swap, 20), m = Math.ceil(lim / M) + 1; atom.set({ uX: [1, 0, 0], uY: [0, 1, 0], uZ: [0, 0, 1], uMat: 1, uMine: 0, uTone: 1, uDown: -99 });
+        for (let i = -m; i < m; i++) for (let j = -m; j < m; j++) { const x = (i + .5) * M, y = (j + .5) * M; if (Math.hypot(x, y) > lim + M * .7 || !sees([x * s, y * s, LOW * s], M * .75 * s)) continue; atom.set({ uO: [i * M, j * M, LOW] }); fill.draw(fill.count); stats.atoms += fill.count; }
+      }
+    } };
+})();
+
+// ---- 08-cloud.js
+// The last step: an atom has no hard surface. Its electrons are a cloud that is dense at the nucleus and thins out.
+// The spheres before this are drawn at the usual (van der Waals) radius, where the cloud has almost ended.
+const CLOUD = (() => {
+  const T = NANO.target, F = NANO.frame(T.rot), at = p => [0, 1, 2].map(i => [T.x, T.y, T.z][i] + F[0][i] * p[0] + F[1][i] * p[1] + F[2][i] * p[2]);
+  const MAX = 26, list = FIBRIL.atoms.map(p => ({ l: p, w: at(p) })).map(o => ({ ...o, r: V.len(o.w) - (o.l[3] === 2 ? .02 : 0) })).sort((a, b) => a.r - b.r).slice(0, MAX), A = new Float32Array(MAX * 4);
+  const P = prog('electron cloud', VS_SCREEN.replace('out vec2 uv;', 'out vec2 uv;out vec3 vR;uniform vec3 uRt,uUp,uFw;uniform vec2 uT;').replace('uv=p*.5+.5;', 'uv=p*.5+.5;vR=uFw+uRt*p.x*uT.x+uUp*p.y*uT.y;'), GLSL + `
+in vec2 uv;in vec3 vR;layout(location=0) out vec4 o;uniform vec4 uA[${MAX}];uniform vec3 uDir;uniform float uNm,uOn;
+void main(){vec3 d=normalize(vR),e=uDir*uNm;const int N=22;float t0=max(uNm-.42,.02),t1=uNm+.40,dt=(t1-t0)/float(N),t=t0+dt*ign(gl_FragCoord.xy),T=1.;vec3 S=vec3(0.);
+  for(int i=0;i<N;i++){vec3 p=e+d*t;float rho=0.,core=0.;vec3 c=vec3(0.),g=vec3(0.);
+    for(int k=0;k<${MAX};k++){vec3 q=p-uA[k].xyz;float r=length(q),el=uA[k].w,z=el<.5?1.:el<1.5?1.25:.34,w=z*exp(-r*(el<1.5?27.:25.));rho+=w;c+=w*(el<.5?vec3(.50,.66,.78):el<1.5?vec3(1.,.20,.09):vec3(1.,.90,.72));g-=q/max(r,.004)*w;core+=z*exp(-r*r*22000.);}
+    c/=rho+1e-5;vec3 n=normalize(g+1e-5);float k=smoothstep(.15,.33,rho),a=1.-exp(-(150.*k*k+1.5*rho)*dt);float l=.24+1.5*pow(sat(dot(n,uSun)*.5+.5),2.2),rim=pow(1.-abs(dot(n,d)),2.);
+    S+=T*(a*c*(l+.45*rim+smoothstep(.45,.95,rho)*1.1)+core*dt*vec3(1.,.95,.85)*120.);T*=1.-a;t+=dt;}
+  o=vec4(S*uOn,mix(1.,T*.015,uOn));}`);
+  return { draw(cam, U, L) {
+    const on = smooth(-8.98, -9.2, L); if (on <= 0) return;
+    list.forEach((o, i) => { const l = o.l, t = U.uTime, j = [Math.sin(t * 7 + l[1] * 41 + l[2] * 23), Math.sin(t * 8.3 + l[2] * 41 + l[0] * 23), Math.sin(t * 6.1 + l[0] * 41 + l[1] * 23)], w = at([l[0] + .0045 * j[0], l[1] + .0045 * j[1], l[2] + .0045 * j[2]]); A.set([...w, l[3]], i * 4); });
+    POST.half(() => { P.use({ ...U, uA: A, uDir: cam.dir, uNm: cam.d * 1e9, uOn: on, uRt: cam.r, uUp: cam.u, uFw: cam.f, uT: [TAN * canvas.width / canvas.height, TAN] }); screenTri.draw(); });
+  } };
+})();
+
+// ---- 08-forest.js
+// The redwood grove, in metres, with the target atom at 0,0,0. The ground lies about 1.8 m below it.
+const FOREST = (() => {
+  const R = rng(2024), GROUND = -1.79;
+  const trailX = z => z > 0 ? 3.1 * Math.exp(-z / 9) + .5 * Math.sin(z * .05) + z * .075 * smooth(20, 120, z) - z * .06 * (1 - smooth(10, 70, z)) : 3.1 + .12 * -z;
+  const bump = (x, z) => .45 * Math.sin(x * .071 + 1.3) * Math.cos(z * .063) + .22 * Math.sin(x * .19 + z * .13) + .10 * Math.sin(x * .47 - z * .39 + 2);
+  function height(x, z) {
+    const near = smooth(2, 16, Math.hypot(x, z)), t = Math.abs(x - trailX(z)); let h = GROUND + bump(x, z) * near;
+    h += 15 * smooth(-30, -260, z) + 7 * smooth(45, 190, Math.abs(x)) * smooth(150, 60, z) - 2.2 * smooth(108, 150, z);
+    h += .5 * Math.exp(-(((Math.abs(x + .38) - 2.1) / .9) ** 2)) * smooth(1.5, -1, z) * smooth(-26, -20, z);   // litter banked against the log
+    return h - .16 * Math.exp(-((t / 1.1) ** 2)) * smooth(130, 100, z);
+  }
+  // --- pictures: foliage spray, fern frond, bark
+  const canv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); f(g, w, h); const d = g.getImageData(0, 0, w, h).data; // spread colour into the empty parts, so distant leaves keep their colour
+    let r = 0, gg = 0, b = 0, n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++; } r /= n; gg /= n; b /= n; for (let i = 0; i < d.length; i += 4) if (d[i + 3] < 200) { const a = d[i + 3] / 200; d[i] = mix(r, d[i], a); d[i + 1] = mix(gg, d[i + 1], a); d[i + 2] = mix(b, d[i + 2], a); } return texture(w, h, gl.SRGB8_ALPHA8, { data: new Uint8Array(d.buffer), mips: true, af: 4 }); };
+  const tLeaf = canv(1024, 512, (g, w, h) => {
+    const r = rng(5), twig = (x, y, a, len, lw, depth) => {
+      const n = Math.max(6, len / 7 | 0), bend = r.range(-.25, .25); g.lineCap = 'round'; let px = x, py = y; const pts = []; for (let i = 0; i <= n; i++) { const t = i / n, q = a + bend * t; px = x + Math.cos(q) * len * t; py = y + Math.sin(q) * len * t; pts.push([px, py, q]); }
+      g.strokeStyle = depth ? '#4b3a20' : '#3f2c1b'; g.lineWidth = lw; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke();
+      for (let i = 1; i < pts.length; i++) { const t = i / n, [X, Y, q] = pts[i], l = (depth ? 17 : 13) * Math.sin(Math.PI * Math.min(1, .18 + t * .8)) * r.range(.75, 1.15); for (const s of [-1, 1]) for (let k = 0; k < 2; k++) { const v = r(), aa = q + s * r.range(.85, 1.25); g.strokeStyle = v < .05 ? '#7d5a2c' : `hsl(${r.range(78, 112)},${r.range(38, 58)}%,${r.range(19, 40)}%)`; g.lineWidth = r.range(2.2, 3.4); g.beginPath(); const X1 = X + r.range(-3, 3), Y1 = Y + r.range(-2, 2); g.moveTo(X1, Y1); g.lineTo(X1 + Math.cos(aa) * l, Y1 + Math.sin(aa) * l); g.stroke(); } }
+      return pts;
+    };
+    const main = twig(6, h / 2, 0, w * .93, 7, 0);
+    for (let i = 3; i < main.length - 2; i += 4) { const t = i / main.length, [x, y] = main[i], s = (i - 3) / 4 & 1 ? 1 : -1, len = h * .47 * Math.sin(Math.PI * Math.min(1, .22 + t * .74)) * r.range(.5, 1.18) / .82, a = s * r.range(.75, 1.05), p = twig(x, y, a, len, 4, 1); for (let k = 5; k < p.length - 3; k += r.range(3, 6) | 0) twig(p[k][0], p[k][1], p[k][2] + (k & 1 ? 1 : -1) * r.range(.5, .9), len * .34 * r.range(.6, 1.2), 2.5, 2); }
+  });
+  const tFern = canv(1024, 256, (g, w, h) => {
+    const r = rng(6); g.lineCap = 'round'; g.strokeStyle = '#5d5a26'; g.lineWidth = 7; g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w * .98, h / 2); g.stroke();
+    for (let i = 0; i < 64; i++) { const t = i / 63, x = 40 + t * (w - 60), l = h * .47 * Math.min(1, .45 + t * 2.6) * Math.pow(1 - t, .62) + 3; for (const s of [-1, 1]) { const len = l * r.range(.9, 1.06), wd = 6.2 - 2.6 * t, tip = r.range(5, 12); g.fillStyle = `hsl(${r.range(84, 108)},${r.range(38, 55)}%,${r.range(20, 33)}%)`; g.beginPath(); g.moveTo(x - wd, h / 2); g.quadraticCurveTo(x - wd + 2, h / 2 + s * len * .6, x + tip, h / 2 + s * len); g.quadraticCurveTo(x + wd + 3, h / 2 + s * len * .5, x + wd, h / 2); g.fill(); } }
+  });
+  const tBark = (() => { const w = 512, h = 1024, H = new Float32Array(w * h), r = rng(12), wave = Array.from({ length: 9 }, () => [Math.round(r.range(1, 4)), Math.round(r.range(1, 5)), r() * TAU, r.range(.4, 1)]), bands = [[9, 1], [21, .62], [46, .34]];
+    const D = (new Float32Array(128 * 128)).map(() => r()), vn = (x, y, px, py) => { const X = Math.floor(x), Y = Math.floor(y), u = smooth(0, 1, x - X), v = smooth(0, 1, y - Y), q = (i, j) => D[((Y + j) % py + py) % py * 128 + ((X + i) % px + px) % px]; return mix(mix(q(0, 0), q(1, 0), u), mix(q(0, 1), q(1, 1), u), v); };
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const X = x / w, Y = y / h; let k = 0; for (const [a, b, p, m] of wave) k += m * Math.sin(TAU * (a * X + b * Y) + p); k *= .007; let v = 0; for (const [n, m] of bands) { const f = X * n + k * n + (vn(X * n, Y * 7, n, 7) - .5) * .62, t = Math.abs((f % 1 + 1) % 1 * 2 - 1); v += m * (1 - Math.pow(t, 2.6)); } v += .35 * vn(X * 64, Y * 22, 64, 22) + .16 * vn(X * 128, Y * 70, 128, 70); H[y * w + x] = v / 2.45; }
+    const o = new Uint8Array(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, dx = H[y * w + (x + 1) % w] - H[y * w + (x + w - 1) % w], dy = H[(y + 1) % h * w + x] - H[(y + h - 1) % h * w + x], l = Math.hypot(dx * 3.4, dy * 3.4, .5); o[i * 4] = 127.5 - 127 * dx * 3.4 / l; o[i * 4 + 1] = 127.5 - 127 * dy * 3.4 / l; o[i * 4 + 2] = 255 * clamp(H[i]); o[i * 4 + 3] = 255 * vn(x / w * 12, y / h * 24, 12, 24); }
+    return texture(w, h, gl.RGBA8, { data: o, mips: true, wrap: gl.REPEAT, af: 8 }); })();
+  // --- where the trees stand: never on the trail, on the camera's way or in the sunbeam that reaches the log
+  const way = []; for (let L = 2.48; L > -.2; L -= .02) { const c = cameraAt(L); way.push([c.dir[0] * c.d, c.dir[1] * c.d, c.dir[2] * c.d]); }
+  const segD = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
+  const sun = sunAt(0), trees = [];
+  function free(x, z, r, crown, H) {
+    if (Math.abs(x + .38) < r + 3 && z < 2 && z > -27) return false; if (z < 125 && z > -5 && Math.abs(x - trailX(z)) < r + 1.6) return false;
+    for (const p of way) { if (Math.hypot(x - p[0], z - p[2]) < r + (p[2] < 30 ? 2.6 : 4.2)) return false; if (segD(x, z, [p[0], p[2]], [0, 0]) < r + (H < 30 ? 2.6 : 1.5)) return false; }
+    for (let t = 4; t < 150; t += 2) if (Math.hypot(x - sun[0] * t, z - sun[2] * t) < (sun[1] * t > H * .36 ? crown * .55 : r + 1.4) && sun[1] * t < H) return false;
+    return true;
+  }
+  const plant = (x, z, r, H, crown) => { if (!free(x, z, r, crown, H)) return; for (const t of trees) if (Math.hypot(t.x - x, t.z - z) < (t.r + r) * 1.35 + (H > 30 && t.H > 30 ? 1.7 : .6)) return; trees.push({ x, z, y: height(x, z) - .25, r, H, crown, rot: R() * TAU, seed: R(), v: R() * 3 | 0 }); };
+  for (const [x, z, r, H] of [[-10, 96, 2.3, 92], [19, 104, 2.6, 97], [-7.4, 61, 1.9, 84], [12.5, 66, 2.2, 90], [-9.5, 33, 2.5, 95], [7.6, 30, 1.7, 80], [-7.2, 9, 1.6, 78], [9.8, 12, 2.4, 93], [7.4, -11, 1.5, 76], [-8.5, -13, 2.7, 98], [-20, 112, 2.0, 86], [31, 98, 2.1, 88]]) plant(x, z, r, H, 9.5);
+  for (let i = 0; i < 14000 && trees.length < 520; i++) { const x = R.range(-1, 1), z = R.range(-210, 116 - 26 * Math.abs(x) + 9 * Math.sin(x * 9)), X = x * mix(170, 135, smooth(40, -200, z)); const r = .75 + 1.75 * Math.pow(R(), 1.5); plant(X, z, r, 46 + r * 19 + R.range(-6, 6), 6.4 + r * 1.7); }
+  for (let i = 0; i < 900 && trees.length < 610; i++) { const x = R.range(-90, 90), z = R.range(-70, 126); plant(x, z, R.range(.1, .28), R.range(5, 19), R.range(1.7, 3)); }
+  // --- tree geometry
+  const TV = [], trunkMesh = (seg, rows) => { const p = [], ix = []; for (let j = 0; j <= rows; j++) { const t = Math.pow(j / rows, 2.3); for (let i = 0; i <= seg; i++) p.push(Math.cos(i / seg * TAU), Math.sin(i / seg * TAU), t, i / seg); } for (let j = 0; j < rows; j++) for (let i = 0; i < seg; i++) { const a = j * (seg + 1) + i, b = a + seg + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); } return [new Float32Array(p), new Uint16Array(ix)]; };
+  const instBuf = n => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, n * 32, gl.DYNAMIC_DRAW); return b; }, inst = b => [[4, 4, b, 1, 32, 0], [5, 4, b, 1, 32, 16]];
+  const crownMesh = (seed, branches, wide, segs) => {   // unit tree: height 1, crown radius 1
+    const r = rng(seed), v = [], ix = []; let az = r() * TAU;
+    for (let i = 0; i < branches; i++) {
+      const t = (i + r()) / branches, y = .30 + .695 * Math.pow(t, .92), top = (1 - y) / .7, prof = Math.min(1, Math.pow(top, .80) * 1.25) * mix(.5, 1, smooth(.30, .46, y)); az += 2.399 + r.range(-.5, .5); const len = Math.max(.10, prof * r.range(.5, 1.15)), droop = mix(-.16, .30, 1 - top) + r.range(-.1, .1), w = Math.max(.085, len * wide * r.range(.8, 1.2)), ca = Math.cos(az), sa = Math.sin(az), HY = 8.2 / 80;
+      for (const roll of [r.range(-.35, .35), r.range(1.0, 1.7)]) { const b0 = v.length / 10; for (let s = 0; s <= segs; s++) { const q = s / segs, out = .02 + len * q, up = (len * (droop * q - .34 * q * q + .16 * q * q * q)) * HY; for (const e of [-1, 1]) { const side = e * w * .5 * Math.cos(roll), lift = e * w * .5 * Math.sin(roll) * HY; let nx = ca * .8, nz = sa * .8, ny = .75; const l = Math.hypot(nx, ny, nz); v.push(ca * out - sa * side, y + up + lift, sa * out + ca * side, q, e * .5 + .5, nx / l, ny / l, nz / l, mix(.30, 1, Math.pow(q, .7)) * mix(.62, 1, smooth(.3, .75, y)), r()); } } for (let s = 0; s < segs; s++) { const a = b0 + s * 2; ix.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); } }
+    } return [new Float32Array(v), new Uint16Array(ix)];
+  };
+  const crownVAO = ([v, ix], b) => { const vb = buffer(v); return mesh([[0, 3, vb, 0, 40, 0], [1, 2, vb, 0, 40, 12], [2, 3, vb, 0, 40, 20], [3, 2, vb, 0, 40, 32], ...inst(b)], ix); };
+  const group = (max, make) => { const b = instBuf(max); return { b, data: new Float32Array(max * 8), n: 0, m: make(b) }; }, near = [0, 1, 2].map(v => group(640, b => crownVAO(crownMesh(50 + v, 230, .46, 2), b))), far = [0, 1, 2].map(v => group(640, b => crownVAO(crownMesh(50 + v, 230, .46, 1), b)));
+  const tm = trunkMesh(36, 18), tf = trunkMesh(12, 6), trunkN = group(640, b => mesh([[0, 4, tm[0]], ...inst(b)], tm[1])), trunkF = group(640, b => mesh([[0, 4, tf[0]], ...inst(b)], tf[1]));
+  // --- ferns
+  const ferns = []; { const add = (x, z, s, y) => ferns.push({ x, z, y: y ?? height(x, z) - .04, s, rot: R() * TAU, seed: R() });
+    for (let i = 0; i < 16000 && ferns.length < 4300; i++) { const q = Math.pow(R(), .82) * 118, a = R() * TAU, x = Math.cos(a) * q * .62, z = Math.sin(a) * q + 12; if (z > 122 || Math.abs(x - trailX(z)) < 1.35 + R() * .8 || Math.abs(x + .38) < 2.0 && z < 1 && z > -26) continue; if (bump(x * 2.3, z * 2.1) + R.range(-.35, .5) < -.14) continue; let ok = Math.hypot(x, z) > 2.6; for (const p of way) if (p[2] < 9 && Math.hypot(x - p[0], z - p[2]) < 1.5 || p[2] < 40 && segD(x, z, [p[0], p[2]], [0, 0]) < 1.0) { ok = false; break; } if (!ok) continue; for (const t of trees) if (Math.abs(t.x - x) < 5 && Math.hypot(t.x - x, t.z - z) < t.r * 1.35) { ok = false; break; } if (ok) add(x, z, R.range(.6, 1.35)); }
+    for (const [x, z, s] of [[-2.5, .7, .9], [-3.1, 1.7, 1.1], [2.0, .45, .7], [-2.35, -.6, 1.0], [2.5, -1.4, .95], [2.3, -3.4, 1.1], [-2.7, -2.6, 1.2], [-4.2, .4, 1.2], [-3.9, 3.0, 1.0]]) add(x, z, s); for (let i = 0; i < 26; i++) { const z = R.range(-22, -.8); add(-.38 + R.range(-.7, .7), z, R.range(.25, .5), 1.02 + R.range(-.03, .03)); }
+  }
+  const fernGeo = seg => { const r = rng(3), v = [], ix = [], N = 13; for (let i = 0; i < N; i++) { const az = i * 2.399 + r.range(-.3, .3), up = r.range(.35, 1.15), len = r.range(.75, 1.08), w = .125, ca = Math.cos(az), sa = Math.sin(az), b = v.length / 10; for (let s = 0; s <= seg; s++) { const q = s / seg, ang = up * (1 - q * 1.35) + .1, x = len * (q * Math.cos(up * .7) + .05), y = len * (Math.sin(up) * q - .62 * q * q * (.6 + up * .5)); for (const e of [-1, 1]) { const o = e * w * len; v.push(ca * x - sa * o, y + .03 - Math.abs(e) * .012, sa * x + ca * o, q, e * .5 + .5, -ca * Math.sin(ang) * .6, .9, -sa * Math.sin(ang) * .6, mix(.35, 1, q), r()); } } for (let s = 0; s < seg; s++) { const a = b + s * 2; ix.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); } } return [new Float32Array(v), new Uint16Array(ix)]; };
+  const fernN = group(ferns.length, b => crownVAO(fernGeo(5), b)), fernF = group(ferns.length, b => crownVAO(fernGeo(2), b));
+  // --- ground: a grid that is finer near the log
+  const ground = (() => { const n = 170, v = [], ix = [], g = t => 300 * Math.sinh(t * 3.6) / Math.sinh(3.6); for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = g(i / n * 2 - 1), z = g(j / n * 2 - 1) + 6, e = .25; const h = height(x, z), hx = height(x + e, z) - h, hz = height(x, z + e) - h, l = Math.hypot(hx / e, 1, hz / e); v.push(x, h, z, -hx / e / l, 1 / l, -hz / e / l, Math.abs(x - trailX(z))); } for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + n + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); } const vb = buffer(new Float32Array(v)); return mesh([[0, 3, vb, 0, 28, 0], [1, 3, vb, 0, 28, 12], [2, 1, vb, 0, 28, 24]], new Uint16Array(ix)); })();
+  // --- the fallen trunk
+  const log = (() => { const n = 200, m = 70, v = [], ix = [], P = WOOD.pith; const rad = (a, z) => (WOOD.R + barkAt(a)) / 1000 / (1 + wobble(a)) * (1 - .0045 * -z) + .02 * Math.sin(a * 31 + z * .7) * smooth(0, -.4, z) + .035 * Math.sin(a * 9 + Math.sin(z * .5) * 2) * smooth(0, -.6, z) - .004; for (let j = 0; j <= m; j++) { const z = -24 * Math.pow(j / m, 1.9); for (let i = 0; i <= n; i++) { const a = i / n * TAU, r = rad(a, z), e = .02, d = (rad(a + e, z) - r) / e, c = Math.cos(a), s = Math.sin(a); let nx = c * r + s * d, ny = s * r - c * d; const l = Math.hypot(nx, ny); v.push(P[0] + c * r, P[1] + s * r - .0 * z, z, nx / l, ny / l, 0, a / TAU); } } for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + n + 1; ix.push(a, a + 1, b, a + 1, b + 1, b); } const vb = buffer(new Float32Array(v)); return mesh([[0, 3, vb, 0, 28, 0], [1, 3, vb, 0, 28, 12], [2, 1, vb, 0, 28, 24]], new Uint16Array(ix)); })();
+  // --- shaders
+  const S1 = 4096, S2 = 2048, d1 = texture(S1, S1, gl.DEPTH_COMPONENT32F, { compare: true }), d2 = texture(S2, S2, gl.DEPTH_COMPONENT32F, { compare: true }), sr = V.norm(V.cross([0, 1, 0], sun)), su = V.cross(sun, sr);
+  const shM = (half, c, depth) => mat.mul(mat.ortho(half, half, 1, depth * 2), mat.view(sr, su, sun, V.add(c, V.mul(sun, depth)))), M1 = shM(135, [0, 22, 8], 210), M2 = shM(8, [0, 0, -1.5], 210);
+  const LIT = GLSL + `uniform sampler2DShadow tShadow,tShadow2;uniform mat4 uSh,uSh2;uniform vec3 uEye;
+float shade(vec3 p,float r){vec4 a=uSh2*vec4(p,1.);vec3 c=a.xyz*.5+.5;float t=6.2832*ign(gl_FragCoord.xy);vec2 o=vec2(cos(t),sin(t));
+  if(all(greaterThan(c.xy,vec2(.02)))&&all(lessThan(c.xy,vec2(.98)))){float s=0.;for(int i=0;i<4;i++){s+=texture(tShadow2,vec3(c.xy+o*(.5+.5*float(i))*.0011,c.z-.0012));o=vec2(-o.y,o.x);}return s*.25;}
+  a=uSh*vec4(p,1.);c=a.xyz*.5+.5;if(any(lessThan(c.xy,vec2(.002)))||any(greaterThan(c.xy,vec2(.998))))return 1.;return .5*(texture(tShadow,vec3(c.xy+o*r*.0005,c.z-.0018))+texture(tShadow,vec3(c.xy-o.yx*r*.0009,c.z-.0018)));}
+vec3 skyLight(vec3 n){return mix(vec3(.17,.16,.09),vec3(.47,.58,.52),n.y*.5+.5)+vec3(.10,.09,.06)*sat(n.z);}
+vec3 lit(vec3 alb,vec3 n,float sh,float ao){return alb*(SUNC*sat(dot(n,uSun))*sh+skyLight(n)*ao*1.15);}`;
+  const beam = `if(uShadowPass>.5){float t=dot(vP,uSun);vec3 q=vP-uSun*t;if(t>1.&&length(q)<1.75+1.6*nz(q.xy*.21+.2).r)discard;}`;
+  const treeVS = `layout(location=0) in vec4 p;layout(location=4) in vec4 i0;layout(location=5) in vec4 i1;uniform mat4 uVP;uniform vec3 uEye;uniform float uInv;out vec3 vP,vN;out vec2 vUV;out float vH,vSd;
+void main(){float H=i1.x,r=i0.w,h=p.z*H,fl=exp(-h/(r*1.5)),taper=pow(max(1.-p.z,0.),.82)*(1.-.18*smoothstep(0.,.2,p.z));float a=p.w*6.2832+i1.z;vec2 d=vec2(cos(a),sin(a));
+  float flute=1.+(.12*cos(a*5.+i1.w*40.)+.07*cos(a*9.+i1.w*17.))*(.25+fl)*smoothstep(40.,0.,h);float R=r*(taper+.62*fl*step(.35,r))*flute;vP=vec3(i0.x+d.x*R,i0.y+h,i0.z+d.y*R);float sl=r*(.82/H+.62*fl/(r*1.5));
+  float df=-(.6*sin(a*5.+i1.w*40.)+.63*sin(a*9.+i1.w*17.))*(.25+fl)*smoothstep(40.,0.,h);vN=normalize(vec3(d.x,sl,d.y)-.8*df*vec3(-d.y,0.,d.x));vUV=vec2(p.w*max(1.,floor(r*3.2+.5)),h/4.4+i1.w);vH=h;vSd=i1.w;gl_Position=uVP*vec4((vP-uEye*uShift())*uInv,1.);}`.replace('uEye*uShift()', 'vec3(0.)');
+  const barkFS = LIT + `in vec3 vP,vN;in vec2 vUV;in float vH,vSd;layout(location=0) out vec4 o;uniform sampler2D tBark;
+void main(){vec4 b=texture(tBark,vUV),m=nz(vP.xz*.05+vP.y*.021);vec3 n0=normalize(vN),t=normalize(vec3(-n0.z,0.,n0.x)),n=normalize(n0*.8+t*(b.r*2.-1.)*1.25+vec3(0.,1.,0.)*(b.g*2.-1.)*.9);
+  float h=b.b;vec3 A=mix(vec3(.055,.026,.016),mix(vec3(.30,.155,.095),vec3(.27,.205,.165),smoothstep(.3,.7,m.g+vSd*.3-.15)),smoothstep(.15,.85,h));A*=.75+.5*b.a;
+  float burn=smoothstep(.62,.8,nz(vec2(vSd*7.+vUV.x*.05,vH*.012)).r)*smoothstep(14.,3.,vH);A=mix(A,vec3(.02,.018,.017),burn*.8);
+  float ms=smoothstep(.45,.75,m.r+.25*smoothstep(5.,0.,vH)-.12)*smoothstep(9.,1.,vH)*(.4+.6*sat(-dot(n0,uSun)+.4));A=mix(A,vec3(.075,.115,.028)*(.6+.7*b.a),ms*.85);
+  float d=length(vP-uEye);o=vec4(lit(A,n,shade(vP+n0*.12,1.),(.35+.65*h)*mix(.55,1.,smoothstep(0.,2.5,vH))),1.);}`;
+  const leafVS = `layout(location=0) in vec3 p;layout(location=1) in vec2 uv;layout(location=2) in vec3 n;layout(location=3) in vec2 s;layout(location=4) in vec4 i0;layout(location=5) in vec4 i1;uniform mat4 uVP;uniform float uInv,uFern,uWind;out vec3 vP,vN;out vec2 vUV,vS;out float vSd;
+void main(){float c=cos(i1.z),q=sin(i1.z);vec3 l=uFern>.5?p*i1.x:vec3(p.x*i1.y,p.y*i1.x,p.z*i1.y);vP=i0.xyz+vec3(l.x*c-l.z*q,l.y,l.x*q+l.z*c);float w=uv.x*uWind;vP+=vec3(sin(w*0.+uWind*.9+i1.w*30.+s.y*20.),.5*sin(uWind*1.3+s.y*31.),cos(uWind*.8+s.y*13.))*.03*uv.x*(uFern>.5?.35:2.);
+  vN=normalize(vec3(n.x*c-n.z*q,n.y,n.x*q+n.z*c));vUV=uv;vS=s;vSd=i1.w;gl_Position=uVP*vec4(vP*uInv,1.);}`;
+  const leafFS = `in vec3 vP,vN;in vec2 vUV,vS;in float vSd;uniform sampler2D tLeaf;uniform float uFern,uShadowPass;`;
+  const LEAF = LIT + leafFS + `layout(location=0) out vec4 o;void main(){vec4 t=texture(tLeaf,vUV);float a=(t.a-.42)/max(fwidth(t.a),.001)+.5;if(a<ign(gl_FragCoord.xy)*.8+.1)discard;
+  vec3 A=t.rgb*(uFern>.5?vec3(1.05,1.25,.66):vec3(.50,.74,.50))*(.55+.75*vS.y)*mix(.85,1.15,vSd);A=mix(A,A.g*vec3(1.35,1.,.35),.28*step(.8,vSd)*uFern);vec3 v=normalize(uEye-vP),n=normalize(vN);if(uFern>.5&&!gl_FrontFacing)n=-n*vec3(1.,-1.,1.);
+  float sh=shade(vP+uSun*.35,uFern>.5?1.:3.),nl=dot(n,uSun),back=pow(sat(-dot(v,uSun)),3.);float ao=vS.x;vec3 c=A*(SUNC*sh*(sat(nl*.6+.4)*.62*ao+ao*(.22+1.3*back)*vec3(1.05,1.15,.45))+skyLight(n)*ao*ao*1.25);o=vec4(c,1.);}`;
+  const groundVS = `layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in float t;uniform mat4 uVP;uniform float uInv;out vec3 vP,vN;out float vT;void main(){vP=p;vN=n;vT=t;gl_Position=uVP*vec4(p*uInv,1.);}`;
+  const groundFS = LIT + `in vec3 vP,vN;in float vT;layout(location=0) out vec4 o;void main(){vec4 a=nz(vP.xz*.013),b=nz(vP.xz*.09+.3),c=nz(vP.xz*.61),d=nz(vP.xz*2.7);float ds=length(vP-uEye),f=1.-smoothstep(12.,70.,ds);
+  c=mix(c,vec4(.5),smoothstep(50.,190.,ds)*.85);vec3 A=mix(vec3(.105,.052,.028),vec3(.22,.115,.062),c.r)*(.6+.8*mix(.5,d.b,f));vec3 n=normalize(vN+vec3((c.r-.5)*1.1+(d.r-.5)*1.3*f,0.,(c.g-.5)*1.1+(d.g-.5)*1.3*f));
+  float so=smoothstep(.46,.60,b.r*.6+a.g*.45+.05*(c.b-.5)-.02);vec3 G=mix(vec3(.035,.075,.018),vec3(.105,.175,.045),smoothstep(.35,.75,d.b*.7+c.g*.4));A=mix(A,G,so*.9);
+  float tr=smoothstep(1.35,.65,vT+(c.r-.5)*.9)*smoothstep(124.,112.,vP.z);A=mix(A,mix(vec3(.17,.115,.075),vec3(.25,.18,.125),c.g)*(.75+.5*d.r),tr*.85);
+  float me=smoothstep(108.,128.,vP.z+18.*(a.r-.5));A=mix(A,mix(vec3(.10,.125,.035),vec3(.23,.215,.085),b.g)*(.6+.8*c.b),me);
+  float lg=smoothstep(2.6,1.2,abs(vP.x+.38))*smoothstep(.7,-.6,vP.z)*smoothstep(-26.,-23.,vP.z);o=vec4(lit(A,n,shade(vP+vec3(0.,.05,0.),1.5),(.55+.45*d.b)*(1.-.7*lg)),1.);}`;
+  const logFS = LIT + `in vec3 vP,vN;in float vT;layout(location=0) out vec4 o;uniform sampler2D tBark;void main(){vec4 b=texture(tBark,vec2(vT*5.,vP.z*.24)),m=nz(vec2(vT*3.,vP.z*.11)),k=nz(vec2(vT*22.,vP.z*1.1));vec3 n0=normalize(vN),t=vec3(-n0.y,n0.x,0.),n=normalize(n0*.8+t*(b.r*2.-1.)*1.2+vec3(0.,0.,1.)*(b.g*2.-1.)*.9);
+  vec3 A=mix(vec3(.05,.025,.016),vec3(.27,.165,.115),smoothstep(.15,.85,b.b))*(.75+.5*b.a);float ms=smoothstep(.15,.75,n0.y+.9*(m.r-.45)+.3*(k.r-.5));A=mix(A,mix(vec3(.05,.085,.018),vec3(.15,.21,.045),k.g)*(.7+.5*b.a),ms);n=normalize(mix(n,n0+vec3(k.r-.5,0.,k.g-.5),ms));
+  o=vec4(lit(A,n,shade(vP+n0*.04,1.),(.4+.6*b.b)*smoothstep(-1.9,-.7,vP.y)*.9+.1),1.);}`;
+  const DEPTH_LEAF = GLSL + leafFS + `void main(){if(texture(tLeaf,vUV).a<.4)discard;${beam}}`, DEPTH = `void main(){}`;
+  const pBark = prog('bark', treeVS, barkFS), pLeaf = prog('leaves', leafVS, LEAF), pGround = prog('ground', groundVS, groundFS), pLog = prog('log', groundVS, logFS), sBark = prog('bark shadow', treeVS, DEPTH), sLeaf = prog('leaf shadow', leafVS, DEPTH_LEAF), sLog = prog('log shadow', groundVS, DEPTH);
+  const pSky = prog('sky', VS_SCREEN.replace('vec4(p,0.,1.)', 'vec4(p,1.,1.)').replace('out vec2 uv;', 'out vec2 uv;out vec3 vR;uniform vec3 uRt,uUp,uFw;uniform vec2 uT;').replace('uv=p*.5+.5;', 'uv=p*.5+.5;vR=uFw+uRt*p.x*uT.x+uUp*p.y*uT.y;'), GLSL + `in vec2 uv;in vec3 vR;layout(location=0) out vec4 o;void main(){vec3 d=normalize(vR);float m=sat(dot(d,uSun)),cl=nz(d.xz/(max(d.y,.03)+.25)*.16+uTime*.0004).r;vec3 c=mix(vec3(.93,.90,.80),vec3(.30,.50,.74),smoothstep(-.02,.5,d.y));c=mix(c,vec3(1.05,1.0,.93),smoothstep(.42,.72,cl)*.6);c+=vec3(1.,.8,.5)*(.55*pow(m,6.)+.35*pow(m,40.));o=vec4(c*1.25,1.);}`);
+  const stats = { trees: trees.length, ferns: ferns.length, drawn: 0, drawnFerns: 0 };
+  const upload = g => { if (!g.n) return; gl.bindBuffer(gl.ARRAY_BUFFER, g.b); gl.bufferData(gl.ARRAY_BUFFER, g.data, gl.STREAM_DRAW, 0, g.n * 8); }, add = (g, t, w = t.r) => { g.data.set([t.x, t.y, t.z, w, t.H ?? t.s, t.crown ?? 0, t.rot, t.seed], g.n++ * 8); };
+  function fill(list) { for (const g of [...near, ...far, trunkN, trunkF]) g.n = 0; for (const [t, lod, , crown] of list) { if (crown) add((lod ? far : near)[t.v], t); add(lod ? trunkF : trunkN, t); } for (const g of [...near, ...far, trunkN, trunkF]) upload(g); }
+  const all = { tShadow: d1, uSh: M1, tShadow2: d2, uSh2: M2, tBark };
+  return { stats, shadow1: { tShadow: d1, uSh: M1 }, shadow2: { tShadow2: d2, uSh2: M2 }, trees, height,
+    bake() {
+      fill(trees.map(t => [t, 0, 0, true])); fernN.n = 0; for (const f of ferns) if (Math.hypot(f.x, f.z) < 14) add(fernN, f); upload(fernN);
+      for (const [d, M, close] of [[d1, M1, 0], [d2, M2, 1]]) { const t = target([], d); t.bind(); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
+        const u = { uVP: M, uInv: 1, uNoise: noiseTex, uSun: sun, uFrame: 0, uWind: 1 }; sBark.use(u); trunkN.m.draw(trunkN.n); sLog.use(u); log.draw(); sLeaf.use({ ...u, uFern: 0, uShadowPass: 1, tLeaf }); for (const g of near) if (g.n) g.m.draw(g.n); if (close) { sLeaf.set({ uFern: 1, tLeaf: tFern }); fernN.m.draw(fernN.n); } gl.disable(gl.POLYGON_OFFSET_FILL); t.free(); }
+    },
+    draw(cam, U, sees) {
+      const eye = V.mul(cam.dir, cam.d), k = 1 / cam.d, list = [], C = { ...U, ...all, uSun: sun, uInv: k, uEye: eye, uWind: U.uTime, uShadowPass: 0 };
+      for (const t of trees) { const d = Math.hypot(t.x - eye[0], t.z - eye[2]); if (sees([t.x * k, (t.y + t.H / 2) * k, t.z * k], (t.H * .52 + 3) * k)) list.push([t, d > (t.H < 30 ? 45 : 75) ? 1 : 0, d, sees([t.x * k, (t.y + t.H * .64) * k, t.z * k], (t.H * .37 + 1) * k)]); }
+      list.sort((a, b) => a[2] - b[2]); fill(list); stats.drawn = list.length;
+      fernN.n = fernF.n = 0; const reach = 80; for (const f of ferns) { const d = Math.hypot(f.x - eye[0], f.y - eye[1], f.z - eye[2]); if (d < reach * f.s + 25 && sees([f.x * k, (f.y + .4) * k, f.z * k], 1.4 * f.s * k)) add(d < 13 ? fernN : fernF, f); } upload(fernN); upload(fernF); stats.drawnFerns = fernN.n + fernF.n;
+      log && pLog.use(C); log.draw(); pBark.use(C); if (trunkN.n) trunkN.m.draw(trunkN.n); if (trunkF.n) trunkF.m.draw(trunkF.n);
+      pLeaf.use({ ...C, uFern: 1, tLeaf: tFern }); if (fernN.n) fernN.m.draw(fernN.n); if (fernF.n) fernF.m.draw(fernF.n); pGround.use(C); ground.draw();
+      pLeaf.use({ ...C, uFern: 0, tLeaf }); for (const g of [...near, ...far]) if (g.n) g.m.draw(g.n);
+      gl.depthFunc(gl.LEQUAL); pSky.use({ ...C, uRt: cam.r, uUp: cam.u, uFw: cam.f, uT: [TAN * canvas.width / canvas.height, TAN] }); screenTri.draw(); gl.depthFunc(gl.LESS);
+    } };
+})();
+
+// ---- 09-post.js
+// Frame buffers, sharpening over time, light shafts, glow and the final picture.
+const POST = (() => {
+  let W = 0, H = 0, w = 0, h = 0, T = {}, flip = 0, fresh = true;
+  const HAZE = GLSL + `in vec2 uv;layout(location=0) out vec4 o;uniform sampler2D tDepth;uniform sampler2DShadow tShadow;uniform mat4 uInv,uSh;uniform vec3 uEye,uDir;uniform float uD;
+// marches through the mist in metres, adding sunlight wherever the shadow map says the sun gets through
+void main(){float z=texelFetch(tDepth,ivec2(uv*vec2(textureSize(tDepth,0))),0).r;vec4 p=uInv*vec4(uv*2.-1.,z*2.-1.,1.);vec3 q=(p.xyz/p.w-uDir)*uD;float L=min(length(q),420.);vec3 d=normalize(q);
+  const int N=22;float j=ign(gl_FragCoord.xy),T=1.;vec3 S=vec3(0.);float mu=dot(d,uSun),ph=.32+.9*pow(sat(.5+.5*mu),6.)+1.6*pow(sat(mu),24.);float t0=0.;
+  for(int i=0;i<N;i++){float a=(float(i)+1.)/float(N);float t1=L*a*a,t=mix(t0,t1,j);vec3 x=uEye+d*t;float dt=t1-t0;t0=t1;
+    float n=nz(x.xz*.006+vec2(uTime*.0012,x.y*.004)).r,den=(.0034*exp(-max(x.y+2.,0.)*.036)*(.35+1.4*n)+.0007*exp(-max(x.y,0.)*.012))*(1.-.62*smoothstep(105.,150.,x.z));
+    vec4 s=uSh*vec4(x,1.);vec3 c=s.xyz*.5+.5;float sh=1.;if(all(greaterThan(c.xy,vec2(.002)))&&all(lessThan(c.xy,vec2(.998))))sh=texture(tShadow,vec3(c.xy,c.z-.0015));
+    float e=exp(-den*dt);vec3 amb=mix(vec3(.13,.185,.175),vec3(.42,.55,.62),sat(x.y*.012+.10));S+=T*(1.-e)*(amb+vec3(1.,.78,.48)*5.6*ph*sh);T*=e;}
+  o=vec4(S,T);}`;
+  const haze = prog('mist', VS_SCREEN, HAZE);
+  const hazeMix = prog('mist over scene', VS_SCREEN, `in vec2 uv;layout(location=0) out vec4 o;uniform sampler2D tHaze;void main(){vec2 s=1./vec2(textureSize(tHaze,0));vec4 a=(texture(tHaze,uv+s*vec2(.6,.2))+texture(tHaze,uv+s*vec2(-.2,.6))+texture(tHaze,uv+s*vec2(-.6,-.2))+texture(tHaze,uv+s*vec2(.2,-.6)))*.25;o=a;}`);
+  // each frame is drawn with a slightly shifted grid and added to the frames before, which are first moved to where the camera is now
+  const taa = prog('smoothing', VS_SCREEN, `in vec2 uv;layout(location=0) out vec4 o;uniform sampler2D tNow,tOld,tDepth;uniform mat4 uInv,uOld;uniform vec3 uDir;uniform float uRatio,uFresh,uMove;uniform vec2 uJit;
+vec3 tm(vec3 c){return c/(1.+max(c.r,max(c.g,c.b)));}vec3 un(vec3 c){return c/max(1.-max(c.r,max(c.g,c.b)),1e-3);}
+vec3 ycc(vec3 c){return vec3(dot(c,vec3(.25,.5,.25)),c.r-c.b,-.25*c.r+.5*c.g-.25*c.b);}vec3 rgb(vec3 c){float t=c.x-c.z;return vec3(t+c.y*.5,c.x+c.z,t-c.y*.5);}
+void main(){vec2 n=vec2(textureSize(tNow,0)),P=uv*n+uJit,b=floor(P);vec3 m=vec3(0.),q=vec3(0.),sum=vec3(0.);float ws=0.,zm=1.,wb=0.;
+  for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){ivec2 c=clamp(ivec2(b)+ivec2(i,j),ivec2(0),ivec2(n)-1);vec3 s=ycc(tm(texelFetch(tNow,c,0).rgb));vec2 d=vec2(c)+.5-P;float w=exp(-dot(d,d)*2.1);sum+=s*w;ws+=w;wb=max(wb,w);m+=s;q+=s*s;zm=min(zm,texelFetch(tDepth,c,0).r);}
+  m/=9.;q=sqrt(max(q/9.-m*m,0.));vec3 now=sum/ws;
+  vec4 p=uInv*vec4(uv*2.-1.,zm*2.-1.,1.);vec4 r=uOld*vec4(p.xyz/p.w*uRatio,1.);vec2 u=r.xy/r.w*.5+.5;
+  if(uFresh>.5||any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)))){o=vec4(max(un(rgb(now)),0.),1.);return;}
+  // sharp (Catmull-Rom) lookup of the old picture
+  vec2 N=vec2(textureSize(tOld,0)),x=u*N,f=floor(x-.5)+.5,t=x-f;vec2 w0=t*(-.5+t*(1.-.5*t)),w1=1.+t*t*(-2.5+1.5*t),w2=t*(.5+t*(2.-1.5*t)),w3=t*t*(-.5+.5*t),w12=w1+w2,o12=w2/w12;
+  vec2 a0=(f-1.)/N,a3=(f+2.)/N,a1=(f+o12)/N;vec3 h=(texture(tOld,vec2(a1.x,a0.y)).rgb*w0.y+texture(tOld,vec2(a1.x,a3.y)).rgb*w3.y)*w12.x+texture(tOld,vec2(a0.x,a1.y)).rgb*w0.x*w12.y+texture(tOld,a1).rgb*w12.x*w12.y+texture(tOld,vec2(a3.x,a1.y)).rgb*w3.x*w12.y;
+  h/=w12.x*w12.y+w12.x*(w0.y+w3.y)+w12.y*(w0.x+w3.x);vec3 H=ycc(tm(max(h,0.)));float k=1.25+.75*(1.-uMove);vec3 e=q*k+.002,dH=H-m;float s=max(max(abs(dH.x)/e.x,abs(dH.y)/e.y),max(abs(dH.z)/e.z,1.));H=m+dH/s;
+  float al=mix(.045,.11,uMove)*mix(.45,1.35,wb);o=vec4(max(un(rgb(mix(H,now,al))),0.),1.);}`);
+  const down = prog('glow down', VS_SCREEN, `in vec2 uv;layout(location=0) out vec4 o;uniform sampler2D t;uniform float uFirst;void main(){vec2 s=1./vec2(textureSize(t,0));vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 d=vec2(i&1,i>>1)*2.-1.;vec3 a=texture(t,uv+d*s).rgb;if(uFirst>.5)a=min(a,vec3(12.))*smoothstep(.7,2.2,dot(a,vec3(.33)));c+=a*.25;}o=vec4(c,1.);}`);
+  const upP = prog('glow up', VS_SCREEN, `in vec2 uv;layout(location=0) out vec4 o;uniform sampler2D t;void main(){vec2 s=1./vec2(textureSize(t,0));vec3 c=texture(t,uv).rgb*.25;for(int i=0;i<4;i++){vec2 d=vec2(i&1,i>>1)*2.-1.;c+=texture(t,uv+d*s).rgb*.1875;}o=vec4(c*.75,1.);}`);
+  const final = prog('final picture', VS_SCREEN, `in vec2 uv;layout(location=0) out vec4 o;uniform sampler2D t,tGlow;uniform float uGlow,uSharp,uFrame,uExpo;uniform vec3 uTint;
+vec3 aces(vec3 x){const mat3 A=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777),B=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);x=A*x;x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.4329510)+.238081);return clamp(B*x,0.,1.);}
+void main(){vec2 s=1./vec2(textureSize(t,0));vec3 c=texture(t,uv).rgb,n=(texture(t,uv+vec2(s.x,0.)).rgb+texture(t,uv-vec2(s.x,0.)).rgb+texture(t,uv+vec2(0.,s.y)).rgb+texture(t,uv-vec2(0.,s.y)).rgb)*.25;c=max(c+clamp((c-n)*uSharp,-.35*c-.01,.35*c+.01),0.);
+  c+=texture(tGlow,uv).rgb*uGlow;vec2 q=uv-.5;c*=1.-.42*dot(q,q)*1.7;c*=uTint*uExpo;c=pow(aces(c),vec3(1./2.2));
+  float g=fract(52.9829189*fract(dot(gl_FragCoord.xy+uFrame*3.7,vec2(.06711056,.00583715))));o=vec4(c+(g-.5)/170.,1.);}`);
+  function size(W1, H1, scale) {
+    const w1 = Math.max(16, Math.round(W1 * scale)), h1 = Math.max(16, Math.round(H1 * scale)); if (W1 === W && H1 === H && w1 === w && h1 === h) return;
+    const big = W1 !== W || H1 !== H; [W, H, w, h] = [W1, H1, w1, h1];
+    for (const k of ['scene', 'haze', 'half']) if (T[k]) { T[k].fb.free(); T[k].only?.free(); T[k].c.free(); T[k].z?.free(); }
+    const c = texture(w, h, gl.RGBA16F), z = texture(w, h, gl.DEPTH_COMPONENT32F, { filter: gl.NEAREST }); T.scene = { c, z, fb: target([c], z), only: target([c], null) };
+    const hc = texture(Math.ceil(w / 3), Math.ceil(h / 3), gl.RGBA16F); T.haze = { c: hc, fb: target([hc], null) }; const h2 = texture(Math.ceil(w / 2), Math.ceil(h / 2), gl.RGBA16F); T.half = { c: h2, fb: target([h2], null) };
+    if (big) { for (const k of ['old', 'glow']) (T[k] || []).forEach(x => { x.fb.free(); x.c.free(); }); T.old = [0, 1].map(() => { const c = texture(W, H, gl.RGBA16F); return { c, fb: target([c], null) }; }); T.glow = []; let a = W >> 1, b = H >> 1; for (let i = 0; i < 6 && b > 6; i++, a >>= 1, b >>= 1) { const c = texture(a, b, gl.R11F_G11F_B10F); T.glow.push({ c, fb: target([c], null) }); } fresh = true; }
+  }
+  const over = c => { T.scene.only.bind(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.SRC_ALPHA); hazeMix.use({ tHaze: c }); screenTri.draw(); gl.disable(gl.BLEND); };
+  return {
+    half(f) { gl.disable(gl.DEPTH_TEST); T.half.fb.bind(); f(); over(T.half.c); },
+    size, get w() { return w; }, get h() { return h; }, reset() { fresh = true; },
+    begin() { T.scene.fb.bind(); gl.clearColor(0, 0, 0, 1); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); },
+    haze(U, sh) { gl.disable(gl.DEPTH_TEST); T.haze.fb.bind(); haze.use({ ...U, ...sh, tDepth: T.scene.z }); screenTri.draw(); over(T.haze.c); },
+    end({ inv, oldVP, dir, ratio, move, jit, glow, tint, expo, frame }) {
+      gl.disable(gl.DEPTH_TEST); const a = T.old[flip], b = T.old[1 - flip]; flip = 1 - flip;
+      b.fb.bind(); taa.use({ tNow: T.scene.c, tOld: a.c, tDepth: T.scene.z, uInv: inv, uOld: oldVP, uDir: dir, uRatio: ratio, uFresh: fresh ? 1 : 0, uMove: move, uJit: jit }); screenTri.draw(); fresh = false;
+      let src = b.c; T.glow.forEach((g, i) => { g.fb.bind(); down.use({ t: src, uFirst: i ? 0 : 1 }); screenTri.draw(); src = g.c; });
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); for (let i = T.glow.length - 1; i > 0; i--) { T.glow[i - 1].fb.bind(); upP.use({ t: T.glow[i].c }); screenTri.draw(); } gl.disable(gl.BLEND);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); final.use({ t: b.c, tGlow: T.glow[0].c, uGlow: glow, uSharp: .45, uFrame: frame % 64, uExpo: expo, uTint: tint }); screenTri.draw();
+    },
+  };
+})();
+
+// ---- 10-ui.js
+// Scale bar, ruler, captions and controls. Nothing here decides the scale: it is read from the camera of the drawn frame.
+const UNITS = [[1, 'm'], [1e-2, 'cm'], [1e-3, 'mm'], [1e-6, 'µm'], [1e-9, 'nm'], [1e-12, 'pm']];
+const num = x => { const s = x >= 100 ? x.toFixed(0) : x >= 10 ? x.toFixed(x % 1 > .05 ? 1 : 0) : x.toPrecision(2); return s.includes('.') ? s.replace(/\.?0+$/, '') : s; };
+function sizeText(m) { for (const [u, n] of UNITS) if (m >= u * .9999) return num(m / u) + ' ' + n; return num(m / 1e-12) + ' pm'; }
+// the longest round length (1, 2 or 5 times a power of ten) that fits
+function barFor(mpp, maxPx) { const m = mpp * maxPx, p = 10 ** Math.floor(Math.log10(m)), k = m / p, v = (k >= 5 ? 5 : k >= 2 ? 2 : 1) * p; return { metres: v, px: v / mpp, text: sizeText(v) }; }
+const STOPS = [
+  [2.48, 'Redwood forest', 'Coast redwoods, the tallest trees on Earth. Old ones stand 60 to 100 m high.'],
+  [1.25, 'A fallen trunk', 'One giant has come down and been sawn through. Its bark is 18 cm thick.'],
+  [.25, 'The sawn end', '2.9 m of wood across. A strip has been planed smooth to count the rings.'],
+  [-1.15, 'Growth rings', 'Pale spring wood, then dark summer wood: one ring is one year, here about 1 mm.'],
+  [-2.75, 'Wood cells', 'Tracheids, the dead hollow tubes that carried water up the tree. About 55 µm wide.'],
+  [-4.15, 'Shared walls', 'Round pits in the side walls let water pass from tube to tube.'],
+  [-4.88, 'One cell wall', 'Built in layers. The thick one, S2, carries the load of the tree.'],
+  [-6.35, 'Cellulose bundles', 'The S2 layer from the end: bundles about 28 nm wide, in a filler of lignin and other sugars.'],
+  [-7.55, 'Microfibrils', 'Each rod is 24 cellulose chains packed as a crystal, about 3 nm thick.'],
+  [-8.35, 'Cellulose chains', 'One chain is shown brighter: glucose rings joined end to end, each 0.52 nm long.'],
+  [-9.0, 'A carbon atom', 'Carbon grey, oxygen red, hydrogen white. The bond between two carbons is 0.15 nm long.'],
+];
+const UI = (() => {
+  const $ = id => document.getElementById(id), bar = $('bar'), barT = $('barT'), wide = $('wide'), name = $('name'), text = $('text'), note = $('note'), knob = $('knob'), track = $('track'), ticks = $('ticks');
+  const pos = L => (L_START - L) / (L_START - L_END) * 100; let shown = -1, last = null;
+  for (let e = 2; e >= -9; e--) { const d = document.createElement('i'); d.style.left = pos(e) + '%'; const u = { 2: '100 m', 0: '1 m', '-2': '1 cm', '-3': '1 mm', '-6': '1 µm', '-9': '1 nm' }[e]; if (u) { d.className = 'big'; d.innerHTML = `<b>${u}</b>`; } ticks.append(d); }
+  return { pos, track,
+    frame(cam, w, h, L) {
+      const mpp = metresPerPixel(cam, h), b = barFor(mpp, Math.min(320, w * .42)); last = { ...b, mpp, width: mpp * w };
+      bar.style.width = b.px.toFixed(2) + 'px'; if (barT.textContent !== b.text) barT.textContent = b.text; const far = smooth(.75, 1.05, L), t = 'picture ' + sizeText(mpp * w) + ' wide' + (far > .5 ? ', true at the ring mark' : '');
+      const k = h / 2 / TAN, z = -V.dot(cam.dir, cam.f); $('mark').style.opacity = far * .9; if (far) $('mark').style.transform = `translate(${w / 2 - V.dot(cam.dir, cam.r) / z * k}px,${h / 2 + V.dot(cam.dir, cam.u) / z * k}px)`; if (wide.textContent !== t) wide.textContent = t;
+      knob.style.left = pos(L) + '%'; $('done').style.width = pos(L) + '%'; track.setAttribute('aria-valuetext', b.text);
+      let i = 0; while (i < STOPS.length - 1 && L <= STOPS[i + 1][0]) i++;
+      if (i !== shown) { shown = i; const c = $('cap'); c.classList.remove('in'); void c.offsetWidth; name.textContent = STOPS[i][1]; text.textContent = STOPS[i][2]; c.classList.add('in'); }
+      note.classList.toggle('on', L < -6.35);
+    },
+    get last() { return last; }, play(on, dir) { $('play').innerHTML = on ? '<svg viewBox="0 0 24 24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>'; $('play').title = on ? 'Pause (Space)' : 'Play (Space)'; $('play').setAttribute('aria-label', on ? 'Pause' : 'Play'); $('rev').classList.toggle('on', dir < 0); $('rev').setAttribute('aria-pressed', dir < 0); },
+    speed(s) { $('spd').textContent = s + '×'; }, fps(t) { $('fps').textContent = t; } };
+})();
+
+// ---- 11-app.js
+// Ties everything together: time, camera, drawing order, quality and controls.
+const query = new URLSearchParams(location.search), FAR = 700;
+const RATE = .125;   // powers of ten per second at 1x
+const state = { L: L_START, dir: 1, play: !query.has('paused'), speed: 1, scale: +query.get('scale') || .8, auto: !query.has('scale'), orbit: [0, 0], orbitTo: [0, 0], frame: 0, time: 0, hold: 0, v: 0, show: query.has('fps'), skip: { forest: false, haze: false, nano: false, face: false } };
+let old = null, dirty = true, W = 0, H = 0;
+const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
+function invert(m) { const o = new Float32Array(16), a = Array.from(m); const s = []; for (let i = 0; i < 4; i++) { s.push([a[i], a[4 + i], a[8 + i], a[12 + i], ...[0, 1, 2, 3].map(j => +(i === j))]); } for (let i = 0; i < 4; i++) { let p = i; for (let r = i; r < 4; r++) if (Math.abs(s[r][i]) > Math.abs(s[p][i])) p = r;[s[i], s[p]] = [s[p], s[i]]; const d = s[i][i]; for (let c = 0; c < 8; c++) s[i][c] /= d; for (let r = 0; r < 4; r++) if (r !== i) { const k = s[r][i]; for (let c = 0; c < 8; c++) s[r][c] -= k * s[i][c]; } } for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) o[j * 4 + i] = s[i][4 + j]; return o; }
+function resize() { const r = canvas.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2, 1920 / Math.max(1, r.width)); const w = Math.max(16, Math.round(r.width * Math.max(k, .5))), h = Math.max(16, Math.round(r.height * Math.max(k, .5))); if (w !== W || h !== H) { W = canvas.width = w; H = canvas.height = h; } }
+const info = {};
+function draw(move) {
+  resize(); POST.size(W, H, state.scale); const w = POST.w, h = POST.h, cam = cameraAt(state.L, state.orbit), f = state.frame++;
+  const j = f % 16 + 1, jx = halton(j, 2) - .5, jy = halton(j, 3) - .5, view = mat.view(cam.r, cam.u, cam.b, cam.dir), VP0 = mat.mul(mat.persp(TAN, W / H, .012, FAR), view), VP = mat.mul(mat.persp(TAN, W / H, .012, FAR, -jx * 2 / w, -jy * 2 / h), view);
+  const nano = smooth(-6.0, -7.2, state.L), U = { uVP: VP, uTime: state.time, uFrame: f, uSun: sunAt(state.L), uNoise: noiseTex };
+  // frustum test in units of the camera distance
+  const tx = TAN * W / H, sees = (p, r) => { const q = V.sub(p, cam.dir), z = V.dot(q, cam.f), x = Math.abs(V.dot(q, cam.r)), y = Math.abs(V.dot(q, cam.u)); return z > -r && x < z * tx + r * Math.sqrt(1 + tx * tx) && y < z * TAN + r * Math.sqrt(1 + TAN * TAN); };
+  const fib = smooth(-6.18, -6.42, state.L);
+  POST.begin();
+  const forest = typeof FOREST !== 'undefined' && cam.d > .45; if (forest && !state.skip.forest) FOREST.draw(cam, U, sees);
+  if (!state.skip.nano) NANODRAW.draw(cam, U, fib, sees);
+  if (state.L > -6.6 && !state.skip.face) FACE.draw(cam, U, { uPix: 2 * TAN / h, uFib: fib >= 1 ? 1.01 : fib, uFibR: 640, uNano: nano, tFibN: NANODRAW.tFibN, tFibC: NANODRAW.tFibC, ...(typeof FOREST !== 'undefined' ? FOREST.shadow2 : {}) });
+  if (typeof CLOUD !== 'undefined') CLOUD.draw(cam, U, state.L);
+  if (forest && !state.skip.haze) POST.haze({ ...U, uInv: invert(VP), uEye: V.mul(cam.dir, cam.d), uDir: cam.dir, uD: cam.d }, FOREST.shadow1);
+  const inv = invert(VP); POST.end({ inv: invert(VP0), oldVP: old ? old.VP : VP0, dir: cam.dir, ratio: old ? cam.d / old.d : 1, move, jit: [jx, jy], glow: .10, tint: [1, 1, 1], expo: LOOK(state.L), frame: f });
+  old = { VP: VP0, d: cam.d }; const box = canvas.getBoundingClientRect(); UI.frame(cam, box.width, box.height, state.L); info.cam = cam;
+}
+// the eye gets used to the dark wood of the grove, then to the sunlit saw cut
+const LOOK = L => mix(mix(1.0, 1.45, smooth(2.45, 1.9, L)), .66, smooth(1.35, .35, L)) * mix(1, 1.5, smooth(-1.4, -3.2, L));
+// --- time and quality
+let prev = 0, slow = 0, quick = 0; const times = [];
+function tick(now) {
+  requestAnimationFrame(tick); const raw = now - prev, dt = Math.min(.1, raw / 1000); prev = now; if (!ready) return;
+  if (raw < 500) { times.push(raw); if (times.length > 90) times.shift(); }
+  if (state.auto && times.length >= 45) { const m = [...times].sort((a, b) => a - b)[times.length >> 1]; if (m > 21) slow++; else if (m < 17.4) quick++; else slow = quick = 0; if (slow > 20 && state.scale > .5) { state.scale = Math.max(.5, state.scale - .08); slow = quick = 0; times.length = 0; } if (quick > 400 && state.scale < .85) { state.scale = Math.min(.85, state.scale + .05); quick = 0; times.length = 0; state.tries = (state.tries || 0) + 1; } }
+  if (!state.still) step(dt); draw(clamp(Math.abs(state.v) * 6)); if (state.show && state.frame % 20 === 0) { const s = [...times].sort((a, b) => a - b); UI.fps(`${(1000 * times.length / times.reduce((a, b) => a + b, 0)).toFixed(0)} frames/s  ${POST.w}×${POST.h}`); }
+}
+function step(dt) {
+  state.time += dt; const goal = state.play && !state.drag ? state.dir * RATE * state.speed : 0; state.v += (goal - state.v) * (1 - Math.exp(-dt * 2.6));
+  // slow down softly at both ends
+  const room = state.v > 0 ? state.L - L_END : L_START - state.L, v = Math.sign(state.v) * Math.min(Math.abs(state.v), .01 + room * .55); state.L = clamp(state.L - v * dt, L_END, L_START);
+  if (state.jump != null) { const d = state.jump - state.L; state.L += d * (1 - Math.exp(-dt * 9)); if (Math.abs(d) < 1e-3) state.jump = null; }
+  if (state.play && room < .002 && Math.abs(state.v) > .02) { state.play = false; UI.play(false, state.dir); }
+  for (const i of [0, 1]) { state.orbit[i] += (state.orbitTo[i] - state.orbit[i]) * (1 - Math.exp(-dt * 7)); if (!state.drag) state.orbitTo[i] *= Math.exp(-dt * (state.play ? .8 : 0)); }
+}
+// --- controls
+const setPlay = p => { if (p) { if (state.dir > 0 && state.L < L_END + .01) state.dir = -1; else if (state.dir < 0 && state.L > L_START - .01) state.dir = 1; } state.play = p; UI.play(p, state.dir); };
+const reverse = () => { state.dir *= -1; state.play = true; UI.play(true, state.dir); }, speeds = [1, 2, 4, .5], nextSpeed = () => { state.speed = speeds[(speeds.indexOf(state.speed) + 1) % speeds.length]; UI.speed(state.speed); };
+const go = L => { state.jump = clamp(L, L_END, L_START); state.play = false; UI.play(false, state.dir); };
+document.getElementById('play').onclick = () => setPlay(!state.play); document.getElementById('rev').onclick = reverse; document.getElementById('spd').onclick = nextSpeed;
+{ const at = e => { const r = UI.track.getBoundingClientRect(); return L_START + (L_END - L_START) * clamp((e.clientX - r.left) / r.width); }; let on = false; UI.track.addEventListener('pointerdown', e => { on = true; UI.track.setPointerCapture(e.pointerId); go(at(e)); }); UI.track.addEventListener('pointermove', e => on && go(at(e))); for (const n of ['pointerup', 'pointercancel']) UI.track.addEventListener(n, () => on = false); }
+{ const p = new Map(); let pinch = 0; canvas.addEventListener('pointerdown', e => { p.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => { const o = p.get(e.pointerId); if (!o) return; const n = [e.clientX, e.clientY]; if (p.size === 1) { state.orbitTo[0] = clamp(state.orbitTo[0] - (n[0] - o[0]) * .06, -14, 14); state.orbitTo[1] = clamp(state.orbitTo[1] + (n[1] - o[1]) * .05, -4, 12); } p.set(e.pointerId, n); if (p.size === 2) { const [a, b] = [...p.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) go((state.jump ?? state.L) - Math.log10(d / pinch)); pinch = d; } });
+  for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, e => { p.delete(e.pointerId); pinch = 0; }); }
+addEventListener('wheel', e => { e.preventDefault(); if (e.ctrlKey && Math.abs(e.deltaY) < 1) return; go((state.jump ?? state.L) + clamp(e.deltaY, -160, 160) * .0011); }, { passive: false });
+addEventListener('keydown', e => { if (e.ctrlKey || e.altKey || e.metaKey) return; const k = e.key.toLowerCase(); if (k === ' ') { if (e.target.tagName === 'BUTTON') return; setPlay(!state.play); } else if (k === 'r') reverse(); else if (k === 's') nextSpeed(); else if (k === 'arrowright' || k === 'arrowup') go((state.jump ?? state.L) - .1); else if (k === 'arrowleft' || k === 'arrowdown') go((state.jump ?? state.L) + .1); else if (k === 'home') go(L_START); else if (k === 'end') go(L_END); else if (k === 'h') document.body.classList.toggle('clean'); else if (k === 'f') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); } else if (k === 'p') { state.show = !state.show; if (!state.show) UI.fps(''); } else return; e.preventDefault(); });
+addEventListener('visibilitychange', () => { times.length = 0; });
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); const l = document.getElementById('load'); l.textContent = 'The graphics chip was reset. Reload the page to start again.'; l.classList.remove('off'); });
+// --- start
+let ready = false;
+async function start() {
+  const rest = () => new Promise(r => setTimeout(r)); await rest();
+  while (programs.some(p => !p.ready())) await new Promise(r => setTimeout(r, 15)); for (const p of programs) { p.finish(); await rest(); }
+  NANODRAW.bake(); await rest(); if (typeof FOREST !== 'undefined') { FOREST.bake(); await rest(); }
+  // draw every technique once behind the loading text, so none of them has to be prepared by the graphics driver during the zoom
+  const px = new Uint8Array(4); for (const L of [2.3, 1.7, .9, .2, -1.5, -3.5, -5.5, -6.3, -7.0, -7.6, -8.6, -9.1, 2.47]) { state.L = L; draw(0); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); await rest(); } POST.reset(); old = null; state.L = L_START;
+  if (query.has('L')) state.L = +query.get('L'); UI.play(state.play, state.dir); ready = true; info.start = performance.now(); requestAnimationFrame(() => document.getElementById('load').classList.add('off'));
+}
+requestAnimationFrame(tick); start();
+// For tests: ZOOM.at(L) shows one still; ZOOM.bench(a, b) plays a part in real time and reports the frame rate.
+window.ZOOM = { state, info, get bar() { return UI.last; }, get ready() { return ready; }, cameraAt, path: pathAt, L_START, L_END, stats: () => ({ ...NANODRAW.stats, ...(typeof FOREST !== 'undefined' ? FOREST.stats : {}) }),
+  async at(L, frames = 40, orbit = [0, 0]) { state.still = true; state.play = false; UI.play(false, 1); state.L = L; state.orbit = [...orbit]; state.orbitTo = [...orbit]; state.v = 0; state.time = 1; POST.reset(); old = null; const f = state.frame; while (state.frame < f + frames) await new Promise(r => requestAnimationFrame(r)); return UI.last.text + ' = ' + UI.last.px.toFixed(1) + ' px'; },
+  // milliseconds the graphics chip needs for one still, with parts switched off to see what they cost
+  async time(L, n = 24) { await this.at(L, 4); const px = new Uint8Array(4), one = () => { draw(0); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }; one(); const o = {}; for (const k of ['all', ...Object.keys(state.skip)]) { if (k !== 'all') state.skip[k] = true; one(); const t = performance.now(); for (let i = 0; i < n; i++) one(); o[k] = +((performance.now() - t) / n).toFixed(1); if (k !== 'all') state.skip[k] = false; } return o; },
+  async bench(a, b, speed = 1) { state.still = false; state.L = a; state.dir = b < a ? 1 : -1; state.speed = speed; state.play = true; state.v = state.dir * RATE * speed; old = null; const t = [], spikes = []; let p = performance.now(); while (state.dir > 0 ? state.L > b : state.L < b) { await new Promise(r => requestAnimationFrame(r)); const n = performance.now(); t.push(n - p); if (n - p > 70) spikes.push(state.L.toFixed(2) + ':' + (n - p).toFixed(0)); p = n; } state.play = false; const s = [...t].sort((x, y) => x - y), sum = t.reduce((x, y) => x + y, 0); return { fps: +(1000 * t.length / sum).toFixed(1), median: +s[s.length >> 1].toFixed(1), p99: +s[Math.floor(s.length * .99)].toFixed(1), size: POST.w + 'x' + POST.h, spikes: spikes.join(' ') }; },
+  // screen position (CSS pixels) of a point given in metres from the target
+  project(p) { const c = info.cam, box = canvas.getBoundingClientRect(), q = V.sub(V.mul(p, 1 / c.d), c.dir), z = V.dot(q, c.f), k = box.height / 2 / TAN; return [box.width / 2 + V.dot(q, c.r) / z * k, box.height / 2 - V.dot(q, c.u) / z * k]; },
+  WOOD, CELLS, RINGS, NANO, FIBRIL, trees: FOREST.trees };
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Redwood · Implementation guide</title>
+<style>
+:root{--ink:#142e2a;--muted:#45615b;--paper:#f6f4ec;--copper:#93451d;--gold:#ffd797;--rule:#c7d1c6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 "Segoe UI",system-ui,sans-serif}
+header{position:relative;isolation:isolate;background:#0f2620;color:#fffdf2}
+header img,header:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 31%;z-index:-2}
+header:after{content:"";background:linear-gradient(92deg,#031b18f5,#041c18a6 45%,#051f1c24 85%);z-index:-1}
+.wrap,main{width:min(1120px,89%);margin:auto}
+.wrap{padding:clamp(54px,7vw,108px) 0}
+h1,h2,h3{font:400 1em/1.06 Georgia,serif;letter-spacing:-.035em;margin:0}
+h1{font-size:clamp(48px,6.6vw,94px);margin:.29em 0}
+h2{font-size:clamp(36px,4.1vw,57px);margin-bottom:26px}h3{font-size:clamp(28px,2.65vw,40px)}
+p{margin:0 0 1.05em}p:last-child{margin-bottom:0}
+header p{max-width:530px;font-size:clamp(17px,1.5vw,21px);line-height:1.5}
+small,dt{display:block;font:700 12px/1.5 "Segoe UI",sans-serif;color:var(--copper);text-transform:uppercase;letter-spacing:.17em}
+header small{color:var(--gold)}
+section{padding:clamp(42px,5vw,78px) 0;border-bottom:1px solid var(--rule)}
+.viewer{display:grid;grid-template-columns:1.55fr 1fr;gap:3.5%;align-items:center}
+figure{margin:0;position:relative}
+#still{display:block;width:100%;aspect-ratio:16/9}
+#ruler{position:absolute;bottom:7%;right:5%;width:14.625%;height:2.6%;border:solid #fff;border-width:0 2px 2px;color:white}
+#measure{position:absolute;right:0;bottom:100%;white-space:nowrap;font:600 clamp(13px,1.2vw,16px) system-ui;text-shadow:0 1px 7px #000}
+#readout small{margin-bottom:10px}#desc{font-size:16px;line-height:1.51;margin:15px 0}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid var(--rule);padding-top:13px;margin:0}
+dt{font-size:10.5px;color:var(--muted)}
+dd{font:400 23px Georgia;margin:5px 0 0}
+nav{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin:21px 0 0}
+button{padding:0;background:none;color:var(--muted);font:600 12px system-ui;cursor:pointer;border:0;border-bottom:3px solid transparent}
+button img{display:block;width:100%;opacity:.7;aspect-ratio:16/9}
+button span{display:block;margin:7px 0 9px}
+button[aria-pressed=true],button:hover{color:var(--copper);border-color:currentColor}
+button[aria-pressed=true] img,button:hover img{opacity:1}
+.cols{display:grid;grid-template-columns:.68fr 1.4fr;gap:6%}
+.cols h2{font-size:clamp(31px,3vw,44px)}
+.cols small{margin-bottom:14px}
+code,pre{font-family:Consolas,monospace;font-size:.93em}
+pre{background:#102f2d;color:#f3ecd6;padding:24px;overflow:auto;line-height:1.75;border-left:4px solid #cb783c;margin:22px 0}
+a{color:#80502c;text-decoration-thickness:1px;text-underline-offset:3px}
+strong{font-weight:650}
+#plot{display:block;width:100%;margin:24px auto 8px;overflow:visible}
+#plot text{font:15px system-ui;fill:var(--muted)}
+.caption{font-size:14px;color:var(--muted);line-height:1.6}
+footer{padding:30px 0 52px;font-size:14px;color:var(--muted)}
+@media(max-width:880px){.viewer,.cols{display:block}#readout{margin-top:21px}nav{gap:3px}button span{font-size:0}button span:after{content:attr(data-number);font-size:11px}body{font-size:16px}.wrap{padding:54px 0}pre{font-size:13px;padding:14px}header:after{background:#041c18a6}h1{font-size:clamp(40px,9vw,66px)}}
+</style></head>
+<body>
+<header><img id="cover" alt=""><div class="wrap"><small>Redwood &nbsp; / &nbsp; Implementation guide</small>
+<h1>From forest<br>to carbon atom</h1>
+<p>One camera move spans 72 seconds and more than ten orders of magnitude. The camera and the scale bar follow the same curve.</p></div></header>
+<main>
+<section><h2>Inside the zoom</h2>
+<div class="viewer"><figure><img id="still" alt=""><div id="ruler"><span id="measure"></span></div></figure>
+<div id="readout" aria-live="polite"><small id="id"></small><h3 id="name"></h3><p id="desc"></p>
+<dl><div><dt>Field height</dt><dd id="height"></dd></div><div><dt>Relative zoom</dt><dd id="power"></dd></div></dl></div></div>
+<nav aria-label="Select a rendered frame"></nav>
+<svg id="plot" viewBox="0 0 900 194" role="img" aria-label="Zoom in powers of ten over time. The dot marks the chosen frame.">
+<g stroke="#becac1" stroke-width="1"><path d="M62 21H877M62 85H877M62 149H877"/></g>
+<g><text x="6" y="26">10¹⁰×</text><text x="6" y="90">10⁵×</text><text x="6" y="154">1×</text>
+<text x="62" y="181">0 s</text><text x="316" y="181">24 s</text><text x="589" y="181">48 s</text><text x="844" y="181">72 s</text></g>
+<path id="curve" stroke="#346d5e" fill="none" stroke-width="3"/><circle id="point" r="7" fill="#a9481f" stroke="#f6f4ec" stroke-width="2"/>
+</svg>
+<p class="caption">Select a frame to locate it on the curve. Equal vertical steps represent equal factors of magnification. The nine frames above come from the real-time renderer.</p>
+</section>
+<section class="cols"><div><small>01 &nbsp; / &nbsp; Camera</small><h2>Keeping the scale honest</h2></div>
+<div><p>The opening view spans 16 metres vertically at the focal plane. The player interpolates the base-10 logarithm of magnification, <em>d</em>, between timed keyframes. An increase of one brings the camera ten times closer. Cubic Hermite interpolation matches velocity at each join, so the move can ease in among the trunks and slow as it reaches the atom.</p>
+<pre>height = 16 × 10⁻ᵈ             (metres)
+barPx  = min(0.26 × H, 0.228 × W)
+bar    = height × barPx / H   (metres)</pre>
+<p><em>W</em> and <em>H</em> are the viewport dimensions in CSS pixels. In a landscape frame at 16∶9, the bar spans 26% of the field height. It starts at 4.16 m and ends at 77.5 pm. Narrow screens shorten the bar and recalculate its label. Objects nearer to the lens appear larger than the same objects at the focal plane.</p>
+<p>The vertical field of view is 2 arctan(½), about 53.13°. That makes the camera’s distance to the target equal to the field height. The final view is roughly 298 pm tall, a magnification of 53.7 billion relative to the opening.</p></div></section>
+<section class="cols"><div><small>02 &nbsp; / &nbsp; WebGL</small><h2>Joining seven 3D scenes</h2></div>
+<div><p><strong>Local coordinates.</strong> A single world containing metre-sized trunks and picometre detail would lose precision. Each scene has its own unit and a target at the origin. The renderer divides the current field height by that unit and uses the result as the local camera distance. Yaw, pitch and roll follow the same zoom value across all scenes.</p>
+<p><strong>Overlapping detail.</strong> During a transition, the renderer uses the same camera orientation to draw successive levels into separate colour and depth buffers. A softly feathered mask grows from the focal point, revealing finer geometry first at the centre. Both views keep moving during the blend.</p>
+<p><strong>Depth and light.</strong> A full-screen shader estimates defocus from each depth buffer. It samples a spiral of nearby pixels, giving more weight to highlights. Fine grain, corner falloff and warm shafts of light tie the opening together. The labels and ruler are HTML, so they stay sharp at any render resolution.</p>
+<p><strong>Performance.</strong> The player prebuilds geometry between transitions, reuses meshes for the atoms and bonds, and reduces sampling on detected software renderers. Each level has a fixed random seed, so seeking straight to a scene produces the same geometry as playing through it.</p></div></section>
+<section class="cols"><div><small>03 &nbsp; / &nbsp; Scientific scope</small><h2>Reading the models</h2></div>
+<div><p>The forest background, bark and fine-fibre textures are generated artwork. The rest of the journey is a constructed view into a representative patch of bark. The cell dimensions, colours and arrangement illustrate the hierarchy. They do not describe measurements from a particular tree.</p>
+<p>The model follows the <a href="https://research.fs.usda.gov/feis/species-reviews/seqsem">fibrous bark of the coast redwood</a> into the <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3479918/">layered structure of plant cell walls</a>. Microfibrils are drawn about <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3850196/">3 nm across</a>. Larger strands represent groups of fibres. The molecular model uses a simplified chain geometry and display radii chosen to expose the bonds.</p>
+<p>The last view uses a distribution of glowing points to suggest electron density. The dots are samples, not individual electrons or their paths. The warm spot marks the centre. Its visible size exaggerates the nucleus. The cloud is an artistic illustration without a quantum-mechanical calculation.</p></div></section>
+<section class="cols"><div><small>04 &nbsp; / &nbsp; Project files</small><h2>Running and rebuilding</h2></div>
+<div><p>Open <strong>Redwood.html</strong> in a WebGL 2 browser. Space toggles playback, the arrow keys move three seconds, Home and End jump to the endpoints, and F toggles fullscreen. Drag the timeline to inspect a transition or choose a playback rate from 0.5× to 2×.</p>
+<p>From the project directory, run <code>node build.mjs</code> to produce both HTML files. The build embeds Three.js r160, its MIT licence, three JPEG textures and the animation scripts into the film. This guide embeds nine rendered frames and shares the player’s scale and timing functions. Both files work offline independently. Only the optional reference links require a network connection.</p>
+<p><code>src/render.js</code> controls projection and compositing. <code>forest.js</code>, <code>wall.js</code> and <code>atoms.js</code> construct the scenes. <code>player.js</code> contains the time curve, scale labels and controls. The gallery reads <code>src/frames/0.jpg</code> through <code>8.jpg</code>. Refresh those stills after changing the scenes.</p></div></section>
+<footer>Redwood &nbsp; / &nbsp; From forest to carbon atom</footer>
+</main>
+<script>
+/*data*/
+const $=id=>document.getElementById(id)
+const samples=[.14,1.37,3.61,5.12,6.98,8.88,9.84,10.25,10.73]
+const notes=[
+ 'A generated forest backdrop sits behind a tapered 3D trunk. Procedural fern fronds and drifting particles pass in front, giving the opening shot depth.',
+ 'The trunk mesh concentrates vertices near the target. Bark brightness displaces the surface, and roots widen the base. A shader adds fine texture and patches of filtered sunlight.',
+ 'A second relief mesh takes over in millimetres. Layers of fine strand texture bring out the fraying edges as the camera closes in.',
+ 'A distorted lattice forms neighbouring cells. Rings of vertices round the rims and descend into the hollow interiors. The camera follows the wall between two cells.',
+ 'Curved tubes cross in three layers. Their ridges are shaded in local surface coordinates, so the highlights move as the camera turns.',
+ 'The coordinate unit changes to nanometres. Parallel strands carry a twisted surface pattern that resolves into finer detail along the central bundle.',
+ 'Alternate glucose residues turn through 180°. The chain advances 0.518 nm per residue. Repeated copies form the neighbouring chains behind the focal plane.',
+ 'Blue spheres represent carbon, red spheres oxygen and ivory spheres hydrogen. The camera turns to separate the selected carbon from its attached hydrogen.',
+ 'A point cloud replaces the central carbon sphere. The renderer adds light from overlapping samples, revealing the denser interior and diffuse outer region.'
+]
+$('cover').src=stills[0]
+const xy=(t,d)=>[62+t*815/72,149-d*12.8]
+$('curve').setAttribute('d',Array.from({length:289},(_,i)=>(i?'L':'M')+xy(i/4,distance(i/4)).join(' ')).join(''))
+function select(i){
+ const d=samples[i],t=seconds(d),h=16*10**(-d)
+ $('id').textContent='Frame 0'+(i+1)+'   /   '+t.toFixed(1)+' s'
+ $('still').src=stills[i];$('still').alt=$('name').textContent=chapters[i][1]
+ $('desc').textContent=notes[i];$('height').textContent=scaleText(h);$('measure').textContent=scaleText(h*.26)
+ $('power').textContent=Number((10**d).toPrecision(3)).toLocaleString('en-US')+'×'
+ const [x,y]=xy(t,d);$('point').setAttribute('cx',x);$('point').setAttribute('cy',y)
+ document.querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i))
+}
+samples.forEach((d,i)=>{
+ const b=document.createElement('button')
+ b.innerHTML='<img alt=""><span data-number="0'+(i+1)+'">'+['Forest','Bark','Fibers','Cells','Cell wall','Fibrils','Chain','Atoms','Carbon'][i]+'</span>'
+ b.querySelector('img').src=stills[i];b.onclick=()=>select(i);b.setAttribute('aria-label',chapters[i][1])
+ document.querySelector('nav').appendChild(b)
+})
+select(3)
+</script></body></html>
