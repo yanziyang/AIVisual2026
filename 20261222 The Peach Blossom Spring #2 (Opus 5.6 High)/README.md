@@ -4,7 +4,7 @@
 
 | File | Size | Use |
 | --- | --- | --- |
-| `桃花源记.mp4` | 411 MB | Full quality. Git ignores it, because GitHub rejects files over 100 MB |
+| `桃花源记.mp4` | 411 MB | Full quality. Stored in Git LFS, because GitHub rejects normal files over 100 MB |
 | `桃花源记 (small).mp4` | 94 MB | Same film, compressed harder; fine blossom, grass and cloth detail is a little softer |
 
 ## Checks and choice of technique
