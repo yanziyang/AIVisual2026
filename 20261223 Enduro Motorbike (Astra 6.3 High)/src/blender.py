@@ -262,6 +262,7 @@ for screen in B.data.screens:
    s.region_3d.view_camera_zoom=9
 scene['Notes']='30 fps, 20 s. Camera markers indicate cuts. Cycles materials approximate the realtime grade. The browser version uses custom rain, environment and finishing shaders.'
 B.context.preferences.filepaths.save_version=0
-B.ops.wm.save_as_mainfile(filepath=str(base/'Enduro.blend'),compress=True)
+(base/'model').mkdir(exist_ok=True)
+B.ops.wm.save_as_mainfile(filepath=str(base/'model'/'Enduro.blend'),compress=True)
 
 

@@ -1,4 +1,5 @@
 // Run after node checks/guide-assets.cjs, from the project directory.
+process.chdir(require('node:path').resolve(__dirname,'..'))
 const fs=require('node:fs'),{execFileSync}=require('node:child_process')
 const get=f=>fs.readFileSync(f,'utf8'),base='checks/work/guide/',bytes=f=>fs.readFileSync(f).toString('base64')
 const shots=[
@@ -12,7 +13,7 @@ const shots=[
 const layers={engine:'Engine & shifts',ground:'Tyres & chassis',air:'Wind & rain'}
 const files={},sounds={},waves={}
 for(const k of ['core.js','bike.js','rider.js','motion.js','forest.js','post.js','finish.js','film.js','sound.js','export.js','run.js','blender.py','build.cjs','checks/make.cjs','checks/encode.ps1','checks/verify.py','checks/playback.cjs']){
- files[k]=get(k.includes('/')||k==='build.cjs'?k:'src/'+k)
+ files[k]=get(k.includes('/')?k:'src/'+k)
 }
 for(const id in layers){
  const path=base+id+'.m4a';sounds[id]=bytes(path)

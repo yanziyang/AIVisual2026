@@ -14,5 +14,5 @@ scene.cycles.samples=3
 scene.cycles.use_denoising=True
 for f in (102,186):
  scene.frame_set(f)
- scene.render.filepath=str(Path(B.data.filepath).parent/'checks'/('Cycles'+str(f)+'.png'))
+ scene.render.filepath=str(Path(__file__).resolve().parent/('Cycles'+str(f)+'.png'))
  B.ops.render.render(write_still=True)

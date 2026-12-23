@@ -117,18 +117,18 @@ vec3 sky = textureCube(env, r).rgb;</code></pre>
 <figure><img src="@@cycles@@" alt="Cycles test render at frame 102"><figcaption><strong>Blender 4.5</strong> &nbsp; Cycles test render with a wider lens</figcaption></figure></div>
 <div class="thirds"><div><h3>Transfer the animation</h3><p>The exporter records mesh attributes, parent links and 600 poses. The Blender script rotates the scene 90° about X to put Z up. It decomposes the transforms into position, rotation and scale keys.</p><div class="links"><button data-file="export.js" data-at="function exportScene(">export.js</button></div></div>
 <div><h3>Rebuild the effects</h3><p>Blender adds two spray meshes to 164 imported meshes. Shape keys cycle through the droplet positions. Cycles computes reflections from the scene, and a mist pass blends distant objects into the haze.</p><div class="links"><button data-file="blender.py" data-at="mist.start">blender.py</button></div></div>
-<div><h3>Edit the shot</h3><p>In <code>Enduro.blend</code>, jump to frame 186 and select <strong>Head turn</strong>. Adjust the rotation keys and press F12 to check the reflection. From frames 241 to 360 the head, torso and upper arms are hidden for the onboard camera.</p><div class="links"><button data-file="blender.py" data-at="o.hide_render">blender.py</button></div></div>
+<div><h3>Edit the shot</h3><p>In <code>model/Enduro.blend</code>, jump to frame 186 and select <strong>Head turn</strong>. Adjust the rotation keys and press F12 to check the reflection. From frames 241 to 360 the head, torso and upper arms are hidden for the onboard camera.</p><div class="links"><button data-file="blender.py" data-at="o.hide_render">blender.py</button></div></div>
 </div></section>
 <section class="wrap rebuild" id="build">
 <div class="between"><h2>Rebuild the project</h2><button class="source" data-file="build.cjs"><svg><use href="#code"/></svg>View source</button></div>
 <p>These commands run from the original project folder with Node.js, Playwright, Chrome, FFmpeg and Blender installed. Save a copy of any edits first. Each build replaces its corresponding output.</p>
-<details><summary>Bundle the offline viewer</summary><p>Three.js, the tree atlas and the scene scripts are embedded in <code>Enduro.html</code>. Run the playback check with local Chrome. Set <code>PLAYWRIGHT_DIR</code> if the Playwright module lives elsewhere.</p><pre>node build.cjs
+<details><summary>Bundle the offline viewer</summary><p>Three.js, the tree atlas and the scene scripts are embedded in <code>Enduro.html</code>. Run the playback check with local Chrome. Set <code>PLAYWRIGHT_DIR</code> if the Playwright module lives elsewhere.</p><pre>node src/build.cjs
 node checks/playback.cjs</pre></details>
 <details><summary>Render the 1080p film and stereo sound</summary><p>Chrome renders 600 frames and a 48 kHz stereo track into <code>checks/work</code>. FFmpeg encodes H.264 video and AAC sound. Run these commands in PowerShell.</p><pre>node checks/make.cjs
 ./checks/encode.ps1</pre></details>
-<details><summary>Build and check the editable scene</summary><p>Render the soundtrack first. The scene export writes <code>scene.json</code>, then Blender packs textures and sound into <code>Enduro.blend</code>. The check reopens it and renders frames 102 and 186.</p><pre>node checks/make.cjs scene
+<details><summary>Build and check the editable scene</summary><p>Render the soundtrack first. The scene export writes <code>scene.json</code>, then Blender packs textures and sound into <code>model/Enduro.blend</code>. The check reopens it and renders frames 102 and 186.</p><pre>node checks/make.cjs scene
 blender -b --factory-startup --python src/blender.py
-blender -b Enduro.blend --python checks/verify.py</pre></details>
+blender -b model/Enduro.blend --python checks/verify.py</pre></details>
 </section>
 </main>
 <footer><div class="wrap between"><a class="logo" href="#top"><i></i>RIFT<span>27</span></a><p>Enduro Motorbike · Implementation guide<br>The film preview, illustrations, sound and source excerpts are embedded for offline use.</p><a href="#top">Back to top ↑</a></div></footer>

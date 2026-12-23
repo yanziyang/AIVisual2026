@@ -1,4 +1,5 @@
 // Regenerate the offline file using only Node's standard library.
+process.chdir(require('node:path').resolve(__dirname,'..'))
 const fs = require('node:fs')
 const get = f => fs.readFileSync('src/'+f,'utf8')
 const three = get('three.module.min.js')
