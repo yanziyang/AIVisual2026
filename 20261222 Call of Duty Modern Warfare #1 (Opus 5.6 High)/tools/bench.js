@@ -1,0 +1,4 @@
+(async () => { const S = SW, gl = S.renderer.getContext(), px = new Uint8Array(4), out = {}; S.game.auto = null; const sync = () => { S.renderer.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };
+const time = (n, f) => { f(); sync(); const t = performance.now(); for (let i = 0; i < n; i++) f(); const c = performance.now(); sync(); return [+((c - t) / n).toFixed(2), +((performance.now() - t) / n).toFixed(2)]; };
+S.settings.quality = 'auto'; for (const r of [.42, .7, 1]) { S.rs = r; out['render ' + r] = time(16, () => { S.rs = r; S.renderFrame(); }); } const sc = SW.scenes, vis = (o, name) => { const v = o.visible; o.visible = false; out['no ' + name] = time(16, () => { S.rs = .7; S.renderFrame(); }); o.visible = v; };
+if (sc) { for (const k in sc) vis(sc[k], k); } out.sim = time(30, () => S.simulate(1 / 120)); return out; })()

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>B-2 Spirit, from the wheels up</title>
+<style>
+:root{--ink:#1d2327;--soft:#667078;--paper:#f4f3ee;--amber:#b4640c;--f:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Roboto Condensed","Segoe UI",sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#14110e;overflow:hidden;font-family:var(--f);color:var(--paper)}
+#view{position:fixed;inset:0;width:100vw;height:100vh;touch-action:none;cursor:grab}#view:active{cursor:grabbing}
+#hud{position:fixed;left:0;top:0;transform-origin:0 0;pointer-events:none;overflow:hidden}#hud svg{position:absolute;inset:0;width:100%;height:100%}
+#hud line{stroke:#fff;stroke-width:1.8}#hud circle{fill:#fff}
+.title{position:absolute;left:44px;top:36px;text-shadow:0 1px 14px rgba(20,12,6,.6)}.title h1{margin:0;font-size:42px;font-weight:600;letter-spacing:-.2px}.title p{margin:4px 0 0;font-size:22px;font-weight:350}
+.panel{position:absolute;right:40px;top:36px;width:392px;padding:16px 20px 14px;background:rgba(244,243,238,.95);color:var(--ink);border-radius:4px}
+.ph{display:flex;justify-content:space-between;align-items:baseline;font-size:22px;padding-bottom:8px}.tot{font-size:34px;font-weight:600;font-variant-numeric:tabular-nums}
+.row{display:grid;grid-template-columns:18px 1fr auto;align-items:center;font-size:19px;padding:6px 0 7px;color:#8b9297;position:relative}.row i{width:9px;height:9px;opacity:.45}.row em{font-style:normal;font-variant-numeric:tabular-nums}.row.on,.row.done{color:var(--ink)}.row.on i,.row.done i{opacity:1}
+.tr{grid-column:1/-1;height:3px;background:rgba(29,35,39,.10);margin-top:5px}.tr div{height:100%;transform:scaleX(0);transform-origin:0 0}
+.lab{position:absolute;left:0;top:0;height:38px;line-height:37px;padding:0 15px;font-size:20px;background:var(--paper);color:var(--ink);border-radius:3px;white-space:nowrap}
+.dim{position:absolute;left:0;top:0;font-size:32px;font-weight:600;text-shadow:0 1px 10px rgba(40,25,12,.75);white-space:nowrap}
+.card{position:absolute;left:0;top:0;width:440px;height:76px;display:flex;background:rgba(244,243,238,.95);color:var(--ink);border-radius:4px;overflow:hidden}.card b{width:64px;display:grid;place-items:center;color:#fff;font-size:32px;font-weight:500}.card div{padding:11px 18px}.card strong{display:block;font-size:24px;font-weight:600}.card span{font-size:18px;color:var(--soft)}
+.end{position:absolute;left:44px;bottom:104px;width:600px;padding:22px 28px;background:rgba(244,243,238,.95);color:var(--ink);border-radius:4px}.end h2{margin:0 0 12px;font-size:46px;font-weight:600;letter-spacing:-.4px}.end dl{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:7px 16px;margin:0;font-size:21px}.end dt{color:var(--soft)}.end dd{margin:0;font-weight:600}.end p{margin:14px 0 0;font-size:16px;color:var(--soft)}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:34px 24px 16px;display:flex;gap:14px;align-items:center;background:linear-gradient(transparent,rgba(18,12,8,.72));transition:opacity .35s;font-size:15px}
+.idle #bar{opacity:0;pointer-events:none}.idle #view{cursor:none}
+#bar button:not(.tick){font:inherit;color:var(--paper);background:rgba(244,243,238,.14);border:1px solid rgba(244,243,238,.3);border-radius:3px;padding:7px 13px;cursor:pointer;white-space:nowrap}#bar button:not(.tick):hover{background:rgba(244,243,238,.28)}
+:focus-visible{outline:2px solid #ffc26b;outline-offset:2px}#play{min-width:66px}#clock{font-variant-numeric:tabular-nums;min-width:34px}#chap{min-width:158px}
+.track{position:relative;flex:1;min-width:80px}#ticks{position:absolute;inset:0;pointer-events:none}.tick{position:absolute;top:50%;width:10px;height:16px;margin:-8px 0 0 -5px;padding:0;border:0;background:linear-gradient(var(--paper),var(--paper)) center/2px 100% no-repeat;opacity:.75;pointer-events:auto;cursor:pointer}
+input[type=range]{width:100%;accent-color:#e9a04a;margin:0;display:block}
+#ins{display:none;flex:1;gap:22px;align-items:center;flex-wrap:wrap}#ins label{display:flex;gap:9px;align-items:center;white-space:nowrap}#ins input[type=range]{width:180px}#ins input[type=checkbox]{accent-color:#e9a04a;width:17px;height:17px}
+[data-mode=inspect] #ins{display:flex}[data-mode=inspect] .fo{display:none!important}[hidden]{display:none!important}
+#fps{position:fixed;left:24px;bottom:78px;font:14px Consolas,monospace;background:rgba(0,0,0,.55);padding:4px 9px}
+#load{position:fixed;inset:0;background:#1b1612;display:grid;place-content:center;text-align:center;gap:10px;transition:opacity .8s}#load.gone{opacity:0;pointer-events:none}#load b{font-size:34px;font-weight:600}#load span{color:#c3b6a6;font-size:18px}
+@media(max-width:760px){#chap,#full,#clock{display:none}#bar{gap:8px;padding:30px 12px 12px}}
+</style></head><body>
+<canvas id="view" aria-label="3D film of a B-2 bomber being assembled"></canvas><div id="hud"></div><div id="fps" hidden></div>
+<div id="bar"><button id="play" class="fo">Pause</button><span id="clock" class="fo">0:00</span><div class="track fo"><input id="seek" type="range" min="0" max="68.9" step=".01" value="0" aria-label="Position in the film"><div id="ticks"></div></div><span id="chap" class="fo"></span>
+<div id="ins"><label>Pull apart <input id="xExp" type="range" min="0" max="1" step=".01" value="0"></label><label>Build <input id="xT" type="range" min="7" max="41" step=".1" value="41"></label><label><input id="xSkin" type="checkbox" checked> Skin</label><label><input id="xDusk" type="checkbox"> Sunset</label></div>
+<button id="back" hidden>Film camera</button><button id="mode">Inspect</button><button id="snd">Sound on</button><button id="full">Full screen</button></div>
+<div id="load"><b>B-2 Spirit</b><span id="msg">Starting</span></div>
+<script>/*APP*/</script></body></html>

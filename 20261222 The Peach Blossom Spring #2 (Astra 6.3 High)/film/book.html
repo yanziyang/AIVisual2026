@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-Hans"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light"><title>桃花源记 · 一镜到底 | 影片与制作手记</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c110f;color:#fffaf0;--ivory:#fff7de;--red:#a33b28;--paper:#f4f0e5;--ink:#2a342a;--serif:"STSong","Songti SC","Noto Serif CJK SC","SimSun",serif;--hand:"STXingkai","STKaiti","KaiTi",var(--serif);font:16px/1.65 "Microsoft YaHei","PingFang SC",sans-serif}button,a{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;text-decoration:none}button{background:none;border:0;padding:0}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #e8a285;outline-offset:4px}button svg,a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;display:block}button:hover,a:hover{color:#fac8ac}#download[aria-disabled=true],button:disabled{cursor:wait;opacity:.6}
+#stage{position:fixed;inset:0;overflow:hidden;background:#070b0a;-webkit-user-select:none;user-select:none}video,.cover,.tint{position:absolute;width:100%;height:100%;object-fit:contain}video{cursor:pointer}.cover{object-fit:cover;opacity:0;transition:opacity .7s;pointer-events:none}.new .cover{opacity:1}.tint{pointer-events:none;background:linear-gradient(0deg,#000a,transparent 20%,transparent 86%,#0408095e)}.new .tint{background:linear-gradient(90deg,#071712a3 0%,#09110b36 33%,transparent 62%),linear-gradient(0deg,#050e0df2,transparent 26%,transparent 76%,#080d144d)}.chrome{transition:opacity .35s}.quiet .chrome{opacity:0;pointer-events:none}.quiet,.quiet video{cursor:none}
+.row{display:flex;align-items:center;gap:20px}.between{justify-content:space-between}.top,.bottom{position:absolute;left:4.25%;right:4.25%}.top{top:clamp(16px,4.3vh,50px);font-size:14px;letter-spacing:.13em}.top .row{gap:10px}.top b{font-family:var(--serif);font-size:17px;font-weight:400;letter-spacing:.22em}.top small{color:#fff9;letter-spacing:.15em;font-size:11px}.top svg{width:20px}.top button{font-family:var(--serif);font-size:16px;letter-spacing:.12em;padding:6px 0;border-bottom:1px solid #fffc}.bottom{bottom:clamp(18px,4.7vh,52px)}.transport{font-size:14px;display:flex;align-items:center;gap:18px}.transport button,.transport a{display:flex;align-items:center;justify-content:center;min-width:28px;min-height:36px;gap:6px}.transport button[aria-pressed=true]{color:#ffc6a8}.time,.number{font:13px/1.2 Georgia,serif;font-variant-numeric:tabular-nums;letter-spacing:.09em}.time i{margin:0 10px;color:#fff7;font-style:normal}.fill{flex:1}.timeline{position:relative;height:28px;display:flex;align-items:center;margin-bottom:6px}.timeline input{position:absolute;margin:0;width:100%;height:100%;opacity:0;cursor:pointer}.timeline:focus-within{outline:1px solid #fff9}.rail{width:100%;height:3px;background:#ffffff59;position:relative}.rail div{background:var(--ivory);height:100%;width:0;position:relative}.rail div:after{content:"";width:10px;height:10px;background:var(--ivory);border-radius:100%;position:absolute;right:-5px;top:-3.5px}.rail em{width:2px;height:7px;background:#fffc;position:absolute;top:-2px}.caption{position:absolute;left:4%;right:4%;bottom:6%;text-align:center;font:clamp(16px,2.3vw,33px)/1.7 var(--serif);color:#fffce9;text-shadow:0 2px 3px #000,0 0 8px #000,0 0 18px #000;letter-spacing:.09em;pointer-events:none;transition:bottom .28s}#stage:not(.quiet) .caption{bottom:22%}
+#signature{position:absolute;top:45%;transform:translateY(-50%);left:10%;display:flex;align-items:flex-start;gap:1.5vw;text-shadow:0 2px 16px #17221a99;color:var(--ivory);pointer-events:none}#signature h1{margin:0;writing-mode:vertical-rl;line-height:1;font-family:var(--hand);font-size:clamp(57px,min(8.8vw,12vh),152px);font-weight:400;letter-spacing:.1em}#signature .poet{writing-mode:vertical-rl;letter-spacing:.32em;font:normal clamp(14px,1.56vw,24px)/1.05 var(--serif);letter-spacing:.28em;margin-top:1.6vh}#signature span{display:block;width:1.7em;padding:.27em .21em .2em;text-align:center;line-height:1.12;background:#aa3926;border:1px solid #f6bd8d;box-shadow:0 0 0 2px #a23c2b;border-radius:3px;transform:rotate(-5deg);font:clamp(11px,1.25vw,20px)/1.16 var(--hand);margin:2.3vh auto}
+#mainplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid #fffe;border-radius:100%;background:#0a1c1a4d;width:clamp(62px,6.2vw,96px);aspect-ratio:1;display:grid;place-items:center;transition:background .3s,transform .3s;backdrop-filter:blur(3px)}#mainplay:hover{transform:translate(-50%,-50%) scale(1.06);background:#0714108a}#mainplay svg{width:33%;height:33%;fill:currentColor;stroke-width:0;transform:translateX(5%)}#stage:not(.new) #signature,#stage:not(.paused) #mainplay,.new #now,.new #brand{display:none}#brand{font:20px var(--hand);letter-spacing:.22em}.new #spec{display:flex}#spec{display:none}#now{font-family:var(--serif);font-size:16px;letter-spacing:.12em}
+#notice{position:absolute;bottom:26%;width:100%;text-align:center;text-shadow:0 2px 4px #000;pointer-events:none}#menu{position:absolute;right:0;bottom:88px;background:#121c19ed;backdrop-filter:blur(22px);padding:12px 18px;min-width:224px;border:1px solid #fff2;max-height:62vh;overflow:auto}#menu button{display:flex;width:100%;justify-content:space-between;align-items:center;padding:9px 5px;gap:23px;font-family:var(--serif);letter-spacing:.09em}#menu button.current{color:#f3bf9f}#menu button+button{border-top:1px solid #fff2}
+dialog{color:var(--ink);background:var(--paper);margin:0;padding:0;max-width:none;max-height:none;height:100dvh;width:100%;border:0;overscroll-behavior:contain;scroll-behavior:smooth}dialog::backdrop{background:#101b17}dialog button:hover,dialog a:hover{color:var(--red)}.bar{position:sticky;z-index:2;top:0;background:var(--paper);padding:14px 5%;border-bottom:1px solid #88847444}.bar strong{font:26px var(--hand);letter-spacing:.14em}.bar button{font-size:14px}.bar button svg{width:17px}.page{width:min(1150px,87%);margin:0 auto}.booktitle{margin:70px 0 44px;display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:32px}.kicker{font:12px Georgia,serif;letter-spacing:.24em;text-transform:uppercase;color:var(--red)}h2,h3,blockquote{font-family:var(--serif);font-weight:400}h2{font-size:clamp(36px,4.5vw,67px);line-height:1.25;letter-spacing:.07em;margin:12px 0}h3{font-size:clamp(25px,2.65vw,39px);line-height:1.5;margin:10px 0}p{line-height:1.95;font-size:16px;margin:12px 0;color:#485447}.wide{width:100%;display:block}.lead{padding-bottom:44px}.step{display:grid;grid-template-columns:1.07fr 1fr;gap:6%;align-items:center;padding:49px 0;border-top:1px solid #81735e4f}.step:nth-child(even) figure{order:1}figure{margin:0;position:relative}figure button{display:block;width:100%;overflow:hidden;background:#0e100f;position:relative}figure img{display:block;width:100%;transition:transform .5s}figure button:hover img{transform:scale(1.035)}figure small{position:absolute;bottom:0;left:0;color:white;background:#111a16cc;padding:7px 15px;display:flex;align-items:center;gap:10px;letter-spacing:.1em}figure svg{height:14px;width:14px}blockquote{border-left:2px solid #a63627;padding:0 15px;color:#843e2b;margin:16px 0 0;letter-spacing:.045em;font-size:17px}.source{background:#162720;color:var(--paper);padding:6vh 0 9vh}.source p,.source .kicker{color:#d6d1bd}.source pre{color:#e4e8d8;font:13px/1.65 Consolas,monospace;padding:16px 18px;background:#071813;overflow:auto;max-height:58vh;white-space:pre;tab-size:4}.source details{border-top:1px solid #fff3}.source summary{padding:14px 0;cursor:pointer}.source button{border:1px solid #e8e1c49c;padding:11px 22px;margin:16px 0 26px;color:#ffefd9}.source button:hover{color:#fac8ac}.source .wide{margin:28px 0 32px}.minor{font-size:13px}#steps .number{color:#9b452a}#steps .number:after{content:"";display:inline-block;width:38px;height:1px;background:#a24b30;vertical-align:middle;margin:0 12px}
+@media(max-width:760px){.top small,.label,#now{display:none}.top .row{gap:8px}.top b,.top button{font-size:14px}.transport{gap:9px}.time{font-size:11px;letter-spacing:0}.time i{margin:0 5px}.transport button,.transport a{min-width:25px}.transport svg{width:19px}.step,.booktitle{display:block}.step:nth-child(even) figure,.step figure{margin-bottom:22px}.step{padding:32px 0}.booktitle{margin:34px 0 18px}.bar strong{font-size:20px}.page{width:89%}.top{top:15px}.bottom{bottom:14px}.new #mainplay{left:60%}.caption{bottom:18%}.source pre{font-size:11px}p{font-size:15px}}@media(max-height:490px){.top{top:10px}.bottom{bottom:5px}.timeline{margin-bottom:0}#signature h1{font-size:11vh}.caption{font-size:15px}.new #signature{top:43%}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.top .reading{display:flex;gap:25px}.top .reading button{font-size:15px}.top #read{border:0}.essay{width:min(750px,86%);padding-bottom:11vh;margin:auto}.essay h2{margin:7vh 0 14px;font:clamp(42px,5.5vw,76px)/1.3 var(--hand);letter-spacing:.12em}.essay p{font:clamp(19px,2vw,24px)/2.12 var(--serif);text-align:justify;color:#243628;margin:1.3em 0;text-indent:2em}.essay .byline{font-family:var(--serif);color:var(--red);letter-spacing:.26em;border-bottom:1px solid #90694455;padding-bottom:30px}.essay nav{display:flex;flex-wrap:wrap;gap:12px 26px;padding-top:20px}.essay nav button{font:16px var(--serif);border-bottom:1px solid #a33b2855;color:var(--red);padding:6px 0}#stage.new.ended #read{border-bottom:1px solid #eee}.top .reading button:hover{color:#ffd6c3}
+@media(max-width:480px){.top .reading{gap:14px}.top .reading button{font-size:14px}.top b{font-size:13px}.bar .row{gap:6px}.bar strong{font-size:20px}.time{font-family:Arial,sans-serif}.essay p{line-height:1.94}}
+</style></head>
+<body>
+<main id="stage" class="new paused">
+<video id="v" playsinline preload="metadata" aria-label="桃花源记，第一人称连续镜头"></video>
+<img class="cover" alt="" src="@@cover@@">
+<div class="tint chrome"></div>
+<div class="top between row chrome">
+<div id="spec" class="row"><b>一镜到底</b><small>・ 1920 × 1080 &nbsp; / &nbsp; 24 FPS</small></div>
+<div id="brand">桃花源记</div>
+<div class="reading"><button id="read">阅读全文</button><button id="notes" class="row">制作手记 <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></button></div>
+</div>
+<div id="signature"><div><div class="poet">东晋　陶渊明</div><span>武陵</span></div><h1>桃花源记</h1></div>
+<button id="mainplay" aria-label="播放影片"></button>
+<div id="notice" role="status"></div><div id="sub" class="caption"></div>
+<div class="bottom chrome">
+<nav id="menu" hidden aria-label="选择章节"></nav>
+<div class="timeline"><div class="rail" id="rail"><div id="progress"></div></div><input id="seek" type="range" min="0" max="96" step=".01" value="0" aria-label="播放进度"></div>
+<div class="transport">
+<button id="play" aria-label="播放"></button>
+<span class="time"><span id="clock">00:00</span><i>/</i>01:36</span><span id="now"></span><div class="fill"></div>
+<button id="chap" title="章节" aria-expanded="false" aria-controls="menu" aria-label="章节"><svg viewBox="0 0 24 24"><path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11"/></svg><span class="label">章节</span></button>
+<button id="cc" title="原文字幕 (C)" aria-pressed="false" aria-label="原文字幕"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 10c-5-5-6 9 0 4m8-4c-5-5-6 9 0 4"/></svg><span class="label">原文</span></button>
+<button id="mute" title="静音 (M)" aria-label="静音"></button>
+<a aria-disabled="true" id="download" download="桃花源记 · 一镜到底.mp4" aria-label="保存影片" title="保存影片"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a>
+<button id="full" title="全屏 (F)" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg></button>
+</div></div>
+</main>
+<dialog id="essay" aria-label="桃花源记全文">
+<div class="bar row between"><strong>原文</strong><button class="row" id="leave"><svg viewBox="0 0 24 24"><path d="m11 5-7 7 7 7M4 12h16"/></svg>返回影片</button></div>
+<article class="essay">
+<h2>桃花源记</h2><div class="byline">东晋　陶渊明</div>
+<p>晋太元中，武陵人捕鱼为业。缘溪行，忘路之远近。忽逢桃花林，夹岸数百步，中无杂树，芳草鲜美，落英缤纷。渔人甚异之，复前行，欲穷其林。</p>
+<p>林尽水源，便得一山。山有小口，仿佛若有光。便舍船，从口入。初极狭，才通人。复行数十步，豁然开朗。土地平旷，屋舍俨然，有良田、美池、桑竹之属。阡陌交通，鸡犬相闻。其中往来种作，男女衣着，悉如外人。黄发垂髫，并怡然自乐。</p>
+<p>见渔人，乃大惊，问所从来。具答之。便要还家，设酒杀鸡作食。村中闻有此人，咸来问讯。自云先世避秦时乱，率妻子邑人来此绝境，不复出焉，遂与外人间隔。问今是何世，乃不知有汉，无论魏晋。此人一一为具言所闻，皆叹惋。余人各复延至其家，皆出酒食。停数日，辞去。此中人语云：“不足为外人道也。”</p>
+<p>既出，得其船，便扶向路，处处志之。及郡下，诣太守，说如此。太守即遣人随其往，寻向所志，遂迷，不复得路。</p>
+<p>南阳刘子骥，高尚士也，闻之，欣然规往。未果，寻病终。后遂无问津者。</p>
+<div class="kicker">回看影片</div><nav id="revisit" aria-label="回看片段"></nav>
+</article></dialog>
+<dialog id="book" aria-label="制作手记">
+<div class="bar row between"><strong>桃花源记</strong><button class="row" id="closebook"><svg viewBox="0 0 24 24"><path d="m11 5-7 7 7 7M4 12h16"/></svg>返回影片</button></div>
+<section class="page lead"><div class="booktitle"><div><div class="kicker">The Peach Blossom Spring &nbsp; / &nbsp; 01:36</div><h2>渔人眼中的桃花源</h2></div><p>循着桃林深处的一点光，从舟上走到村口。镜头在村民开口询问时停下，把后来的款待、辞别与重寻留在原文里。</p></div>
+<img class="wide" src="@@vista@@" alt="洞外的屋舍与远山"></section>
+<div class="page" id="steps">@@steps@@</div>
+<div class="source"><div class="page">
+<div class="kicker">Production files</div><h3>重建这条长镜头</h3>
+<p>本页内嵌影片、字幕和制作资料，离线即可观看。影片通过三维场景离线渲染。远山使用绘景，花木、屋舍和人物使用带透明通道的图像分层布置。村民是静态人物，片中没有对白。这是一部对原文意境的想象。</p>
+<p>如需修改场景，请导出工程。解压后在目录中运行以下命令，需要 Python、支持 OpenGL 3.3 的显卡和 FFmpeg。首次安装依赖需要联网。</p>
+<pre>python -m pip install -r requirements.txt
+python render.py -w 1920 --samples 12 --movie work/picture.mp4
+python mix.py
+python master.py
+python publish.py</pre>
+<button id="project" class="row"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出工程与素材 · ZIP</button>
+<p class="minor">下方可展开查看源文件。播放器快捷键为空格播放或暂停，左右方向键跳转五秒，C 切换原文，M 静音，F 全屏。</p>
+@@sources@@
+</div></div>
+</dialog>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const v=$('v'),stage=$('stage'),book=$('book'),essay=$('essay'),menu=$('menu');
+const {chapters,lines}=@@text@@;
+const icon=path=>'<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>';
+const play='<svg viewBox="0 0 24 24"><path d="M5 2v20l16-10z" style="fill:currentColor;stroke:none"/></svg>';
+const pause=icon('M8 4v16m8-16v16');
+const time=t=>String(Math.floor(t/60)).padStart(2,0)+':'+String(Math.floor(t%60)).padStart(2,0);
+let hideTimer,cc=false,wasPlaying=false,mediaURL,pending=null,hasEnded=false;
+function wake(){
+ clearTimeout(hideTimer);stage.classList.remove('quiet');
+ if(menu.hidden&&!v.paused)hideTimer=setTimeout(()=>stage.classList.add('quiet'),2400)
+}
+function update(){
+ const t=v.currentTime;
+ $('seek').value=t;$('clock').textContent=time(t);$('progress').style.width=t/96*100+'%';
+ const k=chapters.findLastIndex(d=>t>=d[0]);
+ $('now').textContent=chapters[Math.max(k,0)][1];
+ Array.from(menu.children).forEach((b,i)=>b.classList.toggle('current',i===k));
+ $('sub').textContent=cc?(lines.find(d=>d[0]<=t&&d[1]>t)?.[2]||''):'';
+}
+function toggleMenu(on){menu.hidden=!on;$('chap').setAttribute('aria-expanded',String(on));wake()}
+function buttons(){
+ stage.classList.toggle('paused',v.paused);
+ $('play').innerHTML=v.paused?play:pause;
+ $('play').setAttribute('aria-label',v.paused?'播放':'暂停');
+ $('mainplay').innerHTML=play;
+ $('mute').innerHTML=icon('M3 9h4l5-4v14l-5-4H3z'+(v.muted?'M16 9l6 6m0-6-6 6':'M16 9q3 3 0 6m3-9q6 6 0 12'));
+ $('mute').setAttribute('aria-label',v.muted?'开启声音':'静音');
+ wake();
+}
+function jump(t,run=false){
+ hasEnded=false;toggleMenu(false);
+ if(!mediaURL){pending=[t,run];$('notice').textContent='正在读取影片…';return}
+ stage.classList.remove('new','ended');v.currentTime=Math.min(96,Math.max(0,t));update();
+ if(run)v.play().catch(()=>{$('notice').textContent='请再次点击播放'})
+}
+function toggle(){
+ if(!menu.hidden){toggleMenu(false);return}
+ if(v.paused)jump(hasEnded?0:v.currentTime,true);else v.pause()
+}
+for(const [t,name] of chapters){
+ let b=document.createElement('button');b.innerHTML='<span>'+name+'</span><span class="number">'+time(t)+'</span>';b.onclick=()=>jump(t,true);menu.append(b);
+ const link=document.createElement('button');link.textContent=name;link.onclick=()=>{wasPlaying=false;essay.close();jump(t,true)};$('revisit').append(link);
+ if(t){let mark=document.createElement('em');mark.style.left=t/96*100+'%';$('rail').append(mark)}
+}
+for(const e of [v,$('mainplay'),$('play')])e.onclick=toggle;
+$('seek').oninput=e=>jump(+e.target.value);
+$('cc').onclick=()=>{cc=!cc;$('cc').setAttribute('aria-pressed',String(cc));update();wake()};
+$('mute').onclick=()=>{v.muted=!v.muted;buttons()};
+$('chap').onclick=()=>toggleMenu(menu.hidden);
+$('full').onclick=async()=>{
+ try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()}catch{$('notice').textContent='当前窗口无法全屏';setTimeout(()=>$('notice').textContent='',2300)}
+};
+$('read').onclick=()=>{wasPlaying=!v.paused;v.pause();toggleMenu(false);essay.showModal()};
+$('leave').onclick=()=>essay.close();essay.onclose=()=>{if(wasPlaying)jump(v.currentTime,true)};
+$('notes').onclick=()=>{wasPlaying=!v.paused;v.pause();toggleMenu(false);book.showModal()};
+$('closebook').onclick=()=>book.close();book.onclose=()=>{if(wasPlaying)jump(v.currentTime,true)};
+book.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{wasPlaying=false;book.close();jump(+b.dataset.at,true)});
+stage.addEventListener('pointermove',wake);stage.addEventListener('focusin',wake);
+document.addEventListener('keydown',e=>{
+ if(book.open||essay.open||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.code==='Space'){if(e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible')&&e.target!==$('play'))return;e.preventDefault();toggle()}
+ if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();jump(v.currentTime+(e.code==='ArrowLeft'?-5:5))}
+ if(e.code==='Escape')toggleMenu(false);
+ const map={KeyC:'cc',KeyF:'full',KeyM:'mute'};
+ if(map[e.code])$(map[e.code]).click();
+});
+v.ontimeupdate=update;v.onplay=()=>{$('notice').textContent='';buttons()};v.onpause=buttons;
+v.onended=()=>{hasEnded=true;stage.classList.add('new','ended');buttons()};
+v.onerror=()=>{$('notice').textContent='无法解码影片，请使用支持 H.264 的浏览器。'};
+buttons();update();
+// Decode small segments separately, so the base64 payload never becomes one huge JS string.
+const parts=[];
+function unpack(el){
+ const txt=el.textContent.trim();
+ const bin=Uint8Array.fromBase64?Uint8Array.fromBase64(txt):Uint8Array.from(atob(txt),c=>c.charCodeAt(0));
+ el.remove();return bin
+}
+function appendPart(){parts.push(unpack(document.currentScript.previousElementSibling));}
+function attachFilm(){
+ mediaURL=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));parts.length=0;
+ v.src=mediaURL;$('download').href=mediaURL;$('download').removeAttribute('aria-disabled');
+ if(pending){jump(...pending);pending=null}
+}
+let archive;
+$('project').disabled=true;
+$('project').onclick=async()=>{
+ const btn=$('project'),old=btn.innerHTML;btn.disabled=true;
+ if(!archive){
+  const pieces=[],items=document.querySelectorAll('.srcdata');
+  for(let i=0;i<items.length;i++){
+   pieces.push(unpack(items[i]));
+   if(!(i%8)){btn.textContent='正在整理工程 '+Math.round(100*i/items.length)+'%';await new Promise(r=>setTimeout(r,0))}
+  }
+  archive=URL.createObjectURL(new Blob(pieces,{type:'application/zip'}));
+ }
+ const a=document.createElement('a');a.href=archive;a.download='Peach-Blossom-Spring.zip';a.click();btn.innerHTML=old;btn.disabled=false;
+};
+</script>
+@@movie@@
+<script>attachFilm()</script>
+@@zip@@
+<script>$('project').disabled=false</script>
+</body></html>

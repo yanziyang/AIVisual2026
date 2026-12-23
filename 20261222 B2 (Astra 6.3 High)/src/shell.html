@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>B-2 Spirit · Airframe Assembly</title>
+<style>
+:root{color-scheme:dark;--amber:#ffbc56;--ink:#141923;--u:min(1vw,1.77778vh);font:14px "Segoe UI",Arial,sans-serif;color:#fff}
+*{box-sizing:border-box}body{margin:0;background:#080c10;overflow:hidden;user-select:none;display:grid;place-items:center;height:100dvh}
+main{width:calc(100 * var(--u));height:calc(56.25 * var(--u));isolation:isolate;position:relative;overflow:hidden;font-size:var(--u);background:#192028}
+canvas,.shade{display:block;position:absolute;inset:0;width:100%;height:100%}
+#view{touch-action:none;cursor:grab;outline:none}#view:active{cursor:grabbing}
+#ink,.shade,header,aside,article{pointer-events:none}
+.shade{background:radial-gradient(ellipse 96% 87% at 50% 49%,transparent 46%,#1610062c 90%,#16100648),radial-gradient(ellipse 39% 20% at 0 0,#11141984,transparent)}
+header{position:absolute;left:2.75em;top:2.3em;text-shadow:0 1px 7px #0006}
+#brand{font:700 3.03em/.98 "Bahnschrift","Arial",sans-serif;letter-spacing:-.037em}
+#sub{display:flex;align-items:center;gap:.68em;font:600 .88em/1.55 "Segoe UI",Arial,sans-serif;letter-spacing:.154em;text-transform:uppercase;margin-top:.47em}
+#sub:before{content:"";width:2.36em;height:.225em;background:var(--amber);box-shadow:0 1px 3px #0002}
+#build{position:absolute;top:2.28em;right:2.47em;width:21em;padding:1.18em 1.28em 1.17em;background:linear-gradient(116deg,#171e27f7,#101822e8);border:1px solid #ffffff25;border-radius:.73em;box-shadow:0 .6em 2.2em #10172033;opacity:0;font-variant-numeric:tabular-nums}
+#heading,.row,#total{display:flex;align-items:center;justify-content:space-between}
+#heading{font-weight:650;font-size:1.22em;letter-spacing:-.02em}
+#percent{font-size:.9em;color:var(--amber)}
+#bar{height:.24em;border-radius:.2em;background:#ffffff21;margin:.91em 0 .69em;overflow:hidden}
+#bar i{display:block;transform-origin:0 50%;width:100%;height:100%;background:var(--amber)}
+.row{height:1.92em;font-size:1.014em;color:#bac1c9}
+.row b{font-weight:500;display:flex;align-items:center;gap:.69em}.row b:before{content:"";width:.43em;height:.43em;border-radius:50%;box-shadow:0 0 0 .09em #91a0ae}
+.row.active{color:#ffca78}.row.active b:before{background:var(--amber);box-shadow:0 0 0 .19em #ffb24e32}
+.row.done{color:#f1f3f4}.row.done b:before{background:#70cdb0;box-shadow:none}
+#total{border-top:1px solid #ffffff29;margin-top:.56em;padding-top:.64em;font-size:1.02em;font-weight:600}
+#total strong{font-size:1.24em}
+#facts{position:absolute;bottom:8.5em;left:3em;border-left:.28em solid var(--amber);background:#111923e6;box-shadow:0 .4em 2em #20101a25;border-radius:0 .55em .55em 0;padding:1.3em 1.76em 1.48em;opacity:0}
+#facts h2{font:650 1.9em/1.1 "Bahnschrift",Arial;margin:0 0 .64em}
+dl{margin:0;display:flex;gap:2em}dd{margin:0;font-size:1.37em;font-weight:600}dt{font-size:.823em;letter-spacing:.086em;color:#d1d4dd;text-transform:uppercase}
+#facts p{font-size:.88em;color:#cbd1d7;margin:.91em 0 0}
+nav{position:absolute;left:0;right:0;bottom:0;padding:4.1em 2.8em 1.38em;background:linear-gradient(transparent,#091019a1 56%,#080c14dc);transition:opacity .25s;display:flex;align-items:center;gap:1em;pointer-events:none}
+nav>*{pointer-events:auto}
+main.quiet nav{opacity:0}main.quiet #view{cursor:none}
+button{appearance:none;border:0;background:transparent;font:inherit;display:grid;place-items:center;color:inherit;cursor:pointer;padding:0;width:2.1em;height:2.7em}
+button:hover,button:focus-visible{color:var(--amber)}button svg{width:1.73em;height:1.73em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#play svg{width:1.97em;height:1.97em}#play svg{fill:currentColor;stroke:none}
+#timer{font:500 1.06em "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}#timer span{opacity:.69}
+#scrub{position:relative;flex:1;height:2.5em;margin:0 .74em;display:flex;align-items:center}
+#rail{position:absolute;height:.27em;min-height:2px;border-radius:1em;width:100%;background:#ffffff47}
+#fill{height:100%;background:var(--amber);border-radius:1em;position:relative}
+#fill:after{content:"";position:absolute;height:.84em;width:.84em;right:0;top:50%;transform:translate(50%,-50%);background:var(--amber);border-radius:50%}
+.tick{position:absolute;height:100%;width:.23em;background:#20232b}
+input{margin:0;position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#scrub:focus-within{outline:1px dashed #ffe3b477}
+#tip{position:absolute;bottom:112%;background:#101821ed;box-shadow:0 .18em .75em #1221;font-size:.98em;white-space:nowrap;border-radius:.37em;padding:.48em .78em;transform:translateX(-50%);pointer-events:none}
+#return{position:absolute;bottom:6.3em;right:2.5em;background:#111923de;width:auto;padding:0 1.1em;border-radius:.4em;font-weight:600}
+#loading{position:absolute;inset:0;display:grid;place-content:center;background:#101620;text-align:center;line-height:2;letter-spacing:.08em;font-size:1.35em}
+[hidden]{display:none!important}
+@media(max-width:780px){nav{font-size:1.4em;gap:.84em;padding:2.5em 1.65em .63em}#return{font-size:1.32em}#build{font-size:1.11em}}
+@media(max-aspect-ratio:1/1){body{background:#0b1017}main{overflow:visible}nav{bottom:-7em;background:none;font-size:1.76em;gap:.68em}button{width:2.85em}#timer{font-size:1.28em}}
+</style></head>
+<body><main aria-label="B-2 Spirit interactive assembly film">
+<canvas id="view" aria-label="Three-dimensional B-2 assembly. Drag to pause and orbit, scroll to zoom."></canvas><div class="shade"></div>
+<canvas id="ink"></canvas>
+<header><div id="brand">B-2 SPIRIT</div><div id="sub">Airframe assembly</div></header>
+<aside id="build"><div id="heading">Build progress<span id="percent"></span></div><div id="bar"><i></i></div><div id="rows"></div><div id="total">Parts fitted<strong></strong></div></aside>
+<article id="facts"><h2>Northrop B-2 Spirit</h2><dl><div><dt>Wingspan</dt><dd>172 ft</dd></div><div><dt>Length</dt><dd>69 ft</dd></div><div><dt>Crew</dt><dd>2</dd></div><div><dt>Engines</dt><dd>4 × F118</dd></div></dl><p>First flight on 17 July 1989 · Illustrative interior</p></article>
+<button id="return" hidden>Return to camera</button>
+<nav aria-label="Film controls">
+<button id="play" title="Pause (Space)" aria-label="Pause"></button>
+<button id="restart" title="Restart (R)" aria-label="Restart"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.7 7M4 4v6h6"/></svg></button>
+<div id="timer"><b>0:00</b><span> / 0:45</span></div>
+<div id="scrub"><div id="rail"><div id="fill"></div></div><input type="range" min="0" max="45" step="0.01" value="0" aria-label="Film position"><div id="tip" hidden></div></div>
+<button id="sound" title="Enable sound (M)" aria-label="Enable sound"></button>
+<button id="fullscreen" title="Fullscreen (F)" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+</nav>
+<div id="loading">B-2 SPIRIT<br>Preparing the airframe…</div></main>
+<script>
+window.addEventListener('error',e=>{const a=document.querySelector('#loading');if(!a.hidden)a.innerText='Could not start the film.\nOpen in Chrome or Edge with WebGL enabled.'})
+</script><script>/* film */</script></body></html>

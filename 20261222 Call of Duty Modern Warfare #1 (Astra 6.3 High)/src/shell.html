@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Black Transit • Raven Six</title>
+<style>
+*{box-sizing:border-box}html,body{width:100%;height:100%;overflow:hidden;margin:0;background:#090c0e;color:#f3f2ea;font-family:"Bahnschrift","Arial Narrow",Arial,sans-serif;user-select:none}
+:root{--o:#ff742f;--unit:min(1vh, .67vw);--s:clamp(12px,1.64vh,20px);--left:6.1vw;--m:"Consolas","Courier New",monospace}
+button,input,select{font:inherit;color:inherit;accent-color:var(--o)}
+button{border:0;background:none;cursor:pointer;padding:0;display:flex;align-items:center;text-transform:uppercase;font-weight:700;letter-spacing:.105em;gap:1em;transition:color .16s,filter .16s,transform .16s}
+button:hover{color:var(--o)}button:focus-visible,select:focus-visible{outline:2px solid white;outline-offset:5px}
+svg{display:block;width:1.45em;height:1.45em;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}.fill{position:absolute;inset:0;width:100%;height:100%}
+#stage{position:absolute;inset:0;isolation:isolate}
+#cover{background:#16191c url(@@cover) center center/cover no-repeat}
+#cover:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,10,13,.54),rgba(6,10,13,.2) 26%,transparent 50%),linear-gradient(0deg,rgba(6,9,11,.8),transparent 15%,transparent 84%,rgba(3,7,11,.37))}
+#embers{pointer-events:none}#hud{pointer-events:none}
+#screen{display:flex;flex-direction:column;justify-content:center;padding-left:var(--left);font-size:var(--s)}
+#screen.inmission{background:linear-gradient(90deg,#06090df7,rgba(8,12,15,.75) 45%,rgba(4,7,10,.25)),linear-gradient(0deg,#0a0c0ec9,transparent 27%);backdrop-filter:blur(5px)}
+header{position:absolute;top:4.75vh;left:var(--left);right:4.3vw;display:flex;align-items:center;gap:1.28em;font-size:.9em;font-weight:700;letter-spacing:.19em}
+#insignia{height:3em;width:4em;color:#eeefe8;stroke:none}
+#callsign{display:flex;align-items:center;gap:.8em;letter-spacing:.14em;font-family:"Arial Narrow",Arial,sans-serif;font-weight:900;font-size:1.27em}
+#callsign b{color:var(--o)}
+.rule{height:1.15em;border-left:1px solid #ffffff5e}
+#utilities{margin-left:auto;display:flex;gap:1em;align-items:center}
+#utilities button{filter:drop-shadow(0 1px 4px #000b);padding:.5em}
+#utilities svg{height:1.74em;width:1.74em}
+#main{display:flex;flex-direction:column;align-items:flex-start;width:max-content;padding-top:1.7vh}
+.eyebrow{font-weight:700;font-size:calc(var(--unit)*1.95);color:var(--o);letter-spacing:.39em;display:flex;align-items:center;gap:1.15em}
+.eyebrow:before{content:"";width:3.1em;height:3px;background:currentColor}
+#logo{width:calc(var(--unit)*53.2);height:auto;margin:calc(var(--unit)*1.95) 0 calc(var(--unit)*2.4) -.14em;filter:drop-shadow(1px 3px 12px #0004)}
+.loc{display:flex;align-items:center;font-family:var(--m);letter-spacing:.115em;font-weight:bold;gap:1em;font-size:clamp(11px,calc(var(--unit)*1.78),22px);text-shadow:0 2px 4px black}
+.loc svg{color:var(--o);margin-right:-.37em;width:1.32em}
+.loc i{color:var(--o);font-style:normal;letter-spacing:.03em}
+.loc time{color:#d1d5d6}
+.actions{margin-top:calc(var(--unit)*6.4);width:calc(var(--unit)*37);min-width:262px}
+.primary{position:relative;background:linear-gradient(110deg,#ff8038,#ff6422);height:3.27em;padding:0 1.22em;color:#121313;font-family:"Arial Narrow","Bahnschrift",Arial,sans-serif;font-size:clamp(16px,calc(var(--unit)*2.33),28px);font-stretch:condensed;letter-spacing:.075em;font-weight:900;width:100%;justify-content:space-between;clip-path:polygon(0 0,100% 0,100% calc(100% - .62em),calc(100% - .62em) 100%,0 100%)}
+.primary:before{content:"";position:absolute;inset:1px;background:repeating-linear-gradient(-60deg,#0001 0 2px,transparent 2px 6px);mask-image:linear-gradient(90deg,transparent 60%,black);pointer-events:none}
+.primary:hover,.primary:focus-visible{background:linear-gradient(110deg,#ff9f5b,#ff843a);color:#070808;transform:translateX(.24em)}
+.primary svg{width:1.25em;stroke-width:2.6;stroke-linecap:square;stroke-linejoin:miter}
+#links{margin-top:calc(var(--unit)*2.45);display:flex;align-items:center;justify-content:space-between;font-size:clamp(11px,1.52vh,20px)}
+#links button{padding:.5em 0;gap:.73em}
+#links svg{width:1.55em;height:1.55em}
+#footer{position:absolute;bottom:4.8vh;left:var(--left);display:flex;align-items:center;gap:1em;letter-spacing:.14em;font-size:.9em;font-weight:600;color:#a7adb1}
+#grades{display:flex;align-items:flex-end;gap:3px;height:1.1em}#grades i{background:var(--o);width:.33em;height:50%}#grades i:nth-child(2){height:75%}#grades i:last-child{height:100%}
+#level{display:flex;align-items:center;color:white;justify-content:space-between;min-width:11.5em;letter-spacing:.1em}
+#level button{padding:.5em}
+#level svg{width:1.15em;stroke-width:2.5}
+#shade{background:#070b0fc2;backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;z-index:6}
+.panel{width:min(92vw,620px);font-size:clamp(13px,1.85vh,20px);background:linear-gradient(135deg,#22292d,#0e1215);box-shadow:0 25px 90px #0009;border:1px solid #ffffff25;border-top:3px solid var(--o);padding:2.5em;max-height:94vh;overflow:auto}
+.panel h2{margin:0;font:normal 2.3em Impact,"Arial Narrow",sans-serif;letter-spacing:.04em}
+.panel>div:first-child{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2em}
+.panel label,.row{min-height:3.25em;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ffffff21;gap:1em}
+.panel label span{margin-left:auto;font-family:var(--m);color:#ff965d}
+select{background:#14191d;border:1px solid #ffffff40;padding:.36em .7em;cursor:pointer}
+input{width:40%;cursor:pointer}input[type=checkbox]{height:1em;width:1em}
+kbd{background:#ffffff0a;border:1px solid #ffffff59;box-shadow:0 2px #0006;padding:.22em .55em;border-radius:3px;color:#ffd3b6;font:600 .81em var(--m)}
+.panel p{color:#c3c8ca;margin-bottom:0;font-size:.9em;line-height:1.5}
+#summary{width:min(80vw,620px)}
+#summary h1{font:normal calc(var(--unit)*8) Impact,"Arial Narrow",sans-serif;letter-spacing:.012em;line-height:1.04;margin:.26em 0}
+#summary p{color:#c1c6ca;max-width:30em;font-size:1.16em;line-height:1.5}
+#summary .actions{margin-top:4vh}
+.other{font-size:1em;margin-top:1.8em}
+#loading{background:#0a0f12;display:grid;place-content:center;text-align:center;font: bold 15px var(--m);letter-spacing:.18em;z-index:9}
+#loading:after{content:"";height:3px;margin-top:16px;background:linear-gradient(to right,#ff712a,transparent);animation:load .7s ease-in-out infinite alternate}
+@keyframes load{from{transform:scaleX(.3)}}
+@media(max-aspect-ratio:1/1){:root{--unit:min(1vh,1.38vw)}#cover{background-position:62% center}#cover:after{background:#070a0d5e}#utilities{gap:.5em}header>.rule,header>span{display:none}}
+@media(max-height:520px){:root{--s:10px}.actions{min-width:210px}.primary{font-size:13px}#footer{bottom:2vh}.loc,#links{font-size:10px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m5 5 7 7-7 7m8-14 7 7-7 7"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="M9 4 10 2h4l1 2 2 1 2-.1 2 3.5-1.1 2v3.2l1.1 2-2 3.5-2-.1-2 1-1 2h-4l-1-2-2-1-2 .1-2-3.5 1-2v-3.2l-1-2 2-3.5L7 5Z"/><circle cx="12" cy="12" r="3.4"/></symbol>
+<symbol id="keys" viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="1.6"/><path d="M5 9h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M5 12h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M8 15.5h8"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM15.5 8a6 6 0 0 1 0 8M18.5 5a10 10 0 0 1 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+</defs></svg>
+<div id="stage">
+<img src="@@facade" id="facade" hidden><img src="@@shops" id="shops" hidden>
+<canvas class="fill" id="game"></canvas>
+<canvas class="fill" id="hud"></canvas>
+<div class="fill" id="cover"><canvas class="fill" id="embers"></canvas></div>
+<div class="fill" id="screen">
+<header><div id="callsign"><svg id="insignia" viewBox="0 0 88 58" aria-hidden="true"><path fill="currentColor" d="M0 5h31l8 9H9zm11 12h26l.5 8H20zm11 11h15l1 8h-7zM88 5H57l-8 9h30zM77 17H51l-.5 8H68zM66 28H51l-1 8h7zM40 13l4-13 4 13-1 25 8 3v3l-8-1-1 12h-4l-1-12-8 1v-3l8-3z"/></svg><div>RAVEN <b>SIX</b></div></div><i class="rule"></i><span>CAMPAIGN</span>
+<div id="utilities"><button id="volume" aria-label="Mute sound" title="Mute sound (M)"><svg><use href="#sound"/></svg></button><i class="rule"></i><button id="fullscreen" title="Fullscreen (F)" aria-label="Toggle fullscreen"><svg><use href="#full"/></svg></button></div></header>
+<main id="main">
+<div class="eyebrow">OPERATION</div>
+<canvas id="logo" width="1664" height="1024" role="img" aria-label="Black Transit"></canvas>
+<div class="loc"><svg><use href="#pin"/></svg>PARIS, FRANCE<i>//</i><time>18:42 CET</time></div>
+<div class="actions"><button class="primary" id="start">START MISSION<svg><use href="#next"/></svg></button>
+<div id="links"><button id="controls"><svg><use href="#keys"/></svg>Controls</button><i class="rule"></i><button id="settings"><svg><use href="#gear"/></svg>Settings</button></div></div>
+</main>
+<div id="footer"><span id="grades"><i></i><i></i><i></i></span>DIFFICULTY<div id="level"><button aria-label="Previous difficulty" id="prev"><svg style="transform:rotate(180deg)"><use href="#right"/></svg></button><span id="difficulty"></span><button aria-label="Next difficulty" id="advance"><svg><use href="#right"/></svg></button></div></div>
+<section id="summary" hidden><div class="eyebrow" id="chapter"></div><h1 id="status"></h1><p id="brief"></p><div class="actions"><button id="resume" class="primary"><span></span><svg><use href="#next"/></svg></button><button class="other" id="retry">Restart checkpoint</button><button class="other" id="options">Settings & controls</button><button class="other" id="home">Main menu</button></div></section>
+</div>
+<div id="shade" class="fill" hidden><section class="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+<div><h2 id="panelTitle">SETTINGS</h2><button id="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+<div id="preferences">
+<label>Master volume <span></span><input type="range" id="master" min="0" max="100"></label>
+<label>Mouse sensitivity <span></span><input type="range" id="sens" min="10" max="200"></label>
+<label>Field of view <span></span><input id="fov" type="range" min="54" max="85"></label>
+<label>Graphics <select id="quality"><option value="0">Performance</option><option value="1">Balanced</option><option value="2">High</option></select></label>
+<label>Camera shake <input type="checkbox" id="shake"></label>
+<label>Invert mouse Y <input type="checkbox" id="invert"></label>
+<button class="other" id="bindings">View controls <svg><use href="#right"/></svg></button>
+</div>
+<div id="keyboard" hidden></div>
+</section></div>
+<div id="loading" class="fill" hidden>LOADING MISSION</div>
+</div>
+<script>
+/*SCRIPT*/
+</script>
+</body></html>

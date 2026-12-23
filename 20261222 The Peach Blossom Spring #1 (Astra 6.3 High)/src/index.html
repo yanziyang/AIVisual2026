@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>桃花源记 · 陶渊明</title>
+<style>
+:root{color-scheme:dark;--silk:#fff7df;--side:clamp(18px,3.6vw,76px);--kai:KaiTi,STKaiti,"Kaiti SC",FangSong,serif}
+*{box-sizing:border-box;margin:0}body{background:#17272b;color:var(--silk);overflow:hidden;user-select:none;font-family:var(--kai)}
+main,canvas,#veil,#shade{position:fixed;inset:0;width:100%;height:100%}
+canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}body.still canvas{cursor:none}
+#veil,#shade{pointer-events:none}
+#veil{background:linear-gradient(90deg,#14202599,transparent 32%);opacity:0}
+#shade{background:linear-gradient(transparent 67%,#12191b05 73%,#0a171b93);transition:opacity .7s}
+#opening{position:absolute;left:7%;top:12%;display:flex;flex-direction:column;align-items:start;writing-mode:vertical-rl;text-shadow:0 2px 12px #100e0688;pointer-events:none}
+h1{font:normal clamp(50px,min(8vw,12vh),160px)/1 STXingkai,"华文行楷","Xingkai SC",var(--kai);letter-spacing:.06em;white-space:nowrap}
+#author{margin:1.3em .55em 0 0;letter-spacing:.3em;font-size:clamp(14px,min(1.6vw,2.9vh),34px);display:flex;align-items:center;gap:1em}
+#seal{color:#ffe3c7;display:grid;place-items:center;background:#aa3829;font:normal .87em/1 STKaiti,var(--kai);padding:.35em .14em .24em;letter-spacing:.12em;border:1px solid #b64430;outline:1px solid #ffd9b7aa;outline-offset:-3px;transform:rotate(-4deg);border-radius:4px 2px 3px 2px;text-shadow:none}
+#caption{position:absolute;bottom:max(14%,86px);left:4%;right:4%;color:#fffbeb;font:normal clamp(18px,2.08vw,43px)/1.6 var(--kai);text-align:center;letter-spacing:.14em;text-shadow:0 1px 4px #100a05,0 2px 13px #000,0 0 22px #0008;pointer-events:none;transition:bottom .6s}
+body.still #caption{bottom:7.3%}
+#bar{position:absolute;bottom:max(13px,env(safe-area-inset-bottom));left:var(--side);right:var(--side);transition:opacity .47s;opacity:1}
+body.still #bar{opacity:0;pointer-events:none}body.still #shade{opacity:.48}
+#row{display:flex;align-items:center;gap:clamp(9px,1.4vw,30px);height:40px}
+button{display:flex;position:relative;justify-content:center;align-items:center;min-width:32px;height:38px;font:inherit;color:inherit;background:none;border:none;cursor:pointer;opacity:.93;transition:opacity .2s,transform .2s}
+button:hover{opacity:1;transform:scale(1.07);color:white}button:focus-visible,input:focus-visible{outline:1px solid var(--silk);outline-offset:2px}
+svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#play{margin-left:-5px}#clock,#rate{font:13px Georgia,serif;font-variant-numeric:tabular-nums;letter-spacing:.055em}
+#clock{color:#fff9e9df}#clock span{opacity:.64}#space{flex:1}#rate{font-size:16px}#sub{font:17px var(--kai)}
+#sub[aria-pressed=true]::after{content:'';width:17px;position:absolute;height:1px;background:currentColor;bottom:5px}
+#chapter{font-size:16px;letter-spacing:.19em;gap:6px}#chapter svg{width:14px}
+#rail{height:22px;position:relative;display:flex;align-items:center}
+#track,#fill{height:2px;position:absolute;width:100%;background:#fff9e85e}
+#fill{background:#ffefd1;width:0}
+#track i{position:absolute;top:-2px;width:6px;height:6px;transform:rotate(45deg);background:#fff0d4}
+input{margin:0;appearance:none;background:transparent;position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:none}
+input::-webkit-slider-thumb{appearance:none;background:#fff6dd;width:11px;height:11px;border-radius:50%;box-shadow:0 0 5px #18100666}
+input::-moz-range-thumb{background:#fff6dd;width:11px;height:11px;border:0;border-radius:50%}
+#menu{position:absolute;bottom:79px;right:126px;min-width:208px;max-height:calc(100dvh - 94px);overflow:auto;background:#102422df;backdrop-filter:blur(19px);border:1px solid #ffefce44;padding:8px 14px;border-radius:5px}
+#menu button{height:clamp(30px,6.5vh,47px);justify-content:space-between;letter-spacing:.14em;font-size:17px;gap:24px;width:100%;border-bottom:1px solid #ffefce20}
+#menu button:last-child{border:0}#menu button:hover{transform:none;color:#ffc0b5}
+#menu [aria-current=true]{color:#ffbfac}#menu small{font:12px Georgia;letter-spacing:.04em}
+#load{position:absolute;inset:0;display:grid;place-items:center;background:#172726;font-size:20px;letter-spacing:.32em;transition:opacity .9s;pointer-events:none}
+#load span{animation:breathe 1.4s alternate infinite}
+@keyframes breathe{to{opacity:.38}}
+#end{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;letter-spacing:.2em;background:#0c201e80;pointer-events:none;opacity:0;text-shadow:0 2px 16px #141514}
+#end p{font-size:clamp(23px,3vw,47px)}
+#end button{margin-top:18px;gap:10px;letter-spacing:.22em;border:1px solid #ffefd882;border-radius:2px;padding:0 19px}#end svg{width:17px}
+body.ended #end button{pointer-events:auto}
+@media(max-width:600px){#clock span{display:none}#chapter{font-size:14px;letter-spacing:.04em}#menu{right:40px}#row{gap:5px}#opening{top:10%;left:8%}#caption{font-size:18px;letter-spacing:.055em}#end p{letter-spacing:.07em;font-size:min(5.7vw,26px)}#bar{bottom:10px}}
+@media(max-height:450px){#opening{top:8%}#caption{bottom:74px}#bar{bottom:3px}#menu{bottom:61px}}
+</style>
+</head>
+<body>
+<main>
+<canvas id="film" aria-label="沿武陵溪水泛舟，穿过山洞，走入桃花源"></canvas>
+<div id="veil"></div><div id="shade"></div>
+<header id="opening"><h1>桃花源记</h1><div id="author">东晋 · 陶渊明<span id="seal">武陵</span></div></header>
+<p id="caption"></p>
+<div id="end"><p>寻向所志，遂迷，不复得路。</p><p>后遂无问津者。</p><button id="again"><svg viewBox="0 0 24 24"><path d="M5 10a8 8 0 1 1 1 7M5 4v6h6"/></svg>再入桃源</button></div>
+<footer id="bar">
+<div id="rail"><div id="track"></div><div id="fill"></div><input aria-label="播放进度" type="range" min="0" max="172" value="0" step=".01" id="seek"></div>
+<div id="row">
+<button id="play" aria-label="暂停" title="暂停 · 空格"></button>
+<button id="audio" aria-label="开启声音" title="开启声音 · M"></button>
+<div id="clock"></div><div id="space"></div>
+<button id="chapter" title="选择章节" aria-expanded="false" aria-controls="menu"><span id="chapterName"></span><svg viewBox="0 0 20 20"><path d="m4 12 6-6 6 6"/></svg></button>
+<button id="sub" title="原文字幕 · C" aria-label="原文字幕" aria-pressed="true">文</button>
+<button id="rate" title="播放速度" aria-label="切换播放速度">1×</button>
+<button id="full" aria-label="全屏" title="全屏 · F"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+</div>
+<nav id="menu" hidden aria-label="章节"></nav>
+</footer>
+<div id="load"><span>缘溪行</span></div>
+</main>
+<script>/*FILM*/</script>
+</body></html>

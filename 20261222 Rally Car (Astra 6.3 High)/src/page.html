@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SS 04 · Col des Pins — Rally onboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#050708;color:#eef3f4;height:100%;overflow:hidden}body{font:13px/1.35 "Segoe UI",Arial,sans-serif;display:grid;place-items:center;user-select:none}
+main{position:relative;overflow:hidden;width:min(100vw,218vh);height:min(100vh,73vw);touch-action:none}
+canvas{display:block;width:100%;height:100%}
+#loading{position:absolute;inset:0;display:grid;place-content:center;gap:14px;background:#0c0f11;color:#e7e7e4;transition:opacity .45s;text-align:center;letter-spacing:.17em;font-weight:600}
+#loading:before{content:'';margin:auto;width:66px;height:6px;background:repeating-linear-gradient(110deg,#fa592c 0 10px,transparent 10px 14px);transform:skew(-20deg)}
+#loading.off{opacity:0;pointer-events:none}
+.controls{position:absolute;bottom:0;left:0;right:0;display:flex;align-items:center;padding:36px 2.1% max(16px,2.1%);gap:6px;background:linear-gradient(transparent,#0009);transition:opacity .38s}
+.quiet{cursor:none}.quiet .controls{opacity:0;pointer-events:none}.controls:focus-within{opacity:1;pointer-events:auto}
+button,select{font:inherit;color:inherit}button{position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;height:38px;min-width:38px;border:0;border-radius:6px;background:none;padding:0 8px;font-weight:600;text-shadow:0 1px 2px #000}
+button:hover,button:focus-visible{background:#f0f6ff24;outline:none}button:focus-visible{box-shadow:inset 0 0 0 1px #fff9}
+svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #0006)}
+button[aria-pressed="true"]{color:#ff784f}
+#clock{font:12px Consolas,monospace;min-width:39px;margin:0 5px}
+#seek{flex:1;height:22px;min-width:18px;cursor:pointer;appearance:none;background:none;outline:none;margin:0 12px 0 0}
+#seek::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,#f96a3e var(--pos),#ffffff4d var(--pos))}
+#seek::-webkit-slider-thumb{appearance:none;border-radius:50%;background:white;width:10px;height:10px;margin-top:-3.5px;box-shadow:0 0 3px #0007}
+#seek::-moz-range-track{height:3px;background:#fff5}#seek::-moz-range-progress{height:3px;background:#f96a3e}#seek::-moz-range-thumb{border:none;background:white;width:10px;height:10px;border-radius:50%}
+#seek:focus-visible{outline:1px solid #fff8;outline-offset:3px}
+#camera span{width:62px;text-align:left}
+#msg{position:absolute;left:50%;top:6%;transform:translateX(-50%);padding:8px 15px;border-radius:5px;background:#080b0cdc;font-weight:500;transition:opacity .2s;opacity:0;pointer-events:none}
+#msg.on{opacity:1}
+#divider{position:absolute;left:38%;top:0;bottom:75px;width:34px;transform:translateX(-50%);cursor:ew-resize;touch-action:none}
+#divider:before{content:'';position:absolute;top:0;bottom:0;left:16px;width:2px;background:#fff9;box-shadow:0 0 3px #0005}
+#divider:after{content:'‹  ›';white-space:pre;text-align:center;position:absolute;left:0;top:50%;width:32px;line-height:32px;border:1px solid #fff9;background:#131718bf;border-radius:18px;font-size:18px;color:white}
+#divider:focus-visible{outline:1px solid white}
+@media(max-width:680px){.controls{padding:16px 6px 6px;gap:1px}button{height:32px;min-width:32px;padding:0 5px}#camera span,#clock{display:none}#seek{margin:0 4px}svg{width:17px;height:17px}}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Col des Pins, a real-time rally stage in the rain">
+<canvas id="view" aria-label="Animated rally cockpit. Space to pause, C for camera, S for sound."></canvas>
+<div id="loading">COL DES PINS</div>
+<div id="divider" role="slider" tabindex="0" aria-label="Wireframe comparison" aria-valuemin="0" aria-valuemax="100" aria-valuenow="38" hidden></div>
+<div id="msg" role="status"></div>
+<div class="controls" role="group" aria-label="Playback controls">
+<button id="play" title="Pause (Space)"></button>
+<button id="restart" title="Restart (0)"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4.5 10a8 8 0 1 1 1 7"/></svg></button>
+<button id="audio" title="Enable sound (S)"></button>
+<span id="clock"></span><input type="range" min="0" max="1000" value="0" step="1" id="seek" aria-label="Position along the stage">
+<button id="rate" title="Playback speed (T)">1×</button>
+<button id="camera" title="Change camera (C)"><svg viewBox="0 0 24 24"><path d="M3 6h11q1 0 1 1v10q0 1-1 1H3q-1 0-1-1V7q0-1 1-1ZM15 10l7-4v12l-7-4"/></svg><span>Onboard</span></button>
+<button id="rain" title="Change rainfall (R)"><svg viewBox="0 0 24 24"><path d="M6 14a4 4 0 0 1-.7-7.9 6 6 0 0 1 11.5 1.1A3.5 3.5 0 1 1 18 14H6Zm2 3-1 2m6-2-2 4m7-4-1 2"/></svg></button>
+<button id="mesh" title="Inspect wireframe (W)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12l9-5M3 7l9 5 0-10M3 17l9-5 9 5"/></svg></button>
+<button id="full" title="Full screen (F)"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></svg></button>
+</div>
+</main>
+<script>
+window.addEventListener('error', e=>{let el=document.getElementById('loading');el.className='';el.textContent='Unable to render the stage. '+e.message})
+</script>
+<script>
+/*THREE*/
+</script>
+<script>
+'use strict';
+(async()=>{
+/*SCENE*/
+})().catch(e=>{let el=document.getElementById('loading');el.className='';el.textContent='Unable to load the stage. '+e.message;console.error(e)});
+</script>
+</body>
+</html>

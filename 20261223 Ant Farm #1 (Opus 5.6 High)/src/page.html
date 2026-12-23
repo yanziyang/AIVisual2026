@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ant Farm</title>
+<style>
+:root { --ink: #f3ece0; --dim: #cbbfad; --panel: rgba(30, 22, 15, .72); --line: rgba(243, 236, 224, .16); --on: #e9b45c; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #6d6256; color: var(--ink); font: 14px/1.4 "Segoe UI", system-ui, sans-serif; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline: none; }
+canvas.drag { cursor: grabbing; } canvas.drop { cursor: crosshair; } canvas.ant { cursor: pointer; }
+#bar { position: fixed; left: 0; right: 0; bottom: 14px; margin: 0 auto; width: max-content; display: flex; gap: 6px; align-items: center; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; max-width: calc(100vw - 16px); flex-wrap: wrap; justify-content: center; }
+#bar .sep { width: 1px; height: 22px; background: var(--line); margin: 0 3px; }
+button { font: inherit; color: var(--ink); background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 6px 11px; cursor: pointer; white-space: nowrap; }
+button:hover { background: rgba(243, 236, 224, .10); } button:focus-visible { outline: 2px solid var(--on); outline-offset: 1px; }
+button[aria-pressed=true] { background: var(--on); color: #2a1a08; }
+#info { position: fixed; left: 16px; top: 14px; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; min-width: 218px; font-variant-numeric: tabular-nums; }
+#info h1 { font-size: 15px; margin: 0; font-weight: 600; } #info i { color: var(--dim); }
+#info dl { display: grid; grid-template-columns: 1fr auto; gap: 1px 18px; margin: 7px 0 0; } #info dt { color: var(--dim); } #info dd { margin: 0; text-align: right; }
+#card { position: fixed; right: 16px; top: 14px; width: 250px; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+#card b { display: block; font-size: 15px; font-weight: 600; } #card span { color: var(--dim); }
+#hint { position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%); padding: 6px 14px; background: var(--panel); border-radius: 10px; text-align: center; transition: opacity .5s; pointer-events: none; max-width: calc(100vw - 24px); }
+#fps { position: fixed; right: 16px; bottom: 16px; color: var(--ink); background: var(--panel); padding: 2px 8px; border-radius: 6px; }
+#load { position: fixed; inset: 0; display: grid; place-items: center; background: #6d6256; font-size: 17px; }
+[hidden] { display: none !important; } body.bare #bar, body.bare #info, body.bare #card, body.bare #hint, body.bare #fps { display: none; }
+@media (max-width: 700px) { #info { padding: 6px 10px; min-width: 0; font-size: 12px; } #card { top: auto; bottom: 112px; width: auto; left: 16px; } #hint { bottom: auto; top: 172px; width: max-content; } button { padding: 6px 8px; } }
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="Ant farm. Drag to move, scroll to zoom, click an ant to follow it."></canvas>
+<div id="info"><h1>Black garden ant <i>Lasius niger</i></h1><dl><dt>Colony time</dt><dd id="s-time"></dd><dt>Workers</dt><dd id="s-work"></dd><dt>Eggs, larvae, cocoons</dt><dd id="s-brood"></dd><dt>Nest area</dt><dd id="s-area"></dd><dt>Loads dug</dt><dd id="s-loads"></dd><dt>Food store</dt><dd id="s-food"></dd></dl></div>
+<div id="card" hidden><b id="c-name"></b><div id="c-do"></div><span id="c-more"></span></div>
+<div id="hint"></div>
+<div id="bar">
+<button id="pause" title="Space">Pause</button><button data-speed="1">1×</button><button data-speed="5">5×</button><button data-speed="15">15×</button><button data-speed="30">30×</button><span class="sep"></span>
+<button data-drop="honey" title="1">Add honey</button><button data-drop="fly" title="2">Add fly</button><button data-drop="water" title="3">Add water</button><span class="sep"></span>
+<button id="follow" title="F">Follow an ant</button><button id="scent" title="S">Show scent</button><button id="whole" title="0">Whole nest</button>
+</div>
+<div id="fps" hidden></div>
+<div id="load">Settling the colony…</div>
+<script>
+/*APP*/
+</script>
+</body>
+</html>

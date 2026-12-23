@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>桃花源记</title>
+<style>
+:root{--ink:#23302c;--paper:#f6f3ea;--peach:#d9798f;--kai:"KaiTi","STKaiti","Kaiti SC","BiauKai","Noto Serif SC","Songti SC","SimSun",serif;--ui:"Microsoft YaHei UI","PingFang SC","Noto Sans SC",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#cfd8d5;color:var(--paper);font-family:var(--ui)}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#view.drag{cursor:grabbing}
+body.idle #view{cursor:none}
+#cap{position:fixed;right:7.5vw;top:13vh;height:62vh;writing-mode:vertical-rl;font-family:var(--kai);font-size:clamp(24px,4.5vh,54px);line-height:1.72;letter-spacing:.16em;pointer-events:none;color:#fffdf6;text-shadow:0 0 2px rgba(18,28,26,.85),0 1px 10px rgba(18,28,26,.7),0 0 34px rgba(18,28,26,.55);transition:color 1.5s}
+#cap span{opacity:0}
+#cap.ink{color:#1f2b28;text-shadow:0 0 12px rgba(240,243,240,.85),0 0 30px rgba(240,243,240,.7)}
+#cap.off{display:none}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:44px 28px 18px;background:linear-gradient(transparent,rgba(16,26,24,.62));transition:opacity .5s;font-size:14px}
+body.idle #bar{opacity:0;pointer-events:none}
+#track{position:relative;height:26px;cursor:pointer;touch-action:none;outline-offset:4px}
+#track::before,#fill{content:"";position:absolute;left:0;top:12px;height:3px;border-radius:2px;background:rgba(255,253,246,.32)}
+#track::before{right:0}
+#fill{background:var(--peach);width:0}
+#knob{position:absolute;top:6px;width:15px;height:15px;margin-left:-7px;border-radius:50% 50% 50% 8%;background:#fbd5dd;transform:rotate(-45deg);box-shadow:0 1px 5px rgba(0,0,0,.4)}
+#track i{position:absolute;top:9px;width:2px;height:9px;background:rgba(255,253,246,.7)}
+#names{position:relative;height:20px;font-family:var(--kai);font-size:16px;color:rgba(255,253,246,.72)}
+#names button{position:absolute;padding:0;transform:none;font:inherit;color:inherit;background:none;border:0;cursor:pointer;white-space:nowrap}
+#names button.on{color:#ffd3dc}
+#row{display:flex;gap:6px;align-items:center;margin-top:12px}
+#row button{font:inherit;color:var(--paper);background:rgba(255,253,246,.10);border:1px solid rgba(255,253,246,.22);border-radius:4px;padding:6px 14px;cursor:pointer;min-width:62px}
+button:hover{background-color:rgba(255,253,246,.2)}
+button:focus-visible,#track:focus-visible{outline:2px solid #ffd3dc;outline-offset:2px}
+#row button[aria-pressed=false]{color:rgba(255,253,246,.55);text-decoration:line-through}
+#time{margin:0 auto 0 10px;font-variant-numeric:tabular-nums;color:rgba(255,253,246,.8)}
+#hint{color:rgba(255,253,246,.65);margin-right:12px}
+#fps{position:fixed;left:14px;top:12px;font:13px/1.4 Consolas,monospace;color:#fff;background:rgba(16,26,24,.55);padding:4px 8px;border-radius:3px;display:none}
+#start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:min(7vw,84px);background:rgba(228,234,231,.34);color:var(--ink);transition:opacity 1.6s}
+#start.gone{opacity:0;pointer-events:none}
+#start h1{writing-mode:vertical-rl;font-family:var(--kai);font-weight:400;font-size:min(15vh,128px);letter-spacing:.12em;margin:0;line-height:1.1}
+#start div{display:flex;flex-direction:column;align-items:flex-start;gap:20px;max-width:15em;font-size:16px;line-height:1.75}
+#start p{margin:0}
+#start .by{font-family:var(--kai);font-size:26px}
+#go{font:inherit;font-size:19px;color:#fffdf6;background:#a84a61;border:0;border-radius:4px;padding:12px 34px;cursor:pointer;min-width:9em}
+#go:hover{background:#8f3c51}
+#go[disabled]{background:#6d7f79;cursor:default}
+#end{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 1.6s;color:var(--ink)}
+#end.on{opacity:1;pointer-events:auto}
+#end button{font-family:var(--kai);font-size:26px;color:var(--ink);background:none;border:1px solid rgba(35,48,44,.4);border-radius:4px;padding:10px 30px;cursor:pointer}
+@media(max-width:720px){#hint{display:none}#names{font-size:12px}#names button:nth-child(even){display:none}#row button{min-width:0;padding:6px 9px}#bar{padding:36px 14px 12px}#cap{right:5vw}#start{flex-direction:row;gap:26px;padding:0 20px}}
+@media(prefers-reduced-motion:reduce){#start,#bar{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="桃花源记，第一人称三维短片"></canvas>
+<div id="cap" aria-live="polite"></div>
+<div id="end"><button id="again">再寻一次</button></div>
+<div id="bar">
+  <div id="names"></div>
+  <div id="track" tabindex="0" role="slider" aria-label="播放进度" aria-valuemin="0"><div id="fill"></div><div id="knob"></div></div>
+  <div id="row"><button id="play">播放</button><span id="time"></span><span id="hint">拖动画面可转头四顾</span><button id="speed">1 倍速</button><button id="sub" aria-pressed="true">字幕</button><button id="snd" aria-pressed="true">声音</button><button id="full">全屏</button></div>
+</div>
+<div id="fps"></div>
+<div id="start"><h1>桃花源记</h1><div><p class="by">晋 · 陶渊明</p><p>以渔人之眼，一镜到底。<br>全长约八分钟，配有声音。</p><button id="go" disabled>载入中</button><p>拖动画面可转头四顾</p></div></div>
+<noscript>需要启用 JavaScript。</noscript>
+<script>
+/*APP*/
+</script>
+</body>
+</html>
