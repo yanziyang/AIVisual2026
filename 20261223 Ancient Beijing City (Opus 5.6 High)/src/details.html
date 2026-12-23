@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Last Snow: how it was made</title>
+<style>
+:root{--snow:#e6eaed;--sheet:#f3f5f7;--ink:#1c2731;--soft:#51606d;--line:#bfc9d1;--robe:#7c1826;--steel:#3f6482;--night:#0f161c}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--snow);color:var(--ink);font:17px/1.62 Charter,"Bitstream Charter","Sitka Text",Cambria,Georgia,serif}
+h1,h2,h3{font-weight:600;line-height:1.14;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.5rem,6.2vw,4.6rem);letter-spacing:-.022em}
+h2{font-size:clamp(1.6rem,3.2vw,2.25rem);letter-spacing:-.012em;margin-bottom:.7rem}
+h3{font-size:1.12rem;margin:0 0 .3rem}
+p{margin:0 0 1rem;max-width:66ch}
+a{color:var(--steel);text-underline-offset:3px}
+code,pre{font-family:"Cascadia Mono",Consolas,Menlo,monospace;font-size:.84em}
+code{background:#d9e0e5;padding:.08em .34em;border-radius:3px}
+pre{background:var(--night);color:#d5dee6;padding:1rem 1.15rem;border-radius:4px;overflow-x:auto;line-height:1.55;margin:0 0 1.1rem;max-width:100%}
+pre i{color:#8fa3b3;font-style:normal}
+.wrap{width:min(1160px,100% - 2.5rem);margin-inline:auto}
+header{padding:clamp(2.4rem,6vw,4.6rem) 0 1.6rem}
+header p{font-size:1.18rem;color:var(--soft);max-width:58ch;margin:1.1rem 0 0}
+section{padding:clamp(2.6rem,6vw,4.6rem) 0 0}
+.ui,label,button,figcaption,th,td,.passes small,nav{font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif}
+/* live scene */
+.stage{background:var(--night);color:#d9e2e9;padding:1.4rem 0}
+.live{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:1.6rem;align-items:start}
+.screen{position:relative;aspect-ratio:16/9;background:#05080b;overflow:hidden}
+.screen canvas,.screen img{position:absolute;inset:0;width:100%;height:100%;display:block}
+#wait{position:absolute;inset:auto 0 0 0;padding:.6rem .9rem;margin:0;max-width:none;font-size:.86rem;background:#05080bcc}
+.bar{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;margin-top:.8rem;font-size:.9rem}
+.bar input[type=range]{flex:1 1 160px;min-width:120px;accent-color:#b9c9d6}
+.bar output{font-variant-numeric:tabular-nums;min-width:4.2em}
+button{font-size:.9rem;line-height:1;padding:.62rem .95rem;border-radius:3px;border:1px solid currentColor;background:none;color:inherit;cursor:pointer}
+button:hover{background:#ffffff1c}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #7fb0d6;outline-offset:3px}
+button[aria-pressed=true]{background:#d9e2e9;color:var(--night);border-color:#d9e2e9}
+main button:hover{background:#1c27311a}main button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.passes{list-style:none;margin:0;padding:0;display:grid}
+.passes li{border-top:1px solid #2c3942}.passes li:last-child{border-bottom:1px solid #2c3942}
+.passes label{display:grid;grid-template-columns:1.2rem 1fr;gap:.1rem .7rem;padding:.62rem 0;cursor:pointer;font-size:.95rem;align-items:start}
+.passes input{margin:.28rem 0 0;width:1rem;height:1rem;accent-color:#a9c3d8}
+.passes small{grid-column:2;color:#9fb0bd;font-size:.82rem;line-height:1.42}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.2rem;align-items:start}
+.side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:2.6rem;align-items:start}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.4rem 0}
+figure{margin:0}figure img{display:block;width:100%;height:auto}
+figcaption{font-size:.85rem;line-height:1.45;color:var(--soft);padding-top:.55rem}
+.compare{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--night)}
+.compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.compare .over{clip-path:inset(0 calc(100% - var(--cut,50%)) 0 0)}
+.compare::after{content:"";position:absolute;top:0;bottom:0;left:var(--cut,50%);width:2px;background:#fff}
+.slide{display:flex;gap:.9rem;align-items:center;font-size:.88rem;margin:.7rem 0 1.4rem}.slide input{flex:1;accent-color:var(--steel)}
+.cutout{background:repeating-conic-gradient(#d3dade 0 25%,#e3e8eb 0 50%) 0/20px 20px}
+.scroll{overflow-x:auto;margin:1rem 0 1.4rem}
+table{border-collapse:collapse;width:100%;font-size:.92rem;line-height:1.45}
+th,td{text-align:left;padding:.6rem 1.1rem .6rem 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}thead th{color:var(--soft);font-weight:500;font-size:.85rem}
+#gust{width:100%;height:auto;display:block;background:var(--sheet)}
+#gust text{font:13px "Segoe UI",system-ui,sans-serif;fill:var(--soft)}
+#robe{width:100%;aspect-ratio:620/780;display:block;background:var(--sheet)}
+.faults{list-style:none;margin:1.2rem 0 0;padding:0}
+.faults li{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:.3rem 2rem;padding:1.1rem 0;border-top:1px solid var(--line)}
+.faults p{margin:0}
+footer{padding:4rem 0 3.4rem;color:var(--soft);font-size:.95rem}
+@media(max-width:900px){.live,.side,.two{grid-template-columns:minmax(0,1fr)}.passes{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.4rem}.passes li:nth-last-child(2):nth-child(odd){border-bottom:1px solid #2c3942}#robeBox{max-width:420px}}
+@media(max-width:600px){body{font-size:16px}#gust text{font-size:32px}.trio,.passes{grid-template-columns:minmax(0,1fr)}.passes li:nth-last-child(2):nth-child(odd){border-bottom:0}.faults li{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>The Last Snow</h1>
+  <p>A ten-second film of the Forbidden City in a blizzard, made without a 3D model and without a video model. It is a few still pictures, cut into flat layers and moved by code. That code is running below.</p>
+</header>
+
+<div class="stage"><div class="wrap live">
+  <div>
+    <div class="screen"><canvas id="c" role="img" aria-label="The film's scene, drawn live: the emperor stands alone on the snowy imperial way while snow, smoke and crows move around him"></canvas><p id="wait">Starting the live scene…</p></div>
+    <div class="bar"><button id="play" aria-pressed="false">Play</button><input id="scrub" type="range" min="0" max="9.98" step="0.0167" value="0" aria-label="Film time"><output id="clock">0.0 s</output><button id="slow" aria-pressed="false">Quarter speed</button><button id="sound">Play with sound</button></div>
+  </div>
+  <div>
+    <ul class="passes" id="passes">
+      <li><label><input type="checkbox" checked data-off="nocloud">Drifting cloud<small>The sky slides along a slow swirl, behind the roofs.</small></label></li>
+      <li><label><input type="checkbox" checked data-off="nosmoke">Black smoke<small>Four columns of layered noise, rising slowly and leaning downwind.</small></label></li>
+      <li><label><input type="checkbox" checked data-off="nocrows">Crows<small>61 flat silhouettes flying as a flock.</small></label></li>
+      <li><label><input type="checkbox" checked data-off="nodrift">Ground drift<small>Thin ribbons of snow sliding over the courtyard.</small></label></li>
+      <li><label><input type="checkbox" checked data-off="nofigure">The emperor<small>Two pictures on bending grids.</small></label></li>
+      <li><label><input type="checkbox" checked data-off="nosnow">Falling snow<small>90,420 flakes, some behind him and some in front.</small></label></li>
+      <li><label><input type="checkbox" checked data-off="nograde">Colour grade<small>Cold, low in colour, darker at the edges, a trace of grain.</small></label></li>
+    </ul>
+    <div class="bar"><button id="none">Bare picture</button><button id="all">Everything</button></div>
+  </div>
+</div></div>
+
+<main class="wrap">
+<section>
+  <h2>What the brief ruled out</h2>
+  <p>The request was for a realistic, locked-off, very wide shot at 1920 × 1080 and 60 frames a second. Three of its conditions decided the method.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Condition</th><th>What it led to</th></tr></thead>
+    <tbody>
+      <tr><th>No 3D modelling</th><td>Nothing in the film has a modelled shape. The palace and the emperor are pictures. The snow uses perspective arithmetic, but each flake is a flat streak.</td></tr>
+      <tr><th>No video model</th><td>An image model made single stills. Every movement comes from hand-written code.</td></tr>
+      <tr><th>No fog</th><td>Distance has to be shown by scale, by smaller flakes and by smoke behind the roofs, not by a veil of haze.</td></tr>
+    </tbody></table></div>
+  <p>A fourth condition, “not run locally”, was dropped by the person who asked for the film. Everything ran on a laptop with 8 GB of memory and built-in graphics.</p>
+</section>
+
+<section>
+  <h2>From a tourist photo to an empty courtyard</h2>
+  <p>The starting point is a public-domain photograph of the Hall of Supreme Harmony on a sunny, crowded day. FLUX.2 [klein] 4B, an open image model, was asked to empty the courtyard and bring the storm, keeping the building and the camera where they were.</p>
+  <div class="compare" id="compare"><img data-src="palace.png" alt="The same courtyard, empty and snowbound under storm cloud"><img class="over" data-src="photo" alt="The original photograph: blue sky, yellow roofs and a crowd of visitors"></div>
+  <div class="slide ui"><span>Photograph</span><input id="cut" type="range" min="0" max="100" value="50" aria-label="Compare the photograph with the finished still"><span>Finished still</span></div>
+
+  <h3>Getting to full size</h3>
+  <p>This laptop could only make pictures of about 768 × 432. The still was enlarged to film size and sharpened in four overlapping pieces. The model added excellent detail, but it also turned the storm into a plain white day.</p>
+  <div class="trio">
+    <figure><img data-src="near1" alt="Soft, enlarged view of the hall's roof corner"><figcaption>Enlarged still: right light, soft detail</figcaption></figure>
+    <figure><img data-src="near2" alt="The same corner, sharp but brightly lit"><figcaption>Sharpened piece: fine detail, wrong light</figcaption></figure>
+    <figure><img data-src="near3" alt="The same corner, sharp and in storm light"><figcaption>Merged: detail from one, light from the other</figcaption></figure>
+  </div>
+  <p>The merge divides the sharp piece by a blurred copy of itself. What remains is only the fine variation, which then multiplies the blurred storm-lit still. The blur skips the sky, so roof edges get no bright outline.</p>
+<pre>result = blur(still) × (sharp + 9) / (blur(sharp) + 9)      <i>per colour channel, ratio limited to 0.22 … 2.6</i></pre>
+</section>
+
+<section>
+  <h2>Cutting the pictures into layers</h2>
+  <p>Smoke and cloud must pass behind the roofs, so the sky needs an exact edge. A rough roofline is placed by hand. From just above it, the code walks down each column until the brightness stops looking like the sky it came from.</p>
+  <p>The emperor was made on a plain white background, then edited once more so his robe hangs straight. Both pictures line up exactly. The second gives the still body, and the first gives the piece of robe the wind has caught.</p>
+  <div class="trio">
+    <figure><img data-src="mask.png" alt="Black and white mask: sky in white, buildings in black"><figcaption>Sky mask: white moves, black never does</figcaption></figure>
+    <figure class="pair"><img class="cutout" data-src="body.png" alt="The emperor from behind with his robe hanging straight" style="max-width:260px;margin:auto"><figcaption>Body. The top of the hat is repainted, because the model drew the crown's wings too large</figcaption></figure>
+    <figure><img class="cutout" data-src="panel.png" alt="The windblown piece of the robe on its own" style="max-width:260px;margin:auto"><figcaption>Windblown panel, drawn over the body</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>One wind for everything</h2>
+  <p>A single curve sets the strength of the wind: three gusts, at about 1.5, 4.7 and 8.1 seconds, over a slow swell. Snow, robe, ground drift, crows and sound all read the same curve, which is why they seem to belong to one storm.</p>
+  <svg id="gust" viewBox="0 0 1160 304" role="img" aria-label="Wind strength over ten seconds, with the slower response of the robe"></svg>
+  <p style="margin-top:1rem">Positions never use the strength directly. They use the distance the wind has travelled so far, which is the running total of that curve. When a gust arrives, flakes speed up; they never jump.</p>
+</section>
+
+<section class="side">
+  <div>
+    <h2>The robe bends and the body does not</h2>
+    <p>The body picture sits on a grid of 40 × 56 cells. Above the belt, the code never adds a movement at all, so the shoulders, arms and head cannot drift. Below it, movement grows towards the hem.</p>
+    <p>The panel is made of 41 strips running from the belt to the hem. The code never moves a point directly. It only turns each short segment of a strip, then lays the next one on its end. The cloth can swing, ripple and curl, but it cannot stretch.</p>
+<pre>turn  = gust lift      <i>late and soft</i>
+      + long ripple    <i>about 1.5 a second</i>
+      + short ripple   <i>about 2.5 a second</i>
+      + hem curl       <i>now and then, near the hem</i>
+
+point = previous point + segment rotated by turn</pre>
+    <p>Folds are shaded from the same ripples, so light seems to run across the cloth as it moves.</p>
+  </div>
+  <div id="robeBox">
+    <canvas id="robe" role="img" aria-label="The emperor's robe moving, close up"></canvas>
+    <div class="bar"><button id="grid" aria-pressed="false">Show the grids</button><button id="lift" aria-pressed="false">Panel only</button></div>
+    <figcaption>The same picture and code as in the film, close up. The grids show every fourth line.</figcaption>
+  </div>
+</section>
+
+<section>
+  <h2>A blizzard in perspective</h2>
+  <p>Each flake has a fixed place in a volume of air reaching 80 metres from the camera. The wind carries it sideways, gravity pulls it down at 1.1 to 2.3 metres a second, and two small wobbles keep its path from being straight. Dividing by distance puts it on the screen.</p>
+<pre>x = 960 + across × 1650 / distance
+y = 566 + (4.6 − height) × 1650 / distance      <i>566 is the horizon, 4.6 m the height of the camera</i></pre>
+  <p>Its streak runs from where it was a hundredth of a second earlier to where it is now. Near flakes therefore leave long, soft dashes and far ones are fine points, without any setting for either. A flake that reaches the ground starts again above the frame, so none is ever drawn below the snow.</p>
+  <p>Flakes farther away than the emperor are drawn before him, and the nearer ones after. The clumps are 1 to 2.7 cm across, larger than most real snow, so that they read at this size.</p>
+</section>
+
+<section class="two">
+  <div>
+    <h2>Smoke</h2>
+    <p>A column is a leaning, widening shape filled with noise. The noise is bent by more noise, which gives the rolling edges, and it slides upwards at 12 to 19 pixels a second. That is slow, because the fires are meant to be far away. A second look at the same noise, slightly offset, lights one side of each billow.</p>
+  </div>
+  <div>
+    <h2>Crows</h2>
+    <p>The flight is worked out once, in 240 steps a second. Each bird bolts upwards, then circles towards a shared point, avoids its neighbours and gets pushed by the gusts. In a frame it is a flat black shape: body, tail and two wings beating four to five times a second. Four quarter-strength copies give it motion blur.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Sound from nothing but noise</h2>
+  <p>There are no recordings and no music. Random noise passes through filters whose pitch and strength follow the gust curve. Press “Play with sound” above to hear it made in your browser.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Part</th><th>How it is made</th></tr></thead>
+    <tbody>
+      <tr><th>Low rumble</th><td>Deep noise below roughly 150 to 260 Hz</td></tr>
+      <tr><th>Body of the wind</th><td>A broad band that climbs from about 320 to 560 Hz in a gust</td></tr>
+      <tr><th>Howl around the eaves</th><td>Two narrow bands, near 500 and 900 Hz, heard mostly in strong gusts</td></tr>
+      <tr><th>Snow</th><td>A hiss above about 5 kHz, with tiny ticks for grains striking stone</td></tr>
+      <tr><th>Crows</th><td>17 rough calls in seven groups, shaped by two throat resonances, with a long echo for distance</td></tr>
+    </tbody></table></div>
+</section>
+
+<section>
+  <h2>Drawing and packing 600 frames</h2>
+  <p>A script opens a hidden browser, asks it for one frame at a time and pipes each to ffmpeg. Time comes from the frame number, not from a clock, so a slow computer gives the same film. Each frame took about 0.07 seconds to draw, and the final encoding about 80 seconds.</p>
+  <p>The final file is H.264 at about 46 megabits a second, encoded in two passes. Snow is hard to compress because almost nothing repeats from frame to frame. The result is 57 MB.</p>
+<pre>node prepare.mjs                 <i>stills → layers</i>
+node render.mjs film WORKDIR     <i>layers → 600 frames</i>
+node render.mjs final WORKDIR    <i>frames + sound → The Last Snow.mp4</i></pre>
+</section>
+
+<section>
+  <h2>What went wrong on the way</h2>
+  <ul class="faults">
+    <li><h3>The laptop ran out of memory</h3><p>A 1344 × 768 still needed 7.7 GB on an 8 GB machine and brought everything to a crawl. The job was stopped and replaced by small pictures and sharpened pieces.</p></li>
+    <li><h3>A courtyard appeared in the paving</h3><div><p>Asked to sharpen a piece showing only ground, with a description that mentioned a palace, the model built one. A description of paving alone fixed it.</p><figure style="max-width:420px;margin-top:.8rem"><img data-src="rejected" alt="The rejected piece: an invented courtyard with red columns and balustrades"><figcaption>The rejected piece. It should have shown only flagstones and snow.</figcaption></figure></div></li>
+    <li><h3>The blizzard was invisible</h3><p>90,000 flakes were being drawn, but every pixel of a streak was given the brightness of its faded tip. One value had to be worked out per pixel instead of per corner.</p></li>
+    <li><h3>A ghost hung beside the roof</h3><p>One roof tip reached farther out than the hand-placed line, so it was counted as sky and smeared with the cloud. Correcting the line there cured it.</p></li>
+    <li><h3>The robe flapped in slow motion</h3><p>The first ripples ran at 0.6 a second, far too lazy for a gale. They now run at roughly 1.5 to 2.5.</p></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Checks, and what was not checked</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Question</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><th>Is the file right?</th><td>1920 × 1080, 60 fps, 600 frames, 10.000 seconds, stereo sound, no decoding errors</td></tr>
+      <tr><th>Do the buildings or ground move?</th><td>Not by one pixel value, over seven moments drawn without snow and grain</td></tr>
+      <tr><th>Does the emperor move above the belt?</th><td>Not by one pixel value, in the same test</td></tr>
+      <tr><th>And in the finished film?</th><td>Best-fitting shift under 0.01 pixels for the hall and under 0.05 for the emperor, which is measurement noise</td></tr>
+      <tr><th>Can the crows be heard?</th><td>They measure about 2 to 6 decibels above the wind in their own range</td></tr>
+    </tbody></table></div>
+  <p>When these checks were made, nobody had listened to the sound or watched the film at full speed. Both were judged from measurements and single frames.</p>
+</section>
+
+<section>
+  <h2>What is not historical</h2>
+  <p>The hall in the photograph was rebuilt in 1695, half a century after the Chongzhen Emperor's death. The hall he knew on this spot, Huangji Dian, looked different. His robe and winged crown follow Ming court dress only loosely, and he is an invented figure, not a likeness. The storm and the smoke are staged.</p>
+</section>
+</main>
+
+<footer class="wrap"><p>Guide photograph: <a href="https://commons.wikimedia.org/wiki/File:20200110_Hall_of_Supreme_Harmony_courtyard-3.jpg">20200110 Hall of Supreme Harmony courtyard-3</a>, Wikimedia Commons, CC0. Image model: FLUX.2 [klein] 4B, Apache 2.0, run with stable-diffusion.cpp. This page works offline; the live scene is the film's own code at 960 × 540, so it is softer than the film.</p></footer>
+
+<script>
+/*DATA*/
+globalThis.FILM_SIZE = [960, 540];
+/*ENGINE*/
+</script>
+<script>
+const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+for (const i of document.querySelectorAll('[data-src]')) i.src = DATA[i.dataset.src];
+$('cut').oninput = e => $('compare').style.setProperty('--cut', e.target.value + '%');
+
+// one clock for the scene, the graph and the close-up
+const clock = { t: 0, on: false, speed: 1, audio: null }; let last = 0, dirty = true; const seen = { c: true, gust: false, robe: false };
+new IntersectionObserver(L => { for (const e of L) seen[e.target.id] = e.isIntersecting; dirty = true; }, { rootMargin: '80px' }).observe($('c'));
+const watch = new IntersectionObserver(L => { for (const e of L) seen[e.target.id] = e.isIntersecting; dirty = true; }, { rootMargin: '80px' }); watch.observe($('gust')); watch.observe($('robe'));
+const setPlay = on => { clock.on = on; $('play').textContent = on ? 'Pause' : 'Play'; $('play').setAttribute('aria-pressed', on); if (!on) stopSound(); dirty = true; };
+const setSlow = on => { clock.speed = on ? .25 : 1; $('slow').setAttribute('aria-pressed', on); if (on) stopSound(); };
+function stopSound() { if (clock.audio) { const a = clock.audio; clock.audio = null; a.node.onended = null; try { a.node.stop(); } catch { } $('sound').textContent = 'Play with sound'; } }
+$('play').onclick = () => setPlay(!clock.on); $('slow').onclick = () => setSlow(clock.speed === 1);
+$('scrub').oninput = e => { stopSound(); clock.t = +e.target.value; setPlay(false); };
+let context, track;
+$('sound').onclick = async () => {
+  if (clock.audio) { stopSound(); return; }
+  const b = $('sound'); context ??= new AudioContext(); context.resume();
+  if (!track) { b.textContent = 'Making the sound…'; b.disabled = true; await new Promise(r => setTimeout(r, 60)); const s = sound.synth(10); track = context.createBuffer(2, s.out[0].length, 48000); s.out.forEach((o, i) => track.copyToChannel(Float32Array.from(o, v => v * s.k), i)); b.disabled = false; }
+  setSlow(false); const node = context.createBufferSource(); node.buffer = track; node.connect(context.destination); const at = context.currentTime + .08; node.start(at); node.onended = stopSound; clock.audio = { node, at }; b.textContent = 'Stop the sound'; clock.t = 0; clock.on = true; setPlay(true);
+};
+
+// which passes are drawn
+const opt = {}, boxes = [...document.querySelectorAll('#passes input')], sync = () => { for (const b of boxes) opt[b.dataset.off] = !b.checked; dirty = true; };
+for (const b of boxes) b.onchange = sync; $('none').onclick = () => { boxes.forEach(b => b.checked = false); sync(); }; $('all').onclick = () => { boxes.forEach(b => b.checked = true); sync(); };
+
+// the wind graph
+const X = t => 60 + t * 107, Y = v => 262 - (v - .2) / 1.15 * 232, line = f => 'M' + Array.from({ length: 301 }, (_, i) => X(i / 30).toFixed(1) + ' ' + Y(f(i / 30)).toFixed(1)).join('L');
+$('gust').innerHTML = Array.from({ length: 11 }, (_, i) => `<path d="M${X(i)} 30V262" stroke="#d6dde2"/><text x="${X(i)}" y="291" text-anchor="middle">${i}${i === 10 ? ' s' : ''}</text>`).join('')
+  + `<path d="M60 262H1130" stroke="#bfc9d1"/><path d="${line(wind.gust)}" fill="none" stroke="#3f6482" stroke-width="3"/><path d="${line(figure.slack)}" fill="none" stroke="#7c1826" stroke-width="3"/>`
+  + `<text x="${X(4.05)}" y="${Y(1.2)}" text-anchor="end" style="fill:#2f506b;font-weight:600">Wind</text><text x="${X(5.6)}" y="${Y(1.12)}" style="fill:#7c1826;font-weight:600">Robe, a moment later</text><path id="head" d="M0 24V262" stroke="#1c2731" stroke-width="1.5"/>`;
+
+// the robe, close up: the same two grids as in the film, drawn larger
+const robe = (() => {
+  const cv = $('robe'), gl = cv.getContext('webgl2', { antialias: true, premultipliedAlpha: true }); if (!gl) return null; cv.width = 744; cv.height = 936;
+  const make = (v, f) => { const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); return p; };
+  const p = make(shaders.figureV, shaders.figureF.replace('*tint*S;', '*tint*S;k=pow(k,vec3(1./2.2));')), at = n => gl.getAttribLocation(p, n), un = n => gl.getUniformLocation(p, n), F = sceneModule.scene.figure, tex = src => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
+  const white = document.createElement('canvas'); white.width = white.height = 2; const w2 = white.getContext('2d'); w2.fillStyle = '#fff'; w2.fillRect(0, 0, 2, 2); const T = { white: tex(white) }, G = {};
+  for (const [n, [a, b]] of Object.entries(figure.sizes)) { const data = new Float32Array((a + 1) * (b + 1) * 5), tri = figure.gridIndex(a, b), L = []; for (let j = 0; j <= b; j++) for (let i = 0; i <= a; i++) { const k = j * (a + 1) + i; if (j % 4 === 0 && i < a) L.push(k, k + 1); if (i % 4 === 0 && j < b) L.push(k, k + a + 1); } const v = gl.createVertexArray(), vb = gl.createBuffer(), ti = gl.createBuffer(), li = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW); for (const [q, c, o] of [['pos', 2, 0], ['tex', 2, 2], ['shade', 1, 4]]) { gl.enableVertexAttribArray(at(q)); gl.vertexAttribPointer(at(q), c, gl.FLOAT, false, 20, o * 4); } gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ti); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, tri, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, li); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(L), gl.STATIC_DRAW); G[n] = { data, v, vb, ti, li, nt: tri.length, nl: L.length }; }
+  let ready = false; Promise.all(['body.png', 'panel.png'].map(n => { const i = new Image; i.src = DATA[n]; return i.decode().then(() => T[n.slice(0, -4)] = tex(i)); })).then(() => { ready = dirty = true; });
+  const s = { grid: false, lift: false };
+  return { s, draw(t) { if (!ready) return; figure.bodyGrid(F.body, t, G.body.data); figure.panelGrid(F.panel, t, G.panel.data); gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(p); gl.uniform1i(un('img'), 0);
+    for (const n of s.lift ? ['panel'] : ['body', 'panel']) { const g = G[n], o = new Float32Array(g.data); for (let i = 0; i < o.length; i += 5) { o[i] = (o[i] + 30) / 620 * 1920; o[i + 1] = (o[i + 1] + 14) / 780 * 1080; } gl.bindVertexArray(g.v); gl.bindBuffer(gl.ARRAY_BUFFER, g.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, o); gl.bindTexture(gl.TEXTURE_2D, T[n]); gl.uniform3f(un('tint'), .95, .84, .76); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.ti); gl.drawElements(gl.TRIANGLES, g.nt, gl.UNSIGNED_SHORT, 0);
+      if (s.grid) { gl.bindTexture(gl.TEXTURE_2D, T.white); gl.uniform3f(un('tint'), ...(n === 'body' ? [.16, .34, .55] : [.95, .62, .25])); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.li); gl.drawElements(gl.LINES, g.nl, gl.UNSIGNED_SHORT, 0); } } } };
+})();
+const toggle = (id, k) => $(id).onclick = () => { robe.s[k] = !robe.s[k]; $(id).setAttribute('aria-pressed', robe.s[k]); dirty = true; }; if (robe) { toggle('grid', 'grid'); toggle('lift', 'lift'); } else $('robe').replaceWith('This close-up needs WebGL 2.');
+
+let live = false;
+function tick(now) {
+  requestAnimationFrame(tick); const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (clock.on) { if (clock.audio) { clock.t = Math.max(0, context.currentTime - clock.audio.at); if (clock.t >= 9.98) { stopSound(); clock.t = 0; } } else clock.t = (clock.t + dt * clock.speed) % 9.98; } else if (!dirty) return;
+  dirty = false; const f = Math.min(599, clock.t * 60);
+  if (live && seen.c) { render(Math.floor(f), opt); $('scrub').value = clock.t; $('clock').textContent = clock.t.toFixed(1) + ' s'; }
+  if (seen.gust) $('head').setAttribute('transform', `translate(${X(clock.t)} 0)`);
+  if (robe && seen.robe) robe.draw(f / 60);
+}
+requestAnimationFrame(tick);
+film().then(() => { live = true; $('wait').remove(); clock.t = still ? 5.2 : 0; if (!still) setPlay(true); dirty = true; }).catch(e => { console.error(e); const i = new Image; i.src = DATA['palace.png']; i.alt = 'The finished still picture of the palace'; $('c').replaceWith(i); $('wait').textContent = 'The live scene needs WebGL 2, which this browser did not provide. This is the still picture it is built from.'; });
+</script>
+</body>
+</html>
