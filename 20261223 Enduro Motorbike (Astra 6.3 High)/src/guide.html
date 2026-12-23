@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RIFT 27 — Enduro Motorbike · Implementation guide</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#121615">
+<style>@@css@@</style>
+</head>
+<body id="top">
+<svg aria-hidden="true" style="display:none"><symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M5 3 21 12 5 21Z"/></symbol>
+<symbol id="code" viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+<symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol></svg>
+<header><div class="wrap bar">
+<a class="logo" href="#top" aria-label="Rift 27 home"><i></i>RIFT<span>27</span></a>
+<nav aria-label="Chapters"><a href="#shots">Shots</a><a href="#rig">Bike &amp; rider</a><a href="#motion">Motion</a><a href="#optics">Reflections</a><a href="#stage">Forest</a><a href="#sound">Sound</a><a href="#blender">Blender</a></nav>
+<button data-file="motion.js" class="source"><svg><use href="#code"/></svg>View source</button>
+<button class="mobile" aria-expanded="false" aria-label="Show chapters"><svg><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
+</div></header>
+<main>
+<div class="hero">
+<img class="cover" alt="A rider in red and black leans a mud-spattered enduro bike into a forest bend." src="@@reverse.webp@@">
+<div class="wrap"><div class="intro"><div class="overline"><b></b> Implementation guide</div>
+<h1>ENDURO<br>MOTORBIKE</h1>
+<p>How the rider, suspension and shifting reflections work together in a 20-second forest ride.</p>
+<div class="cta"><button class="accent" id="watch"><svg><use href="#play"/></svg>Watch film</button><span class="mono">00:20 &nbsp; / &nbsp; 30 FPS</span></div></div></div>
+<div class="corner mono"><i></i>06 &nbsp; LOW PASS &nbsp; / &nbsp; F547</div>
+</div>
+
+<section id="shots" class="wrap compact">
+<div class="between"><h2>Shot sequence</h2><span class="small">Select a shot to play from its first frame <svg><use href="#next"/></svg></span></div>
+<div class="strip">@@shots@@</div>
+</section>
+<section id="rig" class="wrap two">
+<div class="text"><div class="overline"><b></b>01 &nbsp; Bike &amp; rider</div>
+<h2>Keeping the hands on the grips</h2>
+<p>The gloves move with the handlebars. Each time the rider crouches or the fork turns, the rig finds a new elbow position between the shoulder and glove. It angles the elbow outward, then rotates and scales the two arm pieces to meet there.</p>
+<p>The boots stay on the footpegs. A separate knee target rises with the hips, so the rider can stand over a bump while both feet stay planted.</p>
+<div class="links"><button data-file="rider.js" data-at="function fit(">rider.js</button><button data-file="motion.js" data-at="let perpendicular">motion.js</button></div></div>
+<figure><div class="compare" id="compare">
+<img src="@@paint.webp@@" alt="Rendered motorbike and rider from the exhaust side">
+<img class="wire" src="@@mesh.webp@@" alt="Matching wireframe of the rider and bike">
+<span class="tag left">Mesh</span><span class="tag right">Render</span><i class="line"><b>‹&nbsp; ›</b></i>
+<input type="range" aria-label="Share of image showing wireframe" id="wipe" min="0" max="100" value="48"></div>
+<figcaption>Drag the divider to inspect the wheel spokes, tread blocks and jointed limbs.</figcaption></figure>
+<div class="mechanics"><img src="@@shot3.webp@@" alt="Close view of the spokes, fork and front brake rotor">
+<div><h3>What spins with the wheel?</h3><p>Each wheel carries 36 spokes and 40 rows of tread. The front wheel turns by the distance travelled divided by its 0.352 m radius. The rear uses 0.338 m and spins 1.7% faster than pure rolling to suggest slip.</p></div>
+<div><h3>What moves independently?</h3><p>The <code>weld()</code> function batches rigid parts by material within each moving group. The fork and rotating wheel keep separate transforms, so the brake caliper can follow the fork while the disc spins past it.</p><div class="links"><button data-file="bike.js" data-at="function wheel(">bike.js</button></div></div>
+</div></section>
+
+<div class="band"><section id="motion" class="wrap">
+<div class="overline"><b></b>02 &nbsp; Motion</div><h2>One bump, two wheel contacts</h2>
+<p class="lede">The front wheel meets a ridge before the rear. Scrub the film to compare the suspension offsets at each axle. The traces come from the simulation that drives the ride.</p>
+<div class="dash"><div class="screen"><video id="motionFilm" preload="metadata" playsinline muted controls poster="@@shot3.webp@@" aria-label="Film synchronised to motion data"></video></div>
+<div class="readout"><div class="between"><strong class="mono" id="shotname">FRONT AXLE</strong><output id="clock" class="mono"></output></div>
+<div class="meters"><div><span>Speed</span><b id="speed"></b> km/h</div><div><span>Engine</span><b id="rpm"></b> rpm</div><div><span>Lean</span><b id="lean"></b>°</div><div><span>Gear</span><b id="gear"></b></div></div>
+<div class="legend"><span>Front <strong id="front"></strong></span><span>Rear <strong id="rear"></strong></span></div>
+<div class="trace"><canvas id="plot" width="1100" height="260" aria-label="Front and rear suspension offsets over a half-second interval"></canvas></div>
+<div class="between scale mono"><span id="from"></span><span>0.50 s window</span><span id="to"></span></div></div>
+</div>
+<div class="scrub"><span class="mono">0 s</span><input id="time" aria-label="Film frame" min="1" max="600" value="388" type="range"><span class="mono">20 s</span></div>
+<div class="thirds"><div><h3>Plot the route</h3><p>The route advances 360 m along its forward axis. Sampling the centreline every 10 cm gives a path of about 390 m. A tighter bend ahead lowers the target speed. The full ride is then timed to 20 seconds.</p><div class="links"><button data-file="core.js" data-at="function centre(">core.js</button></div></div>
+<div><h3>Sample the surface</h3><p>Two damped springs respond to the road height 1.44 m apart. At 480 updates per second, the rig takes 16 steps per film frame. Their average motion lifts the chassis and their difference pitches it.</p><div class="links"><button data-file="motion.js" data-at="a.v+=">motion.js</button></div></div>
+<div><h3>Look into the turn</h3><p>The lean responds to speed squared and the bend one metre ahead. The head follows the curve six metres ahead. That extra distance lets the rider look toward the exit before the bike straightens.</p><div class="links"><button data-file="motion.js" data-at="neck+=">motion.js</button></div></div></div>
+</section></div>
+
+<section id="optics" class="wrap two flip">
+<figure class="lens"><img id="goggles" src="@@yaw-20.webp@@" alt="Amber goggles reflecting a wet road between dark trees">
+<div class="between knob"><label for="yaw">Head rotation</label><output id="angle" class="mono">−20°</output></div>
+<input type="range" aria-label="Rider head yaw in degrees" min="-24" max="24" step="2" value="-20" id="yaw">
+<div class="between scale mono"><span>−24°</span><button id="reset">Reset angle</button><span>+24°</span></div>
+</figure>
+<div class="text"><div class="overline"><b></b>03 &nbsp; Reflections</div>
+<h2>What moves inside the goggles?</h2>
+<p>Turn the rider’s head and follow the bright strip of road across the amber lens. These 25 views hold the camera, forest and bike fixed at frame 186. Only the head and its reflection probe move.</p>
+<p>A cube camera beside the lens captures six 256 × 256 views of the surroundings. For each pixel, the shader reflects the viewing direction around the curved surface normal, then looks up that direction in the six views.</p>
+<pre class="snippet"><code>vec3 r = lookQ * reflect(I, N);
+vec3 sky = textureCube(env, r).rgb;</code></pre>
+<p>The same tree appears at different points as the lens turns. The shader also shifts the tint from gold toward red at shallow angles.</p>
+<div class="links"><button data-file="rider.js" data-at="vec3 r=lookQ">rider.js</button><button data-file="motion.js" data-at="probe.position">motion.js</button></div></div>
+</section>
+<section class="wrap terrain" id="stage">
+<div class="overline"><b></b>04 &nbsp; Environment</div>
+<h2>Building the wet forest</h2>
+<div class="thirds">
+<div><img alt="Onboard view through the layered forest" src="@@shot2.webp@@"><h3>Depth between the trees</h3><p>A seeded drawing routine fills a 2,048-pixel square texture with trees, shrubs and grass. The scene places these cutouts on planes at different depths and angles. Mist softens distant silhouettes as the camera moves.</p><div class="links"><button data-file="forest.js" data-at="function card(">forest.js</button></div></div>
+<div><img alt="Forest and sky reflected in wet ruts behind the rider" src="@@shot4.webp@@"><h3>Sky in the puddles</h3><p>A second camera mirrors the main view across the local road plane. The road shader combines noise at three scales with the tyre tracks. In a puddle the reflection gets stronger and the ripples distort it less.</p><div class="links"><button data-file="forest.js" data-at="float wet=">forest.js</button><button data-file="post.js" data-at="renderer.setRenderTarget(puddle)">post.js</button></div></div>
+<div><img alt="Mud on the moving bike and streaks of passing trees" src="@@hero.webp@@"><h3>Mud and motion blur</h3><p>Local coordinates keep mud stuck to each moving part. The background blends 16 samples using depth and camera motion. For exterior film shots, five wheel and spray samples soften the spinning spokes and flying droplets.</p><div class="links"><button data-file="finish.js" data-at="float stain=">finish.js</button><button data-file="export.js" data-at="function resolveFrame(">export.js</button></div></div>
+</div>
+<details class="passes"><summary>How the renderer assembles one frame</summary>
+<ol>
+<li><strong>Set the pose.</strong> Read the cached suspension state, move the bike and rider, then position the main, reflection and goggle cameras.</li>
+<li><strong>Render reflections.</strong> Hide the road while drawing the mirror view so it cannot reflect itself. Restore the road before capturing the forest from the goggles.</li>
+<li><strong>Combine the layers.</strong> Save the scenery’s colour and depth. Use depth to blur the passing landscape before drawing the bike, rider and 5,200 points for spray and rain.</li>
+<li><strong>Finish the image.</strong> Blend the wheel samples for the film, darken small creases using nearby depth values, then add highlight glow and fine grain.</li>
+</ol>
+<p>The offline viewer starts with a 1.54-megapixel limit. If its measured rate falls below 29 fps over 2.6 seconds, it reduces the pixel budget by 26%, down to a minimum budget of 620,000 pixels. The film exporter uses a separate budget so the output stays at 1920 × 1080.</p>
+<div class="links"><button data-file="post.js" data-at="function frame(">post.js</button><button data-file="film.js" data-at="vec3 haze=">film.js</button><button data-file="run.js" data-at="count/frameCost">run.js</button></div>
+</details></section>
+<section id="sound" class="wrap two">
+<div class="text"><div class="overline"><b></b>05 &nbsp; Sound</div><h2>Listen to the gear change</h2>
+<p>At 5,400 rpm, a single four-stroke cylinder fires 45 times a second. The engine loop starts with those pulses, varies their timing and pressure, then changes playback speed with rpm.</p>
+<p>Listen for the brief drop in engine level and the click as the gear changes. The same acceleration and suspension data also shape the intake and chassis sounds.</p>
+<div class="links"><button data-file="sound.js" data-at="const exhaust=">sound.js</button><button data-file="export.js" data-at="async function renderAudio(">export.js</button></div></div>
+<div class="mixer"><div class="between"><h3>Isolated sound layers</h3><span class="mono">02.50 – 08.50 s</span></div>
+@@layers@@
+<small>All three excerpts cover the same six seconds. The quieter layers are boosted for listening. The film uses the full stereo mix.</small>
+</div>
+</section>
+
+<section id="blender" class="wrap">
+<div class="overline"><b></b>06 &nbsp; Blender</div><h2>One ride, two renderers</h2>
+<p class="lede">The 1080p MP4 comes from the Three.js scene. This guide embeds a 960 × 540 copy. Blender reuses its geometry, movement and six cuts. Compare frame 102 to see how Cycles changes the light, mist and framing.</p>
+<div class="pair"><figure><img src="@@same.webp@@" alt="Three.js at frame 102"><figcaption><strong>Three.js</strong> &nbsp; Real-time scene with screen-space effects</figcaption></figure>
+<figure><img src="@@cycles@@" alt="Cycles test render at frame 102"><figcaption><strong>Blender 4.5</strong> &nbsp; Cycles test render with a wider lens</figcaption></figure></div>
+<div class="thirds"><div><h3>Transfer the animation</h3><p>The exporter records mesh attributes, parent links and 600 poses. The Blender script rotates the scene 90° about X to put Z up. It decomposes the transforms into position, rotation and scale keys.</p><div class="links"><button data-file="export.js" data-at="function exportScene(">export.js</button></div></div>
+<div><h3>Rebuild the effects</h3><p>Blender adds two spray meshes to 164 imported meshes. Shape keys cycle through the droplet positions. Cycles computes reflections from the scene, and a mist pass blends distant objects into the haze.</p><div class="links"><button data-file="blender.py" data-at="mist.start">blender.py</button></div></div>
+<div><h3>Edit the shot</h3><p>In <code>Enduro.blend</code>, jump to frame 186 and select <strong>Head turn</strong>. Adjust the rotation keys and press F12 to check the reflection. From frames 241 to 360 the head, torso and upper arms are hidden for the onboard camera.</p><div class="links"><button data-file="blender.py" data-at="o.hide_render">blender.py</button></div></div>
+</div></section>
+<section class="wrap rebuild" id="build">
+<div class="between"><h2>Rebuild the project</h2><button class="source" data-file="build.cjs"><svg><use href="#code"/></svg>View source</button></div>
+<p>These commands run from the original project folder with Node.js, Playwright, Chrome, FFmpeg and Blender installed. Save a copy of any edits first. Each build replaces its corresponding output.</p>
+<details><summary>Bundle the offline viewer</summary><p>Three.js, the tree atlas and the scene scripts are embedded in <code>Enduro.html</code>. Run the playback check with local Chrome. Set <code>PLAYWRIGHT_DIR</code> if the Playwright module lives elsewhere.</p><pre>node build.cjs
+node checks/playback.cjs</pre></details>
+<details><summary>Render the 1080p film and stereo sound</summary><p>Chrome renders 600 frames and a 48 kHz stereo track into <code>checks/work</code>. FFmpeg encodes H.264 video and AAC sound. Run these commands in PowerShell.</p><pre>node checks/make.cjs
+./checks/encode.ps1</pre></details>
+<details><summary>Build and check the editable scene</summary><p>Render the soundtrack first. The scene export writes <code>scene.json</code>, then Blender packs textures and sound into <code>Enduro.blend</code>. The check reopens it and renders frames 102 and 186.</p><pre>node checks/make.cjs scene
+blender -b --factory-startup --python src/blender.py
+blender -b Enduro.blend --python checks/verify.py</pre></details>
+</section>
+</main>
+<footer><div class="wrap between"><a class="logo" href="#top"><i></i>RIFT<span>27</span></a><p>Enduro Motorbike · Implementation guide<br>The film preview, illustrations, sound and source excerpts are embedded for offline use.</p><a href="#top">Back to top ↑</a></div></footer>
+<dialog id="cinema" aria-label="Film with camera notes"><div class="between dialogbar"><span class="mono">RIFT 27 &nbsp; / &nbsp; FILM PREVIEW</span><button class="close" aria-label="Close film"><svg><use href="#close"/></svg></button></div>
+<video id="film" controls playsinline preload="none" aria-label="Enduro film with stereo sound"></video>
+<div class="filmnote"><button id="prev" aria-label="Previous shot"><svg><use href="#next"/></svg></button><div><h3 id="cut"></h3><p id="note"></p></div><button id="nextshot" aria-label="Next shot"><svg><use href="#next"/></svg></button></div></dialog>
+<dialog id="files" aria-label="Project source"><div class="between dialogbar"><span class="mono">PROJECT SOURCE</span><button class="close" aria-label="Close source"><svg><use href="#close"/></svg></button></div><div class="filebar"><select id="select" aria-label="Source file"></select><button id="copy">Copy file</button></div><pre tabindex="0" id="codeview"></pre></dialog>
+<script id="data" type="application/json">@@data@@</script>
+<script>@@js@@</script>
+</body></html>

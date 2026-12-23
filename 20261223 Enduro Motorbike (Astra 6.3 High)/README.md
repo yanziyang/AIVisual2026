@@ -1,6 +1,6 @@
 # RIFT 27  /  Enduro
 
-**[Watch the film](Enduro.mp4)** · [Open the interactive scene](Enduro.html) · [Edit in Blender](Enduro.blend)
+**[Watch the film](Enduro.mp4)** · [Open the interactive scene](Enduro.html) · [Edit in Blender](Enduro.blend) · [Implementation guide](Implementation.html)
 
 Twenty seconds on a wet forest stage. The MP4 is a 1920 × 1080 H.264 render at 30 fps with stereo sound. Open the HTML directly in Chrome or Edge for a continuous loop with camera, speed, weather and mesh controls. The HTML works offline and starts muted.
 
@@ -36,3 +36,9 @@ The scene adapts the forest, renderer utilities, controls and audio synthesis fr
 3. To rebuild the Blender file after step 2, run `node checks/make.cjs scene`, then `blender -b --factory-startup --python src/blender.py`. This replaces the project file, so save edits under another name first.
 4. The checks are `node checks/playback.cjs` for offline browser playback and `blender -b Enduro.blend --python checks/verify.py` for the packed assets, animation and two short Cycles test renders.
 
+
+### Standalone implementation guide
+
+Open **Implementation.html** directly in Chrome or Edge. The film preview, motion data, mesh comparison, goggle study, audio examples and source browser travel with the single file. No local server is needed.
+
+Run `node checks/guide-assets.cjs` after rendering the film and the Blender checks, then `node guide.cjs` to bundle the page. The assets are generated under `checks/work/guide`. Run `node checks/guide-test.cjs` to check the result offline.
