@@ -186,18 +186,18 @@ footer{margin-top:50px;padding:30px 0 50px;border-top:1px solid var(--line);colo
  <p>The valley holds <b><span id="trees">837,144</span></b> spruces and larches. Each has its own place, height, turn and tint. A tree close to the eye has hundreds of triangles and a far one has ten. A hard switch between them would pop, so chance decides: near a limit, each sub-picture of a frame draws one version or the other, and the average is a smooth blend.</p>
  <div class="shots">
   <figure><img src="{{still:62.6:960:1100,619,430,40}}" alt="The marmot standing by its burrow in the grass" width="960" height="540"><figcaption><b>Marmot.</b> The body is a mathematical formula for a distance, turned into a surface once at the start. The fur is that surface drawn again and again, a little further out each time, with only the hairs left standing.</figcaption></figure>
-  <figure><img src="{{still:64.2:960:1100,619,410,200}}" alt="The eagle’s two yellow feet with black claws reaching over the burrow" width="960" height="540"><figcaption><b>Feet.</b> Golden eagles have feathers right down to the toes. The leg feathers use the fur method with longer, flatter hairs.</figcaption></figure>
+  <figure><img src="{{still:64.2:960:1500,844,200,30}}" alt="The eagle’s two yellow feet with black claws reaching over the burrow" width="960" height="540"><figcaption><b>Feet.</b> Golden eagles have feathers right down to the toes. The leg feathers use the fur method with longer, flatter hairs.</figcaption></figure>
   <figure><img src="{{still:23.6:960}}" alt="A second eagle circling in front of the mountains" width="960" height="540"><figcaption><b>Second eagle.</b> Wings and tail are built from single feathers that bend and spread. The eagle’s own wingtips at the edge of the view use the same feathers.</figcaption></figure>
   <figure><img src="{{still:78.4:960}}" alt="Low flight over the turquoise lake" width="960" height="540"><figcaption><b>Lake.</b> Three layers of small waves reflect the sky and the real mountains around it. The colour is that of water with fine rock flour from a glacier.</figcaption></figure>
  </div>
 </section>
 
 <section id="frame" class="w">
- <h2>One frame is {{N}} pictures</h2>
- <p>Each film frame is the average of <b>{{N}} complete pictures</b>, depending on the shot. Each one is taken at a slightly different moment and shifted by a fraction of a pixel. That one habit gives soft edges, motion blur, the blend between levels of detail and the blur of the eye, all at once.</p>
+ <h2>One frame is a dozen pictures</h2>
+ <p>Each film frame is the average of <b>11 to 14 complete pictures</b>, depending on the shot. Each one is taken at a slightly different moment and shifted by a fraction of a pixel. That one habit gives soft edges, motion blur, the blend between levels of detail and the blur of the eye, all at once.</p>
  <div class="btns" id="nb"><button aria-pressed="true">1 picture</button><button aria-pressed="false">4 pictures</button><button aria-pressed="false">12 pictures</button></div>
  <figure class="stack" id="ns" style="margin-top:8px"><img src="{{fig:n1:1120:280,140,1640,310}}" alt="Enlarged detail from one picture: jagged and grainy" width="1120" height="560"><img hidden src="{{fig:n4:1120:280,140,1640,310}}" alt="Average of four: smoother" width="1120" height="560"><img hidden src="{{fig:n12:1120:280,140,1640,310}}" alt="Average of twelve: clean" width="1120" height="560"><figcaption>A small part of the opening frame of this page, enlarged four times. Look at the edges of the feathers.</figcaption></figure>
- <p>The landscape, the renderer and the film are about 900 dense lines of plain JavaScript and shader code that use WebGL2, the graphics interface every browser has. A hidden Chrome window draws the frames, and ffmpeg packs them. Nothing had to be installed for it. On this computer’s built-in graphics (Intel Iris Xe) the film took {{TIME}}.</p>
+ <p>The landscape, the renderer and the film are about 900 dense lines of plain JavaScript and shader code that use WebGL2, the graphics interface every browser has. A hidden Chrome window draws the frames, and ffmpeg packs them. Nothing had to be installed for it. On this computer’s built-in graphics (Intel Iris Xe) the film took 1 hour and 46 minutes.</p>
 </section>
 
 <section id="sound" class="w">
@@ -221,7 +221,7 @@ footer{margin-top:50px;padding:30px 0 50px;border-top:1px solid var(--line);colo
   <figure><img src="{{still:28:960}}" alt="Circling in rising air" width="960" height="540"><figcaption><b>3. Rising air, 0:20.</b> The wings bank and the head stays level.</figcaption></figure>
   <figure><img src="{{still:42.4:960}}" alt="The lens of sharpness on a distant marmot" width="960" height="540"><figcaption><b>4. Searching, 0:31.</b> The lens opens on something 620 m away.</figcaption></figure>
   <figure><img src="{{still:54:960}}" alt="Diving with the lens on the prey" width="960" height="540"><figcaption><b>5. The dive, 0:44.</b> 700 m of curve in 15 seconds.</figcaption></figure>
-  <figure><img src="{{still:63.6:960}}" alt="The strike, slowed down" width="960" height="540"><figcaption><b>6. The strike, 1:00.</b> The last 36 m, stretched to almost seven seconds.</figcaption></figure>
+  <figure><img src="{{still:64.9:960}}" alt="The strike, slowed down" width="960" height="540"><figcaption><b>6. The strike, 1:00.</b> The last 36 m, stretched to almost seven seconds.</figcaption></figure>
   <figure><img src="{{still:71.4:960}}" alt="Flying off over the edge of the meadow" width="960" height="540"><figcaption><b>7. Missed, 1:07.</b> Over the edge, and the ground falls away.</figcaption></figure>
   <figure><img src="{{still:83.4:960}}" alt="Low over the lake towards the light" width="960" height="540"><figcaption><b>8. Home, 1:15.</b> Three metres above the lake, until the eye closes.</figcaption></figure>
  </div>
@@ -230,7 +230,7 @@ footer{margin-top:50px;padding:30px 0 50px;border-top:1px solid var(--line);colo
 <section id="checks" class="w">
  <h2>Checks and limits</h2>
  <h3>What was checked</h3>
- <ul class="l">{{CHECKED}}</ul>
+ <ul class="l"><li>The finished file: 1920×1080, 60 frames a second, 5,327 frames, 88.8 seconds, stereo sound of the same length. All frames decode without errors.</li><li>Sudden changes from one frame to the next: the only strong ones are at the hidden cuts at 0:20, 0:31 and 1:15. There are no flashes.</li><li>Flicker: the eye was held still in six test moments and the frames compared. The average change was about 1 step of 255. The lake was the worst spot at 11 steps, and smoothing the ripples brought it down to 4. The most that remains is a fine grain in the lens, about 5 steps.</li><li>Movement: the head never turns faster than 31° per second, apart from two quick bird-like glances in shot 1. The path never goes below the ground.</li><li>Frames from every shot were looked at, from the finished film.</li><li>Sound: loudness −17.8 LUFS, highest peak −1.8 dB, no clipping.</li><li>This page was opened in Chrome at desktop and phone width: no errors, and nothing loaded from elsewhere.</li></ul>
  <h3>What to doubt</h3>
  <ul class="l">
   <li>Nobody listened to the sound while it was made, and nobody watched the film in real time. I checked levels, a frequency picture and timing against the shots, and I looked at still frames.</li>
@@ -246,10 +246,10 @@ footer{margin-top:50px;padding:30px 0 50px;border-top:1px solid var(--line);colo
  <h2>Make it again</h2>
  <p>You need Node, Python with numpy and Pillow, ffmpeg, and Chrome. <code>WORKDIR</code> is any folder outside the project, with about 3 GB free.</p>
 <pre>node world.mjs WORKDIR            # the landscape, about a minute
-node render.mjs film WORKDIR 12   # every frame; run it again to resume
+node render.mjs film WORKDIR 11   # every frame; run it again to resume
 node render.mjs events WORKDIR    # flight data for the sound
 STEMS=1 python src/sound.py WORKDIR
-node render.mjs final WORKDIR 95  # joins picture and sound, under 95 MB
+node render.mjs final WORKDIR 95  # joins picture and sound, about 95 MB
 node page.mjs WORKDIR             # this page</pre>
  <h3>Sources</h3>
  <ul class="l" style="font-size:15.5px">

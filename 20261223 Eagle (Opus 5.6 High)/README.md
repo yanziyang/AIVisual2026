@@ -17,15 +17,15 @@ You need Node 22 or newer, Python with numpy (and Pillow for the page), ffmpeg, 
 
 ```
 node world.mjs WORKDIR              # grows the landscape, about a minute
-node render.mjs film WORKDIR 12     # draws every frame; run it again to resume
+node render.mjs film WORKDIR 11     # draws every frame; run it again to resume
 node render.mjs events WORKDIR      # flight data for the sound
 STEMS=1 python src/sound.py WORKDIR # sound.wav, and each layer for the page
-node render.mjs final WORKDIR 95    # joins picture and sound, at most 95 MB
+node render.mjs final WORKDIR 95    # joins picture and sound, about 95 MB
 ```
 
-In PowerShell, write `$env:STEMS=1; python src/sound.py WORKDIR` instead. The rendering took {{TIME}} on an Intel Iris Xe.
+In PowerShell, write `$env:STEMS=1; python src/sound.py WORKDIR` instead. The rendering took 1 hour and 46 minutes on an Intel Iris Xe.
 
-Useful for changes: `node render.mjs shots WORKDIR 4:12,6:4.3 8` draws single frames (shot : second), and `node render.mjs clip WORKDIR 5:9:10` draws a piece of a shot. The shots are in `src/11-film.js`.
+Useful for changes: `node render.mjs shots WORKDIR 4:11,6:4.3 8` draws single frames (shot : second), and `node render.mjs clip WORKDIR 5:9:10` draws a piece of a shot. The shots are in `src/11-film.js`.
 
 ## Make the page again
 
@@ -70,7 +70,20 @@ Eagles may also see faster motion than people. That is measured in falcons and a
 
 ## Checked, and not checked
 
-{{CHECKED}}
+**Checked**
+
+- The finished file: 1920×1080, 60 frames a second, 5,327 frames, 88.8 seconds, stereo sound of the same length. All frames decode without errors.
+- Sudden changes from one frame to the next: the only strong ones are at the hidden cuts at 0:20, 0:31 and 1:15. There are no flashes.
+- Flicker: the eye was held still in six test moments and the frames compared. The average change was about 1 step of 255. The lake was the worst spot at 11 steps, and smoothing the ripples brought it down to 4. The most that remains is a fine grain in the lens, about 5 steps.
+- Movement: the head never turns faster than 31° per second, apart from two quick bird-like glances in shot 1. The path never goes below the ground.
+- Frames from every shot were looked at, from the finished film.
+- Sound: loudness −17.8 LUFS, highest peak −1.8 dB, no clipping.
+- The details page was opened in Chrome at desktop and phone width: no errors, and nothing loaded from elsewhere.
+
+**Not checked**
+
+- Nobody listened to the sound, and nobody watched the film in real time. Only levels, a frequency picture, timing and single frames were checked.
+- The film was made and tested on one computer only.
 
 ## Sources
 
