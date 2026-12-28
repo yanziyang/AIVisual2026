@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sundog — F-22 Raptor | Production notes</title>
+<style>
+:root{color-scheme:dark;--ink:#eeefea;--mute:#a4b3bd;--sun:#ffb66e;--line:#31414a;--surface:#12222c}
+*{box-sizing:border-box}body{margin:0;background:#09131b;color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+main,footer,header{width:min(1380px,92%);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:18px}
+header{border-bottom:1px solid var(--line);padding:24px 0 18px}
+small,nav,.code,footer,.num,time{font:600 12px/1.4 Consolas,monospace;letter-spacing:.09em;text-transform:uppercase}
+nav{display:flex;gap:26px}
+a{color:inherit;text-decoration:none}a:hover,summary:hover{color:var(--sun)}
+.tag{display:flex;align-items:center;gap:12px}
+.tag svg{color:var(--sun);width:34px;height:28px}
+h1,h2,h3,p{margin:0}
+h1{font:800 clamp(48px,6vw,88px)/1 "Arial",sans-serif;letter-spacing:-.06em}
+h2{font:650 clamp(27px,3.2vw,46px)/1.1 "Segoe UI",sans-serif;letter-spacing:-.04em}
+h3{font-size:21px;line-height:1.22;letter-spacing:-.02em}
+p{color:#bac8d0;max-width:67ch}
+.heading{padding:34px 0 26px;align-items:flex-end}
+.heading p{font-size:clamp(18px,2vw,29px);letter-spacing:-.03em}
+small,.num{color:var(--sun)}
+.spec{text-align:right;color:var(--mute);line-height:2}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) clamp(226px,23%,306px);gap:20px}
+video{display:block;aspect-ratio:16/9;width:100%;background:black;object-fit:contain}
+.deck{display:flex;flex-direction:column;gap:4px}
+button{cursor:pointer;display:flex;align-items:center;gap:14px;background:none;color:var(--ink);font:600 clamp(14px,1.25vw,18px)/1.2 "Segoe UI",sans-serif;border:0;border-left:3px solid transparent;text-align:left;padding:6px 10px;flex:1}
+button:hover{background:#172934}button[aria-pressed=true]{background:#20333e;border-color:var(--sun)}
+button small{display:block;font-size:11px;letter-spacing:.07em;color:var(--mute);margin-bottom:3px}
+button[aria-pressed=true] small{color:var(--sun)}
+button img{width:34%;max-width:98px;aspect-ratio:16/9;object-fit:cover}
+.notes{min-height:131px;padding:20px 0;display:grid;grid-template-columns:110px 1fr;gap:16px;align-items:start;border-bottom:1px solid var(--line)}
+.notes p{font-size:16px;line-height:1.5}.notes time{color:var(--sun);padding-top:5px}
+section{margin-top:70px;scroll-margin-top:20px}
+.intro{display:grid;grid-template-columns:1fr 1.2fr;gap:36px;align-items:end}
+.intro h2{margin-top:10px}
+.pipeline{margin:34px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:32px 44px}
+article{border-top:1px solid var(--line);padding-top:19px}
+article h3{margin:6px 0 11px}
+.wave{margin-top:28px;background:#101f29;padding:24px}
+.wave svg{display:block;width:100%;height:90px}
+.wave .code{font-size:11px;color:var(--mute);margin-top:14px}
+.wave path{stroke-width:1.7;fill:none}
+.cues{display:grid;grid-template-columns:repeat(4,1fr);gap:30px;padding-top:16px}.cues p{font-size:15px;margin-top:5px}
+pre{font:14px/1.65 Consolas,monospace;background:#061017;color:#ccdce4;overflow:auto;padding:20px;max-height:540px;tab-size:4}
+summary{font:16px/1.5 Consolas,monospace;cursor:pointer;padding:14px 0}details{border-top:1px solid var(--line)}
+footer{margin-top:65px;padding:22px 0 34px;border-top:1px solid var(--line);color:var(--mute)}
+@media(max-width:950px){.stage{grid-template-columns:1fr}.deck{display:grid;grid-template-columns:repeat(4,1fr)}button{padding:6px 8px}button img{display:none}.notes{min-height:0}.cues{grid-template-columns:1fr 1fr}.intro{grid-template-columns:1fr;gap:15px}}
+@media(max-width:610px){nav{gap:12px;font-size:10px}.tag{font-size:10px;gap:6px}.tag svg{width:23px}.heading{align-items:start;flex-direction:column;gap:8px}.spec{text-align:left;line-height:1.5;font-size:10px}.deck{grid-template-columns:repeat(2,1fr)}.notes{display:block}.notes p{font-size:15px;margin-top:6px}.pipeline{grid-template-columns:1fr}.cues{gap:16px}section{margin-top:44px}.wave{padding:10px}footer{font-size:10px}header{padding:15px 0}nav a:first-child{display:none}}
+</style>
+</head>
+<body id="top">
+<header>
+<div class="tag code"><svg aria-hidden="true" viewBox="0 0 50 40"><path fill="currentColor" d="M25 0L30 14L48 27V32L29 25L34 36L33 40L25 36L17 40L16 36L21 25L2 32V27L20 14Z"/></svg>Flight cinematography</div>
+<nav><a href="#film">Film</a><a href="#build">Visuals</a><a href="#audio">Sound</a><a href="#source">Source</a></nav>
+</header>
+<main>
+<div class="row heading"><div><h1>SUNDOG</h1><p>Lockheed Martin F-22 Raptor</p></div>
+<div class="spec code">Production notes &nbsp; / &nbsp; 08 shots<br>1920 × 1080 &nbsp; · &nbsp; 30 fps &nbsp; · &nbsp; 24 seconds</div></div>
+<div class="stage" id="film">
+<div><video controls playsinline preload="metadata" poster="@POSTER@" aria-label="Sundog, a fictional air combat short" src="data:video/mp4;base64,@MOVIE@"></video>
+<div class="notes"><time>00.00 / 24.00</time><p id="note"></p></div></div>
+<div class="deck" role="group" aria-label="Play from a shot, in seconds and frames">@SHOTS@</div>
+</div>
+<section id="build">
+<div class="intro"><div><small>01 &nbsp; / &nbsp; Image</small><h2>Building the chase</h2></div><p>Eight shots follow the same engagement from different viewpoints. The camera starts beside the Raptor, changes allegiance briefly to follow the other fighter, then stays with the missile before cutting back to the other fighter. The sequence is fictional and uses stylized 3D aircraft.</p></div>
+<div class="pipeline">
+<article><div class="num">A &nbsp; / &nbsp; Model</div><h3>One silhouette for each fighter</h3><p>Python builds meshes from cross sections. The Raptor has a sharp nose, broad wing roots, two outward-canted fins and rectangular nozzles. The opposing jet has one circular exhaust. A separate reflective surface gives each cockpit its amber tint.</p></article>
+<article><div class="num">B &nbsp; / &nbsp; Lighting</div><h3>Gold above, blue below</h3><p>Two backgrounds created with Imagegen supply the cloud tops and alpine terrain. The renderer samples those images from the camera’s viewing direction. A 1,536-pixel shadow map for each mesh and a warm directional light bring out the wing edges and tail shadows.</p></article>
+<article><div class="num">C &nbsp; / &nbsp; Motion</div><h3>Two exposures per frame</h3><p>ModernGL renders the scene twice for each output frame, ten milliseconds apart. A shader compares the current and previous positions of each vertex on screen. Eight samples along that motion soften the fast passes while preserving detail on the tracked aircraft.</p></article>
+<article><div class="num">D &nbsp; / &nbsp; Effects</div><h3>From flash to falling smoke</h3><p>At frame 480 the renderer starts 112 expanding fire and smoke particles and 220 fragments. Noise breaks up the outlines as the fire cools. The camera pulls back and follows the falling jet while the smoke from the first blast drifts out of frame.</p></article>
+</div></section>
+<section id="audio"><div class="intro"><div><small>02 &nbsp; / &nbsp; Sound</small><h2>Cutting to the roar</h2></div>
+<p>Sound generated the orchestral score, jet pass and blast. The edit repeats part of the opening rhythm to carry it into the pursuit. Different playback speeds, stereo pans and fades turn the same jet recording into passes at several distances.</p></div>
+<div class="wave"><svg aria-label="Level of the stereo mix over 24 seconds" role="img" viewBox="0 0 1080 80" preserveAspectRatio="none"><path stroke="#88a3af" d="@BARS@"/><path stroke="#ffb66e" d="M143 0v80 M434 0v80 M720 0v80 M989 0v80"/><path id="needle" stroke="#fff" d="M1 0v80"/></svg><div class="row code"><span>00 s</span><span>06 s</span><span>12 s</span><span>18 s</span><span>24 s</span></div></div>
+<div class="cues"><div><small>03.18 s</small><p>First flyby peaks as the camera falls behind.</p></div><div><small>09.65 s</small><p>A short crack marks motor ignition.</p></div><div><small>16.00 s</small><p>Two offset blast layers carry the impact.</p></div><div><small>21.97 s</small><p>The jet returns over the closing brass.</p></div></div>
+</section>
+<section id="source"><div class="intro"><div><small>03 &nbsp; / &nbsp; Implementation</small><h2>Inside the render</h2></div><p>The source files below are embedded for offline reading. To rebuild the film, run these commands in the supplied <b>src</b> folder with Python 3.14, OpenGL 3.3, FFmpeg and FFprobe available. The two PNG backgrounds and three WAV recordings live beside the code.</p></div>
+<pre>python -m pip install -r requirements.txt
+python render.py 1920 0 720
+python mix.py
+python finish.py</pre>
+@CODE@
+</section>
+</main>
+<footer><span>Sundog &nbsp; / &nbsp; Fictional aerial sequence</span><a href="#top">Back to film ↑</a></footer>
+<script>
+const notes=@NOTES@, player=document.querySelector('video'), buttons=[...document.querySelectorAll('.deck button')], label=document.querySelector('time'), note=document.querySelector('#note');
+let active=-1;
+const pad=n=>String(n).padStart(2,'0');
+function refresh(){
+ const t=player.currentTime,frame=Math.floor(t*30+.0001);
+ let i=0;
+ while(i<7&&Number(buttons[i+1].dataset.at)<=t+.001)i++;
+ if(active!==i){
+  active=i;
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+  note.textContent=notes[i];
+ }
+ label.textContent=pad(Math.floor(frame/30))+'.'+pad(frame%30)+' / 24.00';
+ document.querySelector('#needle').setAttribute('transform','translate('+45*t+' 0)');
+}
+buttons.forEach(b=>b.addEventListener('click',()=>{player.currentTime=Number(b.dataset.at);refresh();player.play().catch(()=>{});}));
+player.addEventListener('timeupdate',refresh);
+player.addEventListener('seeked',refresh);
+refresh();
+</script>
+</body></html>

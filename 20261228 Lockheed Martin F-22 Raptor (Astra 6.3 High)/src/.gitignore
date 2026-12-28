@@ -1,0 +1,7 @@
+review/
+__pycache__/
+*.dat
+mix.wav
+part*.mp4
+progress.log
+proxy.mp4

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caldera • Inside the film</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;--gold:#efb774;--line:#323636;--ink:#f6f0e6;--dim:#a3aca9;background:#0a0e0f;color:var(--ink);font:16px/1.61 "Segoe UI",Arial,sans-serif}
+body{margin:0}main,header,footer{width:min(92%,1490px);margin:auto}
+header,footer,.bar,.controls{display:flex;align-items:center;justify-content:space-between;gap:1em}
+header{height:85px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:16px;color:var(--gold);font:26px Georgia,serif;letter-spacing:.26em}
+.meta,small,.kicker,.time,.index,summary{font:12px/1.45 Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.kicker,.index{color:var(--gold)}button{cursor:pointer;background:transparent;color:inherit;border:0;padding:0;font:inherit;text-align:left}button:hover{color:var(--gold)}button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.hero{display:grid;grid-template-columns:minmax(0,2.8fr) minmax(280px,1fr);align-items:stretch;gap:4%;margin:38px 0 23px}
+video{display:block;width:100%;aspect-ratio:16/9;background:#000}aside{display:flex;flex-direction:column;padding:6px 0}h1,h2,h3,p{margin:0}
+h1,h2,h3{font:normal clamp(31px,3.5vw,58px)/1.1 Georgia,serif;letter-spacing:-.025em}
+h1{margin:.45em 0 .38em}p{color:#c0c8c5;max-width:66ch}
+#note{font-size:clamp(15px,1.15vw,19px)}.time{color:var(--ink)}
+.controls{margin-top:auto;padding-top:23px}.arrows{display:flex;gap:8px}.arrows button{border:1px solid #424847;border-radius:50%;width:40px;height:40px;text-align:center;font-size:20px}.arrows button:disabled{opacity:.3;cursor:auto}
+.bar{border-top:1px solid var(--line);padding:19px 0 12px}.bar p{font-size:14px}
+#strip{display:flex;gap:11px;overflow-x:auto;scrollbar-color:#586160 transparent;scrollbar-width:thin;padding:4px 3px 15px;scroll-snap-type:x proximity}
+.tile{flex:0 0 clamp(130px,11vw,187px);scroll-snap-align:start;color:#bac2bf;font-size:13px}
+.tile img{display:block;width:100%;aspect-ratio:16/9;margin-bottom:9px;opacity:.63}
+.tile:hover img,.tile[aria-current=true] img{opacity:1}
+.tile[aria-current=true]{color:var(--gold)}.tile[aria-current=true] img{outline:2px solid var(--gold);outline-offset:1px}
+.index{margin-right:.5em;font-size:11px}
+article{margin:70px 0 60px;display:grid;grid-template-columns:1fr 1.9fr;gap:7%;border-top:1px solid var(--line);padding-top:40px}
+h2{font-size:clamp(32px,3.1vw,49px);margin:.32em 0 .6em}h3{font-size:25px;margin:0 0 12px}
+section+section{margin-top:34px}.copy p+p{margin-top:1em}
+code{color:var(--gold);font-size:.93em}details{border-top:1px solid var(--line)}summary{cursor:pointer;text-transform:none;color:#e7ddd1;padding:16px 0;font-size:14px;overflow-wrap:anywhere}summary:hover{color:var(--gold)}
+pre{overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:24px;background:#11191a;max-height:450px;color:#d1ded7;font:13px/1.65 Consolas,monospace}
+footer{border-top:1px solid var(--line);padding:30px 0 45px}.copy{min-width:0}
+@media(max-width:900px){.hero,article{display:block}aside{padding:24px 0 0}header{height:66px}.brand{font-size:21px;gap:8px}.meta{font-size:10px}.hero{margin-top:22px}.controls{padding-top:15px}article{margin:38px 0}.copy{padding-top:13px}#note{min-height:74px}}
+@media(max-width:560px){header .meta{max-width:10em;text-align:right}.bar p{display:none}.brand svg{width:30px}footer{flex-wrap:wrap}.time{font-size:11px}}
+</style></head>
+<body><header><div class="brand"><svg width="40" height="40" viewBox="0 0 42 42" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="21" cy="21" r="19"/><path d="M4 29L17 15L22 18L25 16L38 29M6 32L17 21L23 25L26 22L36 32M12 35L18 28L25 32M20 11L23 6"/></svg>CALDERA</div><div class="meta">Inside the film &nbsp; / &nbsp; 30 seconds</div></header>
+<main>
+<div class="hero">
+<video id="film" poster="data:image/jpeg;base64,@@POSTER@@" preload="metadata" playsinline controls aria-label="Caldera, a dinosaur survival teaser with music and effects" src="data:video/mp4;base64,@@MOVIE@@"></video>
+<aside><div class="kicker" id="counter">Shot 01 / 15</div><h1 id="scene">Landfall</h1><p id="note"></p>
+<div class="controls"><div class="time" id="range"></div><div class="arrows"><button aria-label="Previous shot" id="prev">←</button><button aria-label="Next shot" id="next">→</button></div></div></aside>
+</div>
+<div class="bar"><div class="kicker">Shot index</div><p>Select a frame to inspect the cut. Play to follow the notes.</p></div>
+<div id="strip" aria-label="Film shots"></div>
+<article><div><small class="kicker">01 &nbsp;/&nbsp; Picture</small><h2>From sunrise<br>to free fall</h2></div><div class="copy">
+<section><h3>Cutting the chase</h3><p>The opening gives the herd nearly three seconds. By the time the predator fills the frame, a shot lasts barely half a second. The cut from the hatchling to the adult eye connects the two animals. The orange reflection in the iris sets up the eruption.</p></section>
+<section><h3>What moves on screen</h3><p>Thirteen original stills from the built-in ImageGen tool supply the landscapes, dinosaurs and human action. The main characters hold their poses within each shot. The C# renderer animates the camera, light, airborne creatures, spray, debris and bubbles. Cuts between poses carry the running and diving action.</p><p>FFmpeg resizes each still to 1920 × 1080 with a Lanczos filter. For each frame the renderer samples the image through a moving crop with roll and timed shake. A second pass adds radial blur on rapid moves, then a small amount of grain. Tight crops, especially the jaws, trade detail for proximity.</p></section>
+<section><h3>Wings, gravity and fire</h3><p>Each flying silhouette is a mesh of triangles. The wrist and wingtip follow separate cycles, so the tip trails the downstroke. A perspective projection makes the closest animals sweep across the frame faster. The renderer averages four exposures across half a frame for the fly-by.</p><p>The eruption uses a different model. Each fragment gets a launch time, velocity and downward acceleration. Its vertical position follows <code>y = y₀ + v₀t + ½gt²</code> with positive y pointing down. A short streak follows its velocity. The title uses a Baskerville Old Face mask, a simulated bevel and a moving band of light.</p></section>
+</div></article>
+<article><div><small class="kicker">02 &nbsp;/&nbsp; Sound</small><h2>Scoring the escape</h2></div><div class="copy">
+<section><h3>Seven recordings, thirteen layers</h3><p>Sound generated two instrumental cues and five effects for this film. The mix brings the jungle forward in the opening, lands the explosion at 11.75 seconds, then adds fast strings and percussion. Slowing and filtering part of the blast gives the footstep a separate low impact.</p><p>The second wing pass becomes rushing air at the ledge. At the waterline the orchestra drops out, leaving the splash and bubbles exposed. The last brass hit returns with the title. FFmpeg mixes the layers at 48 kHz and limits the peaks before AAC encoding.</p></section></div></article>
+<article><div><small class="kicker">03 &nbsp;/&nbsp; Build</small><h2>Render notes</h2><small>1920 × 1080 &nbsp; / &nbsp; 24 fps<br>720 frames &nbsp; / &nbsp; Rec. 709<br>H.264 &nbsp; / &nbsp; AAC stereo</small></div>
+<div class="copy"><section><h3>Reproduce the master</h3><p>The player and notes work offline in this file. Rebuilding also requires the project’s <code>src</code> folder with the original artwork and audio. On Windows, use PowerShell 7.4 or later, .NET SDK 10, FFmpeg with libx264, FFprobe, Python 3 and the Baskerville Old Face font.</p><p>From the project directory, run <code>./Render.ps1 -Preview</code> for a contact sheet, or <code>./Render.ps1</code> to rebuild the video and this page. The full command replaces both outputs. The encoder writes 8-bit YUV 4:2:0 at CRF 15 with the MP4 index at the beginning for fast playback.</p></section>
+<section><h3>Source and image prompts</h3>@@SOURCE@@</section></div></article>
+</main><footer><small>Caldera &nbsp; / &nbsp; Original dinosaur thriller</small><small>Picture &amp; sound &nbsp; • &nbsp; Offline edition</small></footer>
+<script>
+const shots=@@SHOTS@@;
+const el=id=>document.getElementById(id),film=el('film'),strip=el('strip');
+const two=n=>String(n).padStart(2,'0'),tc=f=>'00:'+two(Math.floor(f/24))+':'+two(f%24);
+let current=-1;
+function display(i){
+ if(i===current)return;
+ current=i;const s=shots[i];
+ el('counter').textContent='Shot '+two(i+1)+' / '+shots.length;
+ el('scene').textContent=s.title;el('note').textContent=s.note;
+ el('range').textContent=tc(s.start)+' — '+tc(s.end);
+ el('prev').disabled=i===0;el('next').disabled=i===shots.length-1;
+ Array.from(strip.children).forEach((btn,j)=>btn.setAttribute('aria-current',String(i===j)));
+ const node=strip.children[i],x=node.offsetLeft-strip.offsetLeft;
+ if(x<strip.scrollLeft||x+node.clientWidth>strip.scrollLeft+strip.clientWidth)
+ strip.scrollLeft=x-strip.clientWidth/2+node.clientWidth/2;
+}
+function seek(i){
+ if(i<0||i>=shots.length)return;
+ film.currentTime=(film.paused?shots[i].thumb:shots[i].start)/24+.001;
+ display(i);
+}
+shots.forEach((s,i)=>{
+ let b=document.createElement('button');b.className='tile';
+ b.innerHTML='<img alt="" src="data:image/jpeg;base64,'+s.image+'"><span class="index">'+two(i+1)+'</span>'+s.title;
+ b.onclick=()=>seek(i);strip.appendChild(b);
+});
+function sync(){let at=Math.floor(film.currentTime*24+.001),i=0;while(i+1<shots.length&&at>=shots[i].end)i++;display(i)}
+el('prev').onclick=()=>seek(current-1);el('next').onclick=()=>seek(current+1);
+film.addEventListener('timeupdate',sync);film.addEventListener('seeked',sync);
+film.addEventListener('play',function tick(){sync();if(!film.paused)requestAnimationFrame(tick)});
+display(0);
+</script></body></html>

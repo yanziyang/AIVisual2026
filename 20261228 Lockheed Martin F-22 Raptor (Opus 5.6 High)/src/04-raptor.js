@@ -1,0 +1,72 @@
+// F-22 Raptor from its public dimensions: length 18.92 m, span 13.56 m, tailplane span 8.84 m, leading edges swept 42 degrees, trailing edges 17, fins leaning out 28.
+// Moving parts: 1/2 tailplanes, 3/4 rudders, 5/6 flaperons, 7/8 ailerons, 9 upper and 10 lower nozzle flaps, 11/12 bay doors (inner, outer)
+const F22 = {
+  top: curve([[0, -.29], [.25, -.20], [.7, -.085], [1.5, .085], [2.6, .28], [3.6, .42], [5, .56], [6, .66], [7, .70], [8.5, .73], [10.5, .71], [12.5, .62], [14.5, .47], [16.4, .30]]),
+  hw: curve([[0, .012], [.25, .115], [.7, .27], [1.5, .49], [2.6, .74], [3.6, .92], [5, 1.10], [6, 1.18], [7.6, 1.16]]),
+  yc: curve([[0, -.30], [1.5, -.25], [2.6, -.19], [3.6, -.13], [5, -.05], [6, .0], [7.6, .02]]),
+  lw: curve([[0, .008], [.25, .075], [.7, .17], [1.5, .30], [2.6, .46], [3.6, .60], [5, .76], [6, .84], [7.6, .8]]),
+  yl: curve([[0, -.31], [.25, -.37], [.7, -.44], [1.5, -.56], [2.6, -.70], [3.6, -.80], [5, -.89], [6, -.93], [7.6, -.80]]),
+  bot: curve([[0, -.31], [.25, -.38], [.7, -.46], [1.5, -.60], [2.6, -.76], [3.6, -.87], [5, -.955], [6, -.98], [7.6, -.80]]),
+  // main body behind the intakes
+  Hw: curve([[5.6, 1.16], [6.1, 1.60], [6.9, 2.00], [7.6, 2.08], [12, 2.10], [15, 2.06], [16.4, 1.96]]), Yc: curve([[5.6, .02], [7, .05], [9, .06], [13, .06], [16.4, .06]]),
+  Lw: curve([[5.6, 1.72], [8, 1.76], [12, 1.72], [14.5, 1.60], [16.4, 1.50]]), Yl: curve([[5.6, -.90], [7, -.98], [11, -.98], [13.5, -.86], [15.2, -.62], [16.4, -.40]]), Bot: curve([[5.6, -.97], [7, -1.02], [11, -1.02], [13.5, -.90], [15.2, -.66], [16.4, -.43]]),
+};
+const lipS = (x, y) => 5.95 + max(0, x - 1.16) * .78 + (.05 - y) * .52;   // where the intake begins: swept back outwards and downwards
+const topAt = (s, x) => { const k = clamp(abs(x) / F22.Hw(s)); return F22.Yc(s) + (F22.top(s) - F22.Yc(s)) * (1 - pow(k, 1.9)); };
+async function buildRaptor() {
+  const h = new Hull(), F = F22, side = p => [ORG - p[2], p[1] + 1.5], T = { mat: MAT.top, mirror: 0 }, BM = { mat: MAT.bottom, mirror: 0 }, SM = { mat: MAT.side, mirror: 0, uv: side };
+  // forebody: rounded top, hard chine, sloping side, flat keel
+  const fs = u => 7.4 * (u * u * .55 + u * .45), sink = s => .06 * smooth(5.9, 6.4, s), foreTop = (s, k) => { const p = lerp(2.0, 1.9, smooth(1, 5, s)), q = lerp(.62, .80, smooth(2, 6, s)); return F.yc(s) + (F.top(s) - F.yc(s)) * pow(max(0, 1 - pow(abs(k), p)), q) - sink(s); };
+  h.grid((u, v) => { const s = fs(u), k = 1 - (1 - v) ** 1.5 * sign(1 - v); const kk = v < 0 ? v : sin(v * PI / 2); return [F.hw(s) * kk, foreTop(s, kk), Z(s)]; }, 70, 20, { ...T, sym: true });
+  h.grid((u, v) => { const s = fs(u), b = sin(v * PI) * .035 * smooth(0, 3, s); return [lerp(F.hw(s), F.lw(s), v) + b, lerp(F.yc(s), F.yl(s), v) - sink(s) * (1 - 2 * v), Z(s)]; }, 60, 8, SM);
+  h.grid((u, v) => { const s = fs(u); return [F.lw(s) * (1 - v), lerp(F.yl(s), F.bot(s), 1 - (1 - v) ** 2) + sink(s), Z(s)]; }, 60, 8, BM);
+  // main body, starting at the slanted intake lips
+  const B1 = 16.4, bs = (u, s0) => lerp(s0, B1, u);
+  h.grid((u, v) => { const x0 = F.Hw(7) * v, s = bs(u, lipS(abs(x0), .05) - .12), x = F.Hw(s) * v; return [x, topAt(s, x), Z(s)]; }, 90, 30, { ...T, sym: true });
+  h.grid((u, v) => { const y0 = lerp(.05, -.98, v), s = bs(u, lipS(2.0 - .28 * v, y0)), b = sin(v * PI) * .03; return [lerp(F.Hw(s), F.Lw(s), v) + b, lerp(F.Yc(s), F.Yl(s), v), Z(s)]; }, 70, 12, SM);
+  h.grid((u, v) => { const x0 = 1.74 * (1 - v), s = bs(u, lipS(max(x0, 1.16), -.98)), x = F.Lw(s) * (1 - v); return [x, lerp(F.Yl(s), F.Bot(s), smooth(0, .25, v)), Z(s)]; }, 90, 24, BM);
+  // intake: lip, duct running back into the dark, and the gap that keeps slow air from the fuselage out
+  const ring = (a, inset, back) => { // around the opening: top, side, bottom, inner wall
+    const q = [[1.27, .16], [1.96, .02], [1.70, -.92], [1.27, -.96]], w = ((a % 1) + 1) % 1 * 4, i = floor(w), k = w - i, A = q[i % 4], B = q[(i + 1) % 4], c = [1.55, -.42], x = lerp(A[0], B[0], k), y = lerp(A[1], B[1], k), X = lerp(x, c[0], inset), Y = lerp(y, c[1], inset); return [X, Y, Z(lipS(x, y) + back)]; };
+  h.grid((u, v) => ring(v, .07, 3.2 * u * u + .0), 14, 48, { mat: MAT.duct, mirror: 0, uv: (p, u) => [u * 3.2, 0] }); h.grid((u, v) => ring(v, .07 * u, 0), 1, 48, { mat: MAT.side, mirror: 0, uv: side }); h.grid((u, v) => mix3(ring(v, .07, 3.2), [1.55, -.42, Z(lipS(1.55, -.42) + 3.2)], u), 1, 24, { mat: MAT.black, mirror: 0 });
+  // wing with separate flaperon and aileron
+  const X0 = 1.9, X1 = 6.78, wx = v => lerp(X0, X1, v), le = v => 5.4 + wx(v) * TAN42, te = v => { const x = wx(v); return 15.25 - x * TAN17 - max(0, x - 6.15) * .62; }, wing = { le, te, n: [.057, .998, 0], th: v => (te(v) - le(v)) * lerp(.056, .043, v) * (1 + .9 * smooth(.14, 0, v)), at: (s, v) => { const x = wx(v), c = (s - le(v)) / (te(v) - le(v)); return [x, .055 - (x - X0) * .0568 + .05 * sin(PI * clamp(c)) * (1 - v), Z(s)]; } };
+  const W = { mat: MAT.top, mat2: MAT.bottom, mirror: 0, uvf: (p, s) => [s, abs(p[0])] }, hv = .565, G = .0016;
+  h.foil(wing, 0, .775, 0, 1, { ...W, nc: 26, nv: 26 }); h.foil(wing, .779, 1, 0, hv - G, { ...W, part: 5, mirror: 6, nc: 6 }); h.foil(wing, .779, 1, hv + G, .905, { ...W, part: 7, mirror: 8, nc: 6 }); h.foil(wing, .775, 1, .908, 1, { ...W, nc: 5, nv: 4 });
+  // tailplane
+  const tx = v => lerp(2.0, 4.42, v), tle = v => 14.62 + (tx(v) - 2) * TAN42, tte = v => 18.62 - (tx(v) - 2) * TAN17 - max(0, 2.35 - tx(v)) * .9, tail = { le: tle, te: tte, n: [0, 1, 0], th: v => (tte(v) - tle(v)) * .042, at: (s, v) => [tx(v), .02, Z(s)] }; h.foil(tail, 0, 1, 0, 1, { mat: MAT.top, mat2: MAT.bottom, part: 1, mirror: 2, uvf: (p, s) => [s, abs(p[0])], nc: 18, nv: 14 });
+  // fins
+  const ca = 28 * PI / 180, up = [sin(ca), cos(ca), 0], fle = v => 11.75 + v * 3.0 * .86, fte = v => 16.35 - v * 3.0 * .30 - max(0, v - .93) * 3, fin = { le: fle, te: fte, n: [cos(ca), -sin(ca), 0], th: v => (fte(v) - fle(v)) * .048, at: (s, v) => add([1.66, .12, Z(s)], up, v * 3.0) }, FM = { mat: MAT.side, mirror: 0, uvf: (p, s, v) => [s, 3.4 + v * 3.0] }; h.foil(fin, 0, .69, 0, 1, { ...FM, nc: 18, nv: 16 }); h.foil(fin, .694, 1, .06, .93, { ...FM, part: 3, mirror: 4, nc: 6 }); h.foil(fin, .69, 1, .933, 1, { ...FM, nc: 4, nv: 2 });
+  // booms that carry the tail, and the plate behind the engines
+  h.tube(u => { const s = lerp(14.2, 17.25, u); return { c: [lerp(1.80, 1.93, u), lerp(-.06, .02, u), Z(s)], rx: lerp(.30, .10, smooth(.3, 1, u)), ry: lerp(.34, .05, smooth(.2, 1, u)), e: 3 }; }, 16, 24, { mirror: 0, arcs: [[.12, .38, MAT.top], [.38, .62, MAT.side], [.62, .88, MAT.bottom], [.88, 1.12, MAT.side]] });
+  h.grid((u, v) => { const x = 1.96 * v; return [x, lerp(topAt(B1, x), lerp(F.Bot(B1), F.Yl(B1), v), u), Z(B1)]; }, 2, 12, { mat: MAT.black, mirror: 0 });
+  // flat nozzles: V-ended flaps above and below, side walls, glowing inside
+  const nx0 = .16, nx1 = 1.42, N0 = 15.6, nEnd = k => 17.42 + .52 * (1 - abs(2 * k - 1));
+  for (const [y0, y1, part, sg] of [[.37, .135, 9, 1], [-.52, -.235, 10, -1]]) { const n = { mirror: part, part };
+    h.grid((u, v) => { const s = lerp(N0, nEnd(v), u); return [lerp(nx0, nx1, v), lerp(y0, y1, u ** 1.3) , Z(s)]; }, 18, 20, { ...n, mat: MAT.metal, uv: (p, u, v) => [u * 4, v * 2] }); h.grid((u, v) => { const s = lerp(N0 + .3, nEnd(v), u); return [lerp(nx0 + .03, nx1 - .03, v), lerp(y0 - sg * .16, y1 - sg * .02, u) , Z(s)]; }, 18, 20, { ...n, mat: MAT.hot, uv: (p, u, v) => [u, v] }); h.grid((u, v) => [lerp(nx0, nx1, v), y1 - sg * .02 * u, Z(nEnd(v))], 1, 20, { ...n, mat: MAT.metal }); }
+  for (const x of [nx0, nx1]) h.grid((u, v) => { const s = lerp(N0, 17.42, u); return [x, lerp(lerp(.36, .13, u ** 1.3), lerp(-.51, -.23, u ** 1.3), v), Z(s)]; }, 12, 6, { mirror: 0, mat: MAT.metal, uv: (p, u, v) => [u * 4, v] }); h.grid((u, v) => [lerp(nx0, nx1, u), lerp(-.42, .28, v), Z(N0 + .35)], 4, 4, { mirror: 0, mat: MAT.hot, uv: (p, u, v) => [0, v] });
+  h.tube(u => ({ c: [0, lerp(-.10, -.03, u), Z(lerp(15.7, 17.1, u))], rx: lerp(.165, .08, u), ry: lerp(.34, .05, u), e: 3 }), 10, 20, { mat: MAT.metal, uv: (p, u, v) => [u * 3, v * 3] });
+  // canopy: one gold-tinted piece, blending into the spine; frame around its foot
+  const cw = curve([[3.18, .02], [3.45, .22], [4, .42], [4.7, .56], [5.3, .60], [6, .52], [6.6, .36], [7.0, .22]]), ct = curve([[3.18, .36], [3.45, .56], [4, .86], [4.7, 1.11], [5.2, 1.16], [5.8, 1.08], [6.4, .90], [7.0, .72]]), dome = (s, a, k = 1) => { const y0 = foreTop(s, min(.95, cw(s) / F.hw(s))) - .06; return [cw(s) * k * pow(sin(a), .86) * 1, y0 + (ct(s) * 1 - y0) * pow(max(cos(a), 0), .92) * k, Z(s)]; };
+  h.grid((u, v) => { const s = lerp(3.18, 6.62, u); return dome(s, max(0, abs(v)) * PI / 2 * .88).map((q, i) => i ? q : q * (v < 0 ? -1 : 1)); }, 44, 20, { mat: MAT.glass, mirror: 0, sym: true, uv: (p, u, v) => [u, v] });
+  h.grid((u, v) => { const s = lerp(3.18, 6.62, u), p = dome(s, (.875 + .115 * v) * PI / 2); p[0] += .012; return p; }, 44, 3, { mat: MAT.frame, mirror: 0 }); h.grid((u, v) => { const s = lerp(6.60, 7.0, u); return dome(s, abs(v) * PI / 2, 1.004).map((q, i) => i ? q : q * (v < 0 ? -1 : 1)); }, 6, 16, { ...T, sym: true });
+  // cockpit
+  const tub = (a, k) => { const c = cos(a), S = 4.98 + 1.31 * c; return [.51 * sin(a) * (1 + .12 * c) * k, S]; }; h.grid((u, v) => { const [x, s] = tub(v * PI, 1), y1 = foreTop(s, min(.9, x / F.hw(s))) + .004; return [x, lerp(y1, .02, u), Z(s)]; }, 4, 30, { mat: MAT.black, mirror: 0 }); h.grid((u, v) => { const [x, s] = tub(v * PI, u); return [x, .02, Z(s)]; }, 2, 30, { mat: MAT.black, mirror: 0 }); h.box([.36, .36, Z(5.25)], [.09, .06, .55], { mat: MAT.frame, mirror: 0 }); h.grid((u, v) => [lerp(-.24, .24, u), lerp(.30, .54, v), Z(4.42 - .06 * v)], 1, 1, { mat: MAT.lamp, uv: (p, u, v) => [3, v] }); h.tube(u => ({ c: [0, lerp(.42, .56, u), Z(lerp(3.6, 4.35, u))], rx: lerp(.12, .36, u), ry: lerp(.04, .13, u), e: 2.6 }), 8, 20, { mat: MAT.black }); h.tube(u => ({ c: [0, lerp(.10, .90, u), 0].map((q, i) => i === 2 ? Z(lerp(5.62, 5.84, u)) : q), rx: lerp(.23, .19, u), ry: .01 }), 2, 8, { mat: MAT.black }); h.grid((u, v) => { const a = (v - .5) * 2, w = lerp(.24, .17, smooth(.55, 1, u)); return [a * w, lerp(.05, 1.02, u), Z(lerp(5.60, 5.86, u) - .07 * a * a)]; }, 14, 8, { mat: MAT.frame }); h.grid((u, v) => { const a = (v - .5) * 2; return [a * .13, lerp(.80, 1.00, u), Z(5.74 - .05 * a * a - .03 * sin(u * PI))]; }, 6, 6, { mat: MAT.black }); h.box([0, .55, Z(5.93)], [.20, .50, .05], { mat: MAT.frame });
+  h.quad([-.17, .66, Z(4.25)], [.17, .66, Z(4.25)], [.14, .88, Z(4.38)], [-.14, .88, Z(4.38)], { mat: MAT.glass, uv: () => [2, 2] });
+  pilot(h, [0, .76, Z(5.44)]);
+  // weapon bay: white box behind the doors; the skin over it is cut away in the shader when the doors open
+  const b0 = 7.35, b1 = 11.35, bx0 = .07, bx1 = 1.17, by = -1.02, bt = -.38, bq = { mat: MAT.bay, uv: p => [ORG - p[2], p[0]] }; h.quad([bx0, bt, Z(b0)], [bx1, bt, Z(b0)], [bx1, bt, Z(b1)], [bx0, bt, Z(b1)], bq); h.quad([bx0, bt, Z(b0)], [bx0, bt, Z(b1)], [bx0, by, Z(b1)], [bx0, by, Z(b0)], bq); h.quad([bx1, bt, Z(b0)], [bx1, bt, Z(b1)], [bx1, by, Z(b1)], [bx1, by, Z(b0)], bq); for (const s of [b0, b1]) h.quad([bx0, bt, Z(s)], [bx1, bt, Z(s)], [bx1, by, Z(s)], [bx0, by, Z(s)], bq); for (let i = 1; i < 6; i++) h.box([.62, bt - .04, Z(b0 + i * .66)], [.54, .035, .02], bq); h.box([.62, bt - .10, Z(9.35)], [.05, .06, 1.1], { mat: MAT.metal });
+  for (const [xa, xb, part] of [[bx0, .62, 11], [.62, bx1, 12]]) { h.grid((u, v) => { const s = lerp(b0, b1, u), z = (abs(((v * 6) % 1) - .5) - .25) * .0; return [lerp(xa, xb, v), by - .012, Z(s) + z]; }, 12, 2, { mat: MAT.bottom, part }); h.grid((u, v) => [lerp(xa + .01, xb - .01, v), by + .02, Z(lerp(b0, b1, u))], 12, 2, { mat: MAT.bay, part, uv: p => [ORG - p[2], p[0]] }); }
+  // probes, lights, gun port
+  h.tube(u => ({ c: [.62, -.42, Z(lerp(1.75, 2.2, u))], rx: lerp(.006, .022, u), ry: lerp(.006, .022, u) }), 3, 8, { mat: MAT.metal, mirror: 0 }); h.box([6.70, -.225, Z(11.75)], [.035, .02, .14], { mat: MAT.lamp, uv: () => [1, 0] }); h.box([-6.70, -.225, Z(11.75)], [.035, .02, .14], { mat: MAT.lamp, uv: () => [2, 0] });
+  h.F22 = true; HULLS.raptor = await h.finish(10.5, 'raptor');
+  const nt = add([1.66, .12, 0], up, 1.5); // where the moving parts turn
+  HULLS.raptor.parts = c => { const M = Array.from({ length: 13 }, () => M4.id()), e = c.elev || 0, a = c.ail || 0, r = c.rud || 0, n = c.noz || 0, d = c.bay || 0, fl = c.flap || 0; M[1] = hinge([0, .02, Z(16.7)], [1, 0, 0], e + a * .4); M[2] = hinge([0, .02, Z(16.7)], [1, 0, 0], e - a * .4); const f1 = [1.66, .12, Z(14.92)], f2 = add(add([1.66, .12, 0], up, 3), [0, 0, 1], Z(15.0)), ax = nrm(sub(f2, f1)); M[3] = hinge(f1, ax, r); M[4] = hinge([-f1[0], f1[1], f1[2]], [-ax[0], ax[1], ax[2]], r); const ha = (v, sg) => { const p = wing.at(lerp(le(v), te(v), .777), v); return [p[0] * sg, p[1], p[2]]; }, H = (v0, v1, sg, q) => { const p = ha(v0, sg), w = ha(v1, sg); return hinge(p, sg > 0 ? sub(w, p) : sub(p, w), q); }; M[5] = H(0, hv, 1, -fl - a); M[6] = H(0, hv, -1, -fl + a); M[7] = H(hv, .9, 1, -a * 1.2); M[8] = H(hv, .9, -1, a * 1.2); M[9] = hinge([0, .30, Z(N0 + .1)], [1, 0, 0], n - (c.ab || 0) * .05); M[10] = hinge([0, -.45, Z(N0 + .1)], [1, 0, 0], n + (c.ab || 0) * .05);
+    M[11] = d > 0 ? hinge([bx0, by, 0], [0, 0, 1], -d * 1.75) : new Float32Array(16); M[12] = d > 0 ? hinge([bx1, by, 0], [0, 0, 1], d * 1.75) : new Float32Array(16); return M; };
+}
+// helmet, visor, oxygen mask, shoulders and arms
+function pilot(h, p) {
+  const [x, y, z] = p, ball = (c, r, a0, a1, b0, b1, mat, n = 18) => h.grid((u, v) => { const a = lerp(a0, a1, u), b = lerp(b0, b1, v); return [x + c[0] + r[0] * sin(a) * cos(b), y + c[1] + r[1] * sin(b), z + c[2] + r[2] * cos(a) * cos(b)]; }, n, 12, { mat, ext: true, uv: (q, u, v) => [u, v] });
+  ball([0, .10, .02], [.135, .155, .165], .0, 2 * PI, -PI / 2, PI / 2, MAT.helmet, 28); ball([0, .115, .035], [.128, .115, .160], -1.35, 1.35, -.52, .52, MAT.visor); ball([0, .015, .155], [.055, .065, .075], 0, 2 * PI, -PI / 2, PI / 2, MAT.black); h.tube(u => ({ c: [x + .07 * u, y - .05 - .22 * u, z + .16 - .05 * u], rx: .022, ry: .022 }), 8, 8, { mat: MAT.black });
+  ball([0, -.26, -.02], [.25, .24, .15], 0, 2 * PI, -PI / 2, PI / 2, MAT.suit, 24); ball([0, -.05, .0], [.085, .09, .09], 0, 2 * PI, -PI / 2, PI / 2, MAT.suit); for (const s of [-1, 1]) { h.tube(u => ({ c: [x + s * (.22 + .10 * sin(u * 3)), y - .16 - .26 * u, z + .34 * u * u], rx: .062, ry: .062 }), 8, 12, { mat: MAT.suit }); }
+}

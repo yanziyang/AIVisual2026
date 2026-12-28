@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How “Splash One” was made</title>
+<style>
+:root{color-scheme:light;--haze:#dfe3e6;--sheet:#f3f5f6;--ink:#1a2129;--soft:#515d69;--line:#b9c1c8;--night:#10161d;--steel:#1d2731;--rule:#31404e;--mist:#a9b7c4;--flame:#5b45d6;--flamelit:#a99bff;--gold:#d9a441;
+--dis:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;--txt:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--haze);color:var(--ink);font:17px/1.6 var(--txt)}
+img,video,canvas{display:block;max-width:100%}button,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3.4vw,44px)}
+h1,h2{font-family:var(--dis);font-weight:600;line-height:1.04;margin:0;text-wrap:balance}h1{font-size:clamp(38px,6.6vw,84px)}h2{font-size:clamp(29px,3.7vw,46px);margin-bottom:18px}
+p{margin:0 0 1em;max-width:66ch}.soft{color:var(--soft)}
+header,.dark{background:var(--night);color:#edf1f4}header{padding:clamp(28px,5vw,60px) 0 34px}header p{max-width:62ch;color:var(--mist);margin:18px 0 28px;font-size:clamp(17px,1.5vw,20px)}header p.hint{font-size:15px;margin:14px 0 0}
+.player{position:relative;background:#000}.player video{width:100%;aspect-ratio:16/9}
+.big{position:absolute;inset:0;width:100%;border:0;background:none;cursor:pointer;display:grid;place-items:end start;padding:clamp(12px,2.4vw,30px)}.big span{display:flex;align-items:center;gap:14px;background:var(--gold);color:#17120a;font:600 20px/1 var(--dis);padding:18px 26px 18px 22px;border-radius:3px}.big svg{width:20px;height:20px;fill:currentColor}.playing .big span{visibility:hidden}
+section{padding:clamp(50px,7vw,96px) 0}section+section{border-top:1px solid var(--line)}section.dark{border:0}.dark .soft,.dark figcaption{color:var(--mist)}
+.side{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(24px,4vw,60px);align-items:start}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0 clamp(24px,4.6vw,70px);margin-bottom:22px}
+figure{margin:0}figcaption{font-size:15.5px;line-height:1.5;color:var(--soft);padding-top:12px;max-width:74ch;min-height:4.7em}
+.model{background:linear-gradient(#8fa3b6,#cfd6db 62%,#b7bfc5);border:1px solid var(--line);position:relative}.model canvas{width:100%;aspect-ratio:16/10;cursor:grab;touch-action:pan-y}.model canvas:active{cursor:grabbing}.model img{width:100%}
+.rows{background:var(--sheet);border:1px solid var(--line);border-top:0;padding:6px 18px 14px}.row{display:grid;grid-template-columns:11.5ch 1fr 5ch;gap:16px;align-items:center;padding:5px 0}.row label{font:600 17px/1.2 var(--dis)}.row output{font-variant-numeric:tabular-nums;text-align:right;font-size:15px;color:var(--soft)}
+input[type=range]{width:100%;accent-color:var(--flame);height:28px;margin:0}
+.tabs{display:flex;flex-wrap:wrap;border:0;margin:0;padding:0;background:var(--steel)}.tabs legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.tabs label{flex:1 1 auto;position:relative;cursor:pointer;color:var(--mist);font:600 17px/1.15 var(--dis);padding:14px 14px;border-top:3px solid transparent;text-align:center}.tabs input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}.tabs label:hover{color:#fff}.tabs label:has(:checked){color:#fff;border-color:var(--flamelit);background:#2c3947}.tabs label:has(:focus-visible){outline:3px solid var(--gold);outline-offset:-3px}
+.go{display:flex;flex-wrap:wrap;gap:10px;padding:8px 0 2px}.go button,.bar button{background:var(--flame);color:#fff;border:0;border-radius:3px;font:600 16px/1 var(--dis);padding:12px 16px;cursor:pointer}.go button:hover,.bar button:hover{background:#6e58ee}
+.pics{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}.pics img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}.pics img.on{opacity:1}
+#lanes{width:100%;height:600px;cursor:pointer;touch-action:pan-y}.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:0 0 16px}.bar output{font:600 18px/1.2 var(--dis);font-variant-numeric:tabular-nums}
+.paint{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.paint img{width:100%;aspect-ratio:8/3;object-fit:cover;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;padding:11px 28px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font:600 16px/1.3 var(--dis);color:var(--soft)}td:first-child{font:600 18px/1.35 var(--dis);width:25%}
+pre{background:var(--night);color:#dfe6ec;padding:20px 22px;overflow-x:auto;font:14.5px/1.75 Consolas,"SFMono-Regular",Menlo,monospace;margin:0 0 18px}pre i{color:#91a3b3;font-style:normal}
+ul{padding-left:1.1em;margin:0;max-width:70ch}li{margin:0 0 .6em}
+@media(max-width:820px){.side,.top{grid-template-columns:minmax(0,1fr)}.tabs label{flex:1 1 30%;padding:12px 8px;font-size:16px}.big span{font-size:17px;padding:14px 18px}figcaption{min-height:0}.model canvas{aspect-ratio:4/3}.row{grid-template-columns:9ch 1fr 5ch;gap:10px}.paint{grid-template-columns:1fr}table,tbody,tr,td{display:block;width:auto!important}tr:first-child{display:none}td{border:0;padding:2px 0}tr{border-bottom:1px solid var(--line);padding:14px 0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pics img{transition:none}}
+</style></head><body>
+<header><div class="wrap">
+<h1>How “Splash One” was made</h1>
+<p>A {{seconds}}-second dogfight between an F-22 and an enemy fighter. No camera, no footage, no stock models and no recorded effects. About {{kb}} kB of code draws every picture and makes every sound except six radio calls, on a laptop without a graphics card.</p>
+<div class="player" id="player"><video id="film" preload="metadata" playsinline src="{{video}}" poster="{{still:27.4:1280}}"></video><button class="big" id="big" aria-label="Play or pause the film"><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 1l15 9-15 9z"/></svg>Play the film</span></button></div>
+<p class="hint">This copy is a small preview. The full film is the MP4 beside this page: 1920 × 1080, 24 frames a second. It contains bright flashes.</p>
+</div></header>
+<main>
+<section><div class="wrap side"><div>
+<h2>The aircraft is a set of formulas</h2>
+<p>This is the F-22 from the film, not a picture of it. Drag to turn it, then move the stick.</p>
+<p>Its outline follows published figures: 18.92 m long, 13.56 m across, wing edges swept 42° and 17°, fins leaning out 28°. Formulas describe each surface, and the code turns them into {{raptor}} triangles.</p>
+<p>Twelve parts move. In a hard turn the tailplanes and the nozzles tilt together, as on the real aircraft. That is what lets it stand on its tail in the middle of the film.</p>
+<p class="soft">The enemy is invented. It borrows from several twin-engined fighters, belongs to no country, and has {{bandit}} triangles.</p>
+</div><div>
+<div class="model" id="model"><canvas id="jet" tabindex="0" role="img" aria-label="The F-22 model. Drag, or use the arrow keys, to turn it."></canvas></div>
+<fieldset class="tabs" id="look"><legend>What to show</legend><label><input type="radio" name="look" value="0" checked>Paint</label><label><input type="radio" name="look" value="1">Skylight only</label><label><input type="radio" name="look" value="2">Moving parts</label></fieldset>
+<div class="rows"><div class="row"><label for="pull">Pull up</label><input id="pull" type="range" min="-50" max="100" value="0"><output for="pull">0 %</output></div><div class="row"><label for="roll">Roll</label><input id="roll" type="range" min="-100" max="100" value="0"><output for="roll">0 %</output></div><div class="row"><label for="bay">Weapon bay</label><input id="bay" type="range" min="0" max="100" value="0"><output for="bay">shut</output></div>
+<div class="go"><button data-p="100,0,0,2.5,.42">Nine-g turn</button><button data-p="0,0,100,.75,-.42">Missile away</button><button data-p="0,0,0,.72,.36">Level flight</button></div></div>
+</div></div></section>
+
+<section class="dark"><div class="wrap">
+<div class="top"><h2>One picture, five steps</h2><p class="soft">The Raptor comes out of the fireball. Step through the frame in the order the program draws it.</p></div>
+<figure><div class="pics" id="steps"><img class="on" src="{{fig:step-1:1280}}" alt="The F-22 over a plain sea and sky"><img src="{{fig:step-2:1280}}" alt="The same frame with clouds"><img src="{{fig:step-3:1280}}" alt="The same frame with fire behind the aircraft"><img src="{{fig:step-4:1280}}" alt="The same frame, smoother"><img src="{{fig:step-9:1280}}" alt="The finished frame with glow"></div>
+<fieldset class="tabs" data-for="steps"><legend>Step</legend><label><input type="radio" name="st" checked>Metal and water</label><label><input type="radio" name="st">Clouds</label><label><input type="radio" name="st">Fire and smoke</label><label><input type="radio" name="st">Fourteen moments</label><label><input type="radio" name="st">The lens</label></fieldset>
+<figcaption></figcaption></figure>
+</div></section>
+
+<section><div class="wrap">
+<div class="top"><h2>Every frame is fourteen pictures</h2><p>A film camera’s shutter stays open for a moment, and fast things smear. The program draws 14 moments inside that opening and averages them. The same trick softens edges and shadows and removes the grain from clouds and fire.</p></div>
+<figure><div class="pics" id="ns"><img src="{{fig:n-1:1280}}" alt="One picture: hard edges, frozen water"><img src="{{fig:n-2:1280}}" alt="Two pictures averaged"><img src="{{fig:n-4:1280}}" alt="Four pictures averaged"><img class="on" src="{{fig:n-14:1280}}" alt="Fourteen pictures averaged: the water streaks past smoothly"></div>
+<fieldset class="tabs" data-for="ns"><legend>Pictures averaged</legend><label><input type="radio" name="ns">1</label><label><input type="radio" name="ns">2</label><label><input type="radio" name="ns">4</label><label><input type="radio" name="ns" checked>14</label></fieldset>
+<figcaption></figcaption></figure>
+</div></section>
+
+<section class="dark"><div class="wrap">
+<div class="top"><h2>Time and sound on one ruler</h2><p class="soft">Every cut falls on a beat of the music: 144 beats a minute, ten frames each. The curve shows how fast time runs on screen. It drops to a twentieth when the two jets first pass. Click to jump.</p></div>
+<div class="bar"><button id="play2">Play</button><output id="now">0.0 s</output></div>
+<canvas id="lanes" role="img" aria-label="Timeline of the film: shots, speed of time, and the loudness of each group of sounds"></canvas>
+<p class="soft" style="margin-top:20px">Engines are shaped noise, with sparse one-sided spikes for the crackle of the afterburner. A jet passing the camera drops in pitch, and its roar arrives a moment later. The music is in E minor during the fight and turns to E major when the Raptor comes out of the fire.</p>
+</div></section>
+
+<section><div class="wrap">
+<div class="top"><h2>The paint</h2><p>Three sheets hold the grey pattern, the saw-toothed panel seams and the markings: top, underside and flanks. Code draws them. Only this data picture looks so colourful: red stores the lines, green the shade of grey and blue the markings.</p></div>
+<div class="paint"><img src="{{fig:paint-rt:900}}" alt="Paint sheet for the top"><img src="{{fig:paint-rb:900}}" alt="Paint sheet for the underside"><img src="{{fig:paint-rs:900}}" alt="Paint sheet for the flanks"></div>
+</div></section>
+
+<section><div class="wrap">
+<h2>What went wrong on the way</h2>
+<table><tr><th>What I saw</th><th>Why</th><th>What fixed it</th></tr>
+<tr><td>A sea made of foam</td><td>The wave pattern was stronger than the rule for foam expected.</td><td>Measure the waves first, then let only the steepest few break.</td></tr>
+<tr><td>An almost invisible head-up display</td><td>The opening caption fades out, and its faintness stayed on the canvas for later shots.</td><td>Reset the canvas for every frame. Drawing single shots had hidden this; drawing them in film order showed it.</td></tr>
+<tr><td>White, papery explosions</td><td>The fire was so hot that every colour burned out.</td><td>Cool it faster, make small fireballs die sooner and add soot.</td></tr>
+<tr><td>16 seconds for one explosion frame</td><td>Each ray searched a whole box in small steps, most of them empty.</td><td>Search only the ball inside the box, skip the empty parts and take fewer steps. The same frame now takes 4 seconds.</td></tr>
+<tr><td>A shock wave with a hard rim</td><td>The bend in the image flipped direction at the rim.</td><td>Let it pass smoothly through zero.</td></tr></table>
+</div></section>
+
+<section><div class="wrap side"><div><h2>What is not real</h2></div>
+<ul>
+<li>The flight paths are drawn curves. Attitude follows from the acceleration along each curve, but this is not a flight simulator.</li>
+<li>Real air combat would rarely be this close. The missile is fired at a distance chosen for the picture.</li>
+<li>The F-22 matches published dimensions, not blueprints. Cockpit, weapon bay and seams are simplified.</li>
+<li>The fireballs are shaped noise, not a simulation of burning gas.</li>
+<li>Two voices that come with Windows speak the radio calls. The script only makes them sound like radio.</li>
+<li>The sound was balanced by measuring. Nobody listened to it while it was being made.</li>
+</ul></div></section>
+
+<section><div class="wrap">
+<h2>Make it again</h2>
+<p>You need Node 22 or newer, Python with numpy, ffmpeg, and Chrome or Edge. Run this in the project folder. <code>WORKDIR</code> is any folder outside it with about 3 GB free.</p>
+<pre>node src/render.mjs film WORKDIR 14    <i># every frame; run it again to resume</i>
+node src/render.mjs events WORKDIR     <i># what happens when, for the sound</i>
+python src/sound.py WORKDIR            <i># sound.wav</i>
+node src/render.mjs final WORKDIR 95   <i># picture and sound into one MP4 of about 95 MB</i>
+node src/page.mjs WORKDIR              <i># this page</i></pre>
+<p class="soft">{{frames}} frames took {{minutes}} minutes on an Intel Iris Xe, with other work running beside it. The radio calls need Windows. On other systems the film is made without them.</p>
+</div></section>
+</main>
+<script>
+const F = {{json}}, LV = {{levels}}, PAINTS = ['{{fig:paint-rt:1920}}', '{{fig:paint-rb:1920}}', '{{fig:paint-rs:1920}}'], $ = q => document.querySelector(q), film = $('#film');
+// film
+const toggle = () => film.paused ? film.play() : film.pause(); $('#big').onclick = toggle; $('#play2').onclick = toggle; for (const e of ['play', 'pause', 'ended']) film.addEventListener(e, () => { const on = !film.paused && !film.ended; $('#player').classList.toggle('playing', on); $('#play2').textContent = on ? 'Pause' : 'Play'; });
+// picture tabs
+const TEXT = { steps: ['Aircraft, sea and sky, with one hard-edged shadow test. No clouds and no fire yet.', 'Rays walk through a cloud layer made of noise. At each step the program asks how much sunlight gets that far.', 'Fireballs work like the clouds, but glow. The thinnest and hottest parts are yellow, cooler ones go red and then to soot. Smoke is a few thousand soft discs.', 'The same instant again, but averaged from 14 slightly different moments, sun positions and ray offsets.', 'Bright areas spill light, the corners darken and colours separate slightly towards the edge, as in a real lens.'],
+  ns: ['One picture: the water stands still, the edges have steps and the vapour is grainy.', 'Two: every wave appears twice.', 'Four: the copies start to melt together, but you can still count them.', 'Fourteen: the water streaks past and the jet, which moves with the camera, stays sharp.'] };
+document.querySelectorAll('.tabs[data-for]').forEach(f => { const id = f.dataset.for, im = [...document.querySelectorAll(`#${id} img`)], cap = f.parentElement.querySelector('figcaption'), r = [...f.querySelectorAll('input')], set = () => { const k = r.findIndex(x => x.checked); im.forEach((m, i) => m.classList.toggle('on', i === k)); cap.textContent = TEXT[id][k]; }; f.onchange = set; set(); });
+// timeline
+{ const cv = $('#lanes'), x = cv.getContext('2d'), T = F.shots.reduce((a, s) => a + s.n, 0) / 24, NAMES = { a1: 'Dawn', a2: 'The pilot', a3: 'Contact', a4: 'Merge', b1: 'Nine g', b2: 'Guns', b3: 'Missile', c1: 'On its tail', c2: 'Dive', d1: 'Sea level', d2: 'Mach 1', d3: 'Lock', d4: 'Fox three', d5: 'Chase', e1: 'Hush', e2: 'The kill', e3: 'Through fire', e4: 'Splash', f1: 'Home' };
+  const LANES = [['Engines', ['engine', 'wind']], ['Fly-bys, rockets', ['pass']], ['Gun, flares, doors', ['guns']], ['Explosions', ['blast']], ['Cockpit', ['cockpit']], ['Radio', ['radio']], ['Heartbeat', ['heart']], ['Drums', ['drums']], ['Guitar and bass', ['guitar', 'bass']], ['Strings, brass, choir', ['strings', 'brass', 'choir', 'keys']]], sum = LANES.map(([, p]) => LV.parts.mix.map((_, i) => Math.max(...p.map(k => LV.parts[k]?.[i] ?? -60))));
+  let t0 = 0; const st = F.shots.map(s => { const a = t0; t0 += s.n / 24; return a; });
+  function draw() { const d = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight; if (cv.width !== Math.round(w * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); } x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h); const css = getComputedStyle(document.body), dis = css.getPropertyValue('--dis'), X = t => t / T * w, now = film.currentTime / (film.duration || T) * T;
+    const cur = st.findLastIndex(a => a <= now + .01); F.shots.forEach((s, i) => { const a = X(st[i]), b = X(st[i] + s.n / 24); x.fillStyle = i === cur ? '#5b45d6' : i % 2 ? '#1d2731' : '#263340'; x.fillRect(a, 0, b - a, 44); x.save(); x.beginPath(); x.rect(a, 0, b - a - 3, 44); x.clip(); x.fillStyle = '#edf1f4'; x.font = `600 14px ${dis}`; if (x.measureText(NAMES[s.id]).width < b - a - 8) x.fillText(NAMES[s.id], a + 6, 27); x.restore(); });
+    const y0 = 66, sh = 104, Y = v => y0 + sh - Math.sqrt(v) * sh; x.strokeStyle = '#31404e'; x.lineWidth = 1; x.font = `13px ${dis}`; for (const [v, n] of [[1, 'normal speed'], [.25, 'a quarter'], [.05, 'a twentieth']]) { x.beginPath(); x.moveTo(0, Y(v) + .5); x.lineTo(w, Y(v) + .5); x.stroke(); }
+    x.strokeStyle = '#d9a441'; x.lineWidth = 2.5; x.beginPath(); F.shots.forEach((s, i) => { const k = s.slow ? s.slow.length : 2; for (let q = 0; q < k; q++) { const t = st[i] + (s.slow ? (q + .5) * 2 / 24 : q * s.n / 24), v = s.slow ? Math.min(1, s.slow[q]) : 1; q ? x.lineTo(X(t), Y(v)) : x.moveTo(X(t), Y(v)); } }); x.stroke();
+    x.fillStyle = '#a9b7c4'; for (const [v, n] of [[1, 'normal speed'], [.25, 'a quarter'], [.05, 'a twentieth']]) x.fillText(n, 4, Y(v) - 4);
+    const L0 = 196, lh = (h - L0) / LANES.length; LANES.forEach(([n], i) => { const y = L0 + i * lh; x.fillStyle = '#17202a'; x.fillRect(0, y + 14, w, lh - 18); const m = sum[i], bw = w / m.length; for (let q = 0; q < m.length; q++) { const v = Math.max(0, (m[q] + 48) / 44); if (v <= 0) continue; const hh = Math.min(1, v) * (lh - 18); x.fillStyle = i < 7 ? '#8f80f0' : '#d9a441'; x.globalAlpha = .35 + .65 * Math.min(1, v); x.fillRect(q * bw, y + lh - 4 - hh, bw + .4, hh); } x.globalAlpha = 1; x.fillStyle = '#c6d1da'; x.font = `600 13.5px ${dis}`; x.fillText(n, 0, y + 10); });
+    x.fillStyle = '#fff'; x.fillRect(X(now) - 1, 0, 2, h); $('#now').textContent = `${now.toFixed(1)} s, ${NAMES[F.shots[Math.max(0, cur)].id]}`; }
+  const seek = e => { const r = cv.getBoundingClientRect(); film.currentTime = Math.min(.999, Math.max(0, (e.clientX - r.left) / r.width)) * (film.duration || T); }; cv.onpointerdown = e => { seek(e); cv.setPointerCapture(e.pointerId); }; cv.onpointermove = e => { if (e.buttons) seek(e); };
+  for (const e of ['timeupdate', 'seeking', 'seeked', 'loadedmetadata']) film.addEventListener(e, draw); addEventListener('resize', draw); (function run() { if (!film.paused) draw(); requestAnimationFrame(run); })(); draw(); }
+// the aircraft
+(() => { const cv = $('#jet'), gl = cv.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true }); if (!gl) { cv.outerHTML = '<p style="padding:24px;margin:0">This browser has no WebGL 2, so the live model cannot be shown.</p>'; return; }
+  const bin = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), M = F.mesh, sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, '#version 300 es\nprecision highp float;precision highp int;' + s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); return o; }, p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, `layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec4 aA;layout(location=3)in vec2 aT;uniform mat4 uVP,uPart[13];out vec3 vP,vN,vL;out vec2 vT;out float vA;flat out ivec3 vI;void main(){int k=int(aA.z+.5);vec3 q=aP/3000.;vec4 w=uPart[k]*vec4(q,1.);vP=w.xyz;vL=q;vN=mat3(uPart[k])*aN;vT=aT/1500.;vA=aA.x/255.;vI=ivec3(int(aA.y+.5),k,int(aA.w+.5));gl_Position=uVP*w;}`));
+  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `in vec3 vP,vN,vL;in vec2 vT;in float vA;flat in ivec3 vI;out vec4 o;uniform sampler2D t0,t1,t2;uniform vec3 uC;uniform float uBay,uGlass;uniform int uLook;
+float ggx(vec3 N,vec3 V,vec3 L,float r){vec3 H=normalize(V+L);float a=r*r,d=max(dot(N,H),0.),q=d*d*(a*a-1.)+1.;return a*a/(q*q)*max(dot(N,L),0.)*.25;}
+void main(){int m=vI.x;if(m==0&&vI.y==0&&vL.y<.75){float q=(9.8-vL.z-4.98)/1.30;if(abs(q)<1.&&abs(vL.x)<.50*sqrt(1.-q*q)*(1.+.12*q))discard;}if(uBay>0.&&vI.y==0&&m==1&&vL.y<-.9&&vL.x>.07&&vL.x<1.17&&vL.z<2.45&&vL.z>-1.55)discard;
+ vec3 V=normalize(uC-vP),N=normalize(vN);if(dot(N,V)<0.)N=-N;vec3 L=normalize(vec3(.45,.75,.35)),alb=vec3(.05),em=vec3(0);float ro=.42,f=.05,ao=vA;vec2 u=vT/vec2(19.2,7.2);
+ if(m<=2){vec3 q=m==0?texture(t0,u).rgb:m==1?texture(t1,u).rgb:texture(t2,u).rgb;float k=q.b;if(m==0&&vL.x<0.||m==1&&vL.x>0.)k=0.;if(m==2&&vT.y>3.2&&((vL.x<0.)!=(vI.z==1)))k=texture(t2,vec2((28.7-vT.x)/19.2,u.y)).b;alb=q.g*q.g*.56*vec3(.88,.97,1.08);alb=mix(alb,vec3(.028,.03,.034),smoothstep(.15,.85,k)*.72)*(1.-.62*(1.-smoothstep(0.,1.,q.r)));f=.1;ro=.36;}
+ else if(m==4){alb=vec3(.13,.12,.115);f=.25;ro=.4;}else if(m==5){alb=vec3(.42)*exp(-vT.x*1.1);ao*=exp(-vT.x*.9);}else if(m==6)alb=vec3(.014);else if(m==7){alb=abs(vL.x)<.027?vec3(.03):vec3(.24);ro=.25;}else if(m==8){alb=vec3(.005);f=.35;ro=.1;}else if(m==9)alb=vec3(.045,.05,.038);else if(m==12)alb=vec3(.66);else if(m==13){alb=vec3(.03);em=vec3(.9,.25,.05)*(1.-vT.x)*.5;}else if(m==15)em=vL.x>1.?vec3(1.,.1,.05):vL.x<-1.?vec3(.05,1.,.3):vec3(0.,.25,.15);
+ if(uGlass>.5){float fr=pow(1.-max(dot(N,V),0.),4.);vec3 R=reflect(-V,N);vec3 c=mix(vec3(.30,.33,.36),vec3(.62,.74,.88),smoothstep(-.1,.5,R.y))*(.10+.9*fr)+vec3(1.,.9,.7)*ggx(N,V,L,.08)*.2;float a=.30+.6*fr;o=vec4(sqrt(c+vec3(.10,.06,.01)*.5),1.)*a;if(uLook==1)o=vec4(vec3(.8),1.)*.25;return;}
+ if(uLook==1){o=vec4(vec3(sqrt(ao*ao)),1.);return;}
+ if(uLook==2){vec3 C[6]=vec3[6](vec3(.40,.45,.50),vec3(.36,.27,.84),vec3(.05,.55,.55),vec3(.85,.64,.25),vec3(.86,.33,.16),vec3(.20,.62,.30));int k=vI.y,i=k==0?0:k<3?1:k<5?2:k<9?3:k<11?4:5;alb=C[i]*C[i]*.9;f=.03;ro=.5;em*=0.;}
+ vec3 sky=mix(vec3(.30,.31,.32),vec3(.62,.76,.98),N.y*.5+.5)*ao;vec3 R=reflect(-V,N);float fr=f+(1.-f)*pow(1.-max(dot(N,V),0.),5.)*(1.-ro);vec3 c=alb*(sky*1.5+vec3(1.,.93,.82)*2.6*max(dot(N,L),0.)*smoothstep(.15,.7,ao))+fr*mix(vec3(.25),vec3(.6,.75,.95),smoothstep(-.3,.6,R.y))*ao+vec3(1.,.93,.82)*ggx(N,V,L,ro)*f*2.+em;c=c*1.35/(1.+c*.55);o=vec4(pow(c,vec3(1./2.2)),1.);}`));
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); gl.useProgram(p); const U = n => gl.getUniformLocation(p, n);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, bin(M.v), gl.STATIC_DRAW); [[0, 3, gl.SHORT, false, 0], [1, 3, gl.BYTE, true, 6], [2, 4, gl.UNSIGNED_BYTE, false, 9], [3, 2, gl.SHORT, false, 14]].forEach(([i, n, t, z, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, t, z, 18, o); }); const wide = M.n > 65535, ty = wide ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT; gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, bin(M.i), gl.STATIC_DRAW);
+  PAINTS.forEach((s, i) => { const t = gl.createTexture(), im = new Image(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 150, 0, 255])); gl.uniform1i(U('t' + i), i); im.onload = () => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); ask(); }; im.src = s; });
+  const S = { pull: 0, roll: 0, bay: 0, yaw: .72, pitch: .36, look: 0 }, G = { ...S }, ids = ['pull', 'roll', 'bay']; let busy = 0; const ask = () => { if (!busy) busy = requestAnimationFrame(draw); }, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const part = (i, k) => { const t = M.parts[i], q = Math.min(23.999, Math.max(0, k)), a = Math.floor(q), f = q - a; return t[a].map((v, n) => v + (t[a + 1][n] - v) * f); }, ang = a => (a / .7 + 1) * 12;
+  function draw() { busy = 0; let mv = 0; for (const k of [...ids, 'yaw', 'pitch']) { const d = G[k] - S[k]; if (Math.abs(d) > .002) { S[k] += still ? d : d * .22; mv = 1; } else S[k] = G[k]; } const d = Math.min(2, devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const cy = Math.cos(S.yaw), sy = Math.sin(S.yaw), cp = Math.cos(S.pitch), sp = Math.sin(S.pitch), D = 34, f = [-sy * cp, -sp, -cy * cp], r = [cy, 0, -sy], u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]].map(v => -v), c = f.map(v => -v * D), z = Math.min(3.3, 3.3 * (w / h) / 1.6), n = 5, a = 70, R = [r, u, f], V = []; for (let j = 0; j < 4; j++) { const q = R.map((e, i) => j < 3 ? e[j] : -(e[0] * c[0] + e[1] * c[1] + e[2] * c[2])); V.push(q[0] * z / (w / h), q[1] * z, q[2] * (a + n) / (a - n) - (j === 3 ? 2 * a * n / (a - n) : 0), q[2]); }
+    const id = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], pl = S.pull / 100, ro = S.roll / 100, by = S.bay / 100, P = [id, part(1, ang(-.34 * pl + .12 * ro)), part(2, ang(-.34 * pl - .12 * ro)), id, id, part(5, ang(-.10 * pl - .38 * ro)), part(6, ang(-.10 * pl + .38 * ro)), part(7, ang(-.42 * ro)), part(8, ang(.42 * ro)), part(9, ang(-.34 * pl)), part(10, ang(-.34 * pl)), part(11, by * 24), part(12, by * 24)].flat();
+    gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.uniformMatrix4fv(U('uVP'), false, V); gl.uniformMatrix4fv(U('uPart'), false, P); gl.uniform3fv(U('uC'), c); gl.uniform1f(U('uBay'), by > .01 ? by : 0); gl.uniform1i(U('uLook'), S.look); gl.uniform1f(U('uGlass'), 0); gl.disable(gl.BLEND); gl.depthMask(true); gl.drawElements(gl.TRIANGLES, M.ns, ty, 0);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform1f(U('uGlass'), 1); gl.drawElements(gl.TRIANGLES, M.ni - M.ns, ty, M.ns * (wide ? 4 : 2)); gl.depthMask(true); if (mv) ask(); }
+  const show = () => ids.forEach(k => { const e = $('#' + k); $(`output[for=${k}]`).textContent = k === 'bay' ? (+e.value ? e.value + ' %' : 'shut') : e.value + ' %'; }); ids.forEach(k => $('#' + k).oninput = e => { G[k] = +e.target.value; show(); ask(); }); $('#look').onchange = e => { S.look = +e.target.value; ask(); };
+  document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const v = b.dataset.p.split(',').map(Number); ids.forEach((k, i) => { $('#' + k).value = G[k] = v[i]; }); G.yaw = v[3]; G.pitch = v[4]; S.yaw = ((S.yaw - G.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI + G.yaw; show(); ask(); });
+  const lim = v => Math.max(-1.45, Math.min(1.45, v)); let last = null; cv.onpointerdown = e => { last = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); }; cv.onpointermove = e => { if (!e.buttons || !last) return; G.yaw -= (e.clientX - last[0]) * .008; G.pitch = lim(G.pitch + (e.clientY - last[1]) * .006); last = [e.clientX, e.clientY]; ask(); };
+  cv.onkeydown = e => { const k = { ArrowLeft: [.15, 0], ArrowRight: [-.15, 0], ArrowUp: [0, .1], ArrowDown: [0, -.1] }[e.key]; if (!k) return; e.preventDefault(); G.yaw += k[0]; G.pitch = lim(G.pitch + k[1]); ask(); }; addEventListener('resize', ask); draw(); })();
+</script></body></html>
