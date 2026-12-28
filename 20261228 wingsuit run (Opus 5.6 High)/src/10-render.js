@@ -1,0 +1,57 @@
+// Draws one film frame: several complete images at slightly different moments, added up. That gives motion blur, smooth edges and soft shadows at once.
+const R = {}, NEAR = .12, FARP = 40000, HW = W / 2, HH = H / 2, pixels = new Uint8Array(W * H * 4);
+function buildLand() {
+  const N = 640, q = new Float32Array(N * N * 2), w = u => sign(u) * (2300 * abs(u) + 17500 * pow(abs(u), 3.4)); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { q[(j * N + i) * 2] = w(i / (N - 1) * 2 - 1); q[(j * N + i) * 2 + 1] = 2700 + w(j / (N - 1) * 2 - 1); }
+  const B = 20, C = (N - 1) / B | 0, I = [], runs = []; for (let b = 0; b < N - 1; b += B) for (let a = 0; a < N - 1; a += B) { const first = I.length, x1 = min(a + B, N - 1), y1 = min(b + B, N - 1); for (let y = b; y < y1; y++) for (let x = a; x < x1; x++) { const i = y * N + x; I.push(i, i + N, i + 1, i + 1, i + N, i + N + 1); } runs.push({ first, n: I.length - first, lo: [q[(b * N + a) * 2], -80, q[(b * N + a) * 2 + 1]], hi: [q[(b * N + x1) * 2], 2900, q[(y1 * N + a) * 2 + 1]] }); }
+  const vao = gl.createVertexArray(), vb = gl.createBuffer(), ib = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, q, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(I), gl.STATIC_DRAW); gl.bindVertexArray(null); R.land = { vao, runs };
+}
+function initView() {
+  R.C = target(W, H, gl.RGBA16F, true); R.D = target(W, H, gl.RGBA16F); R.V = target(HW, HH, gl.RGBA16F, false, { filter: gl.NEAREST }); R.A = target(W, H, gl.RGBA16F); R.O = target(W, H, gl.RGBA8);
+  R.S = [shadowMap(1024), shadowMap(2048), shadowMap(2048), shadowMap(2048)]; R.B = [], R.U = []; for (let i = 0, w = W / 2, h = H / 2; i < 7; i++, w = max(2, w >> 1), h = max(2, h >> 1)) { R.B.push(target(w, h, gl.RGBA16F)); R.U.push(target(w, h, gl.RGBA16F)); }
+  R.rock = program(V_ROCK, F_ROCK); R.landP = program(V_LAND, F_LAND); R.man = program(V_MAN, F_MAN); R.sky = program(FSQ, F_SKYQ); R.puff = program(V_PUFF, F_PUFF); R.dust = program(V_DUST, F_DUST); R.dep = program(V_DEPTH, F_DEPTH); R.manD = program(V_MAN, F_DEPTH);
+  R.vol = program(FSQ, F_VOL); R.comp = program(FSQ, F_COMP); R.smear = program(FSQ, F_SMEAR); R.down = program(FSQ, F_DOWN); R.up = program(FSQ, F_UP); R.fin = program(FSQ, F_FINAL); buildLand();
+  const inst = (data, attrs) => { const v = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW); attrs.forEach((o, l) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, attrs.length * 16, o); gl.vertexAttribDivisor(l, 1); }); gl.bindVertexArray(null); return { v, b }; };
+  const q = Rng(5), d = new Float32Array(4 * 5000).map(() => q()); R.iDust = inst(d, [0]); R.puffs = new Float32Array(8 * 6000); R.iPuff = inst(R.puffs, [0, 16]);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; R.cv = cv; R.txt = tex2(W, H, gl.R8); R.txtKey = null;
+}
+function setText(key) { if (R.txtKey === key) return; R.txtKey = key; const c = R.cv.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, W, H); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; for (const [s, y, size, sp, weight] of TEXTS[key]) { c.font = `${weight} ${size}px "Bahnschrift","Segoe UI",sans-serif`; c.letterSpacing = sp + 'px'; c.fillText(s, W / 2 + sp / 2, y); } gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); edit(R.txt); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RED, gl.UNSIGNED_BYTE, R.cv); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); }
+// camera: { p, m: [right, up, forward], fov (radians, across) }
+function camMat(c, jx = 0, jy = 0) { const t = tan(c.fov / 2), k = t * H / W, n = NEAR, P = M4.frustum((-t + jx * 2 * t / W) * n, (t + jx * 2 * t / W) * n, (-k + jy * 2 * k / H) * n, (k + jy * 2 * k / H) * n, n, FARP), [r, u, f] = c.m; const ray = new Float32Array([r[0] * t, r[1] * t, r[2] * t, u[0] * k, u[1] * k, u[2] * k, f[0] + r[0] * jx * 2 * t / W + u[0] * jy * 2 * k / H, f[1] + r[1] * jx * 2 * t / W + u[1] * jy * 2 * k / H, f[2] + r[2] * jx * 2 * t / W + u[2] * jy * 2 * k / H]); return { vp: M4.mul(P, M4.view(c.p, r, u, f)), ray }; }
+function sunMat(c, half, depth, size) { const f = mul(SUN, -1), [r, u] = basis(f), tx = 2 * half / size, a = dot(c, r), b = dot(c, u), p = add(add(c, r, floor(a / tx) * tx - a), u, floor(b / tx) * tx - b); return M4.mul(M4.ortho(half, half, 0, 2 * depth), M4.view(add(p, SUN, depth), r, u, f)); }
+const bindT = (t, w = t.w, h = t.h) => { gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb); gl.viewport(0, 0, w, h); };
+function shadows(S, man, fc) {
+  gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
+  const cs = [[man ? man.p : fc.p, 1.7, 30], [add(fc.p, fc.m[2], 24), 46, 420], [add(fc.p, fc.m[2], 120), 230, 700], [[0, 820, 760], 1180, 1700]], mats = new Float32Array(64);
+  cs.forEach(([c, h, d], i) => { const s = R.S[i], m = sunMat(c, h, d, s.size); mats.set(m, i * 16); if (i === 3 && R.s3) return; gl.bindFramebuffer(gl.FRAMEBUFFER, s.fb); gl.viewport(0, 0, s.size, s.size); gl.clear(gl.DEPTH_BUFFER_BIT); if (i === 0) { if (man) drawMan(R.manD, man, m, S); } else { use(R.dep, { uVP: m }); drawMesh(ROCK.mesh, m); } if (i === 3) R.s3 = true; });
+  gl.disable(gl.POLYGON_OFFSET_FILL); R.mats = mats; return { uS: mats, tS0: R.S[0].tex, tS1: R.S[1].tex, tS2: R.S[2].tex, tS3: R.S[3].tex, uSB: [man ? 1 : 0, 0, 0, 0] };
+}
+function drawMan(P, man, vp, S, sets) { const u = { uVP: vp, uT: man.t, uFlut: man.flut, uArm: man.arm, uLeg: man.leg, uFogMan: 1 }; use(P, sets || {}, u, { uM: man.M, uSuit: 1 }); gl.bindVertexArray(MAN.suit.vao); gl.drawElements(gl.TRIANGLES, MAN.suit.nt * 3, gl.UNSIGNED_INT, 0); if (!man.noHead) { use(P, { uM: man.H, uSuit: 0 }); gl.bindVertexArray(MAN.head.vao); gl.drawElements(gl.TRIANGLES, MAN.head.nt * 3, gl.UNSIGNED_INT, 0); } }
+function drawFrame(S, fr, N) {
+  const shut = S.shutter || .55, tAt = k => (fr + (k / N - .5) * shut) / FPS, t0 = fr / FPS, mid = S.at(t0); stat.tris = stat.calls = 0; gl.disable(gl.CULL_FACE);
+  const sh = shadows(S, mid.man, mid.cam), G = { tPath: TX.path, tSky: TX.sky, tN: TX.noise, tG0: TX.gi[0], tG1: TX.gi[1], tG2: TX.gi[2], tV: TX.vol, ...sh };
+  bindT(R.A); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); const film = (S.t0 || 0) + t0;
+  for (let k = 0; k < N; k++) {
+    const t = tAt(k + .5), s = N === 1 ? mid : S.at(t), c = s.cam, nx = S.at(tAt(k + 1.5)).cam, seed = k + (fr % 8) * N, jx = N === 1 ? 0 : halton(k + 1, 2) - .5, jy = N === 1 ? 0 : halton(k + 1, 3) - .5, m = camMat(c, jx, jy), U = { ...G, uCam: c.p, uVP: m.vp, uRay: m.ray, uSeed: seed, uT: film + (s.dt || 0), uSnow: 0 };
+    bindT(R.C); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 60000); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    if (s.man) drawMan(R.man, s.man, m.vp, S, { ...U, uT: s.man.t });
+    if (!S.noRock) { use(R.rock, U); drawMesh(ROCK.mesh, m.vp); }
+    if (!S.noLand) { use(R.landP, U, { tHero: TX.hero, tFar: TX.far, tLH: TX.lHero, tLF: TX.lFar }); drawMesh(R.land, m.vp); }
+    use(R.sky, U); fsq();
+    // soft sprites, back to front
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.colorMask(true, true, true, false); gl.depthMask(false);
+    if (s.puffs && s.puffs.length) { const L = s.puffs, f = c.m[2]; for (const p of L) p.d = (p.p[0] - c.p[0]) * f[0] + (p.p[1] - c.p[1]) * f[1] + (p.p[2] - c.p[2]) * f[2]; L.sort((a, b) => b.d - a.d); let n = 0; for (const p of L) { if (p.d < -p.r || n >= 6000) continue; R.puffs.set([p.p[0], p.p[1], p.p[2], p.r, p.a, 0, 0, p.s], n++ * 8); } if (n) { use(R.puff, U, { uR: c.m[0], uUp: c.m[1], uCol: S.puffCol || [1, 1, 1] }); gl.bindVertexArray(R.iPuff.v); gl.bindBuffer(gl.ARRAY_BUFFER, R.iPuff.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, R.puffs.subarray(0, n * 8)); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); } }
+    if (s.dust) { const a = camMat(S.at(tAt(0)).cam), b = camMat(S.at(tAt(N)).cam); use(R.dust, U, { uVP: a.vp, uVP2: b.vp, uWind: s.dust.wind || [1.5, -.8, -.6], uBox: s.dust.box || 34, uW: s.dust.w || .011, uBr: s.dust.br || .7 }); gl.bindVertexArray(R.iDust.v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, s.dust.n || 2500); }
+    gl.colorMask(true, true, true, true); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+    let src = R.C; if (s.haze || s.cloud !== 0) { bindT(R.V); use(R.vol, U, { tC: R.C, uHaze: s.haze || 0, uSig: s.sig || .06, uWake: s.wake || [0, 0, 0, 0] }); fsq(); bindT(R.D); use(R.comp, { tC: R.C, tVo: R.V, uSeed: seed }); fsq(); src = R.D; }
+    bindT(R.A); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); use(R.smear, U, { tC: src, uNext: S.raw ? m.vp : camMat(nx, jx, jy).vp, uW: 1 / N }); fsq(); gl.disable(gl.BLEND); gl.flush();
+  }
+  // light spreading in the lens
+  let p = R.A; R.B.forEach((b, i) => { bindT(b); use(R.down, { tC: p, uE: [1 / p.w, 1 / p.h], uFirst: i ? 0 : 1 }); fsq(); p = b; }); p = R.B[6]; for (let i = 5; i >= 0; i--) { bindT(R.U[i]); use(R.up, { tC: p, tB: R.B[i], uE: [1 / p.w, 1 / p.h], uK: 1.05 }); fsq(); p = R.U[i]; }
+  // is the sun in view? the flare follows how much of it can be seen
+  const c = mid.cam, v = camMat(c).vp, S4 = add(c.p, SUN, 20000), w = v[3] * S4[0] + v[7] * S4[1] + v[11] * S4[2] + v[15], sx = (v[0] * S4[0] + v[4] * S4[1] + v[8] * S4[2] + v[12]) / w * .5 + .5, sy = (v[1] * S4[0] + v[5] * S4[1] + v[9] * S4[2] + v[13]) / w * .5 + .5; let fl = 0;
+  if (w > 0 && sx > -.1 && sx < 1.1 && sy > -.1 && sy < 1.1) { bindT(R.B[3]); const b = new Float32Array(4 * 9), px = clamp(floor(sx * R.B[3].w) - 1, 0, R.B[3].w - 3), py = clamp(floor(sy * R.B[3].h) - 1, 0, R.B[3].h - 3); gl.readPixels(px, py, 3, 3, gl.RGBA, gl.FLOAT, b); let q = 0; for (let i = 0; i < 9; i++) q += b[i * 4] / 9; fl = clamp((q - 5) / 12) * (sx > 0 && sx < 1 && sy > 0 && sy < 1 ? 1 : .5); }
+  const g = mid.look || {}; if (g.text) setText(g.text); bindT(R.O); use(R.fin, { tC: R.A, tB: R.U[0], tN: TX.noise, tTx: R.txt, uExp: g.exp ?? .62, uTint: g.tint || [1, 1, 1], uFrame: (S.f0 || 0) + fr, uFade: g.fade ?? 1, uWhite: g.white || 0, uDrops: g.drops || 0, uTxt: g.text ? g.ta ?? 1 : 0, uBloom: g.bloom ?? .10, uCA: g.ca ?? .010, uDesat: g.desat || 0, uFlare: fl * (g.flare ?? 1), uSunP: [sx, sy] }); fsq();
+}
+const readFrame = () => { gl.bindFramebuffer(gl.FRAMEBUFFER, R.O.fb); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, pixels); };
+// value of the rock formula at a list of points (metres inside the rock; negative in air)
+function probe(pts) { const P = program(VQ, F_CENTRE(G_ROCK), 'FIELD=rock'), w = 1024, h = Math.ceil(pts.length / w), T = target(w, h, gl.RGBA32F, false, { filter: gl.NEAREST }), tP = tex2(w, h, gl.RGBA32F, { filter: gl.NEAREST }), d = new Float32Array(w * h * 4); pts.forEach((p, i) => d.set(p, i * 4)); edit(tP); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, w, h, gl.RGBA, gl.FLOAT, d); bindT(T); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); use(P, { tP, tPath: TX.path }); fsq(); gl.readPixels(0, 0, w, h, gl.RGBA, gl.FLOAT, d); gl.deleteFramebuffer(T.fb); gl.deleteTexture(T.tex); gl.deleteTexture(tP); gl.deleteProgram(P.p); return pts.map((_, i) => d[i * 4]); }

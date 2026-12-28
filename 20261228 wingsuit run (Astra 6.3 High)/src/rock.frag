@@ -1,0 +1,42 @@
+#version 330
+uniform sampler2D rock;
+uniform sampler2DShadow shadow;
+uniform mat4 light;
+uniform vec3 eye,sun;
+uniform float time;
+in vec3 wp;
+layout(location=0)out vec4 color;
+layout(location=1)out vec2 vel;
+in vec4 now,prev;
+void main(){
+    vec3 n=normalize(cross(dFdx(wp),dFdy(wp)));
+    vec3 d=wp-eye;
+    if(dot(n,d)>0.)n=-n;
+    vec3 p=wp*.054;
+    p.y*=-1.;
+    vec3 w=pow(abs(n),vec3(4.));
+    w/=w.x+w.y+w.z;
+    vec3 tex=texture(rock,p.zy).rgb*w.x+texture(rock,p.xz).rgb*w.y+texture(rock,p.xy).rgb*w.z;
+    tex*=.68+.60*texture(rock,(p.xy+p.zy*vec2(.8,0.))*.23).rgb;
+    tex=pow(max(tex,0.),vec3(1.25));
+    vec3 sh=(light*vec4(wp,1)).xyz*.5+.5;
+    float li=0.;
+    for(int i=-1;i<2;i++)for(int j=-1;j<2;j++)li+=texture(shadow,sh+vec3(vec2(i,j)*.00024,-.00039));
+    li/=9.;
+    float ao=.74+.30*n.y+.12*n.x;
+    float lit=max(dot(sun,n),0.)*li;
+    float dist=length(d);
+    vec3 c=tex*(vec3(.507,.643,.777)*ao+vec3(1.92,1.27,.73)*lit);
+    c+=vec3(.02,.039,.057)*ao;
+    float atmos=(1.-exp(-dist*.0031));
+    float scatter=pow(max(0.,dot(normalize(d),sun)),4.);
+    vec3 fog=mix(vec3(.51,.638,.742),vec3(1.,.78,.58),scatter*.78);
+    c=mix(c,fog,atmos);
+    float entrance=(1.-smoothstep(75.,94.,wp.z))*smoothstep(-40.,-6.,wp.y)*smoothstep(-.55,.45,-n.z);
+    c+=tex*vec3(1.,.63,.29)*entrance*1.31;
+    c*=1.-.14*smoothstep(88.,116.,wp.z)*(1.-smoothstep(180.,264.,wp.z));
+    c+=vec3(.46,.29,.14)*scatter*.20;
+    c+=vec3(.42,.247,.11)*pow(max(n.x+n.y*.44,0.),2.)*smoothstep(-180.,-95.,wp.y)*smoothstep(320.,390.,wp.z);
+    color=vec4(c,1);
+    vel=(now.xy/now.w-prev.xy/prev.w)*.5;
+}

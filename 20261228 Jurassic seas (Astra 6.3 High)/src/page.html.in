@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jurassic Seas · Inside the film</title>
+<style>
+:root{color-scheme:dark;--sea:#070f14;--ink:#f2f2eb;--dim:#afc3c8;--sun:#e8bd7d;--line:#284048;--mint:#78dfd0}
+*{box-sizing:border-box}body{background:radial-gradient(100% 810px at 60% 1%,#103b45,transparent),var(--sea);color:var(--ink);margin:0;font:16px/1.65 'Segoe UI',Arial,sans-serif}
+main{width:min(1280px,91%);margin:auto}header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:1em}
+header{padding:24px 0;border-bottom:1px solid #ffffff32}nav{gap:28px}a{color:var(--mint);text-underline-offset:4px}nav a{color:inherit;text-decoration:none}
+.small,small,.counter,nav,button,summary,footer{font:normal 12px/1.5 Consolas,monospace;text-transform:uppercase;letter-spacing:.13em}
+small,.small,.counter{color:var(--sun)}.logo{display:flex;align-items:center;gap:14px}svg{width:46px;stroke:var(--mint);stroke-width:1.3;fill:none}h1,h2,h3{font-family:Baskerville,Georgia,serif;line-height:1.08;font-weight:400;margin:0;letter-spacing:-.035em}h1{font-size:clamp(48px,6vw,88px)}h2{font-size:clamp(35px,4vw,58px);margin:14px 0 18px}h3{font-size:30px;margin:20px 0 12px}
+.head{display:flex;gap:25px;justify-content:space-between;align-items:end;padding:36px 0 30px}.head span{color:var(--dim);padding-bottom:7px}
+video,.wipe{width:100%;aspect-ratio:16/9;background:#020609;display:block}
+.deck{display:grid;grid-template-columns:minmax(0,3.3fr) minmax(264px,1fr);background:#0c2027;align-items:stretch}
+aside{padding:clamp(20px,2.15vw,34px);display:flex;flex-direction:column;align-items:flex-start}
+aside p{font-size:16px;margin:0 0 24px}p{color:var(--dim);margin:0 0 18px}
+aside .row{margin-top:auto;width:100%}button{cursor:pointer;background:none;color:inherit;border:1px solid #45606a;padding:10px 15px}
+button:hover,a:hover,summary:hover{color:var(--sun);border-color:var(--sun)}button:disabled{opacity:.3;cursor:auto}
+#strip{display:flex;overflow-x:auto;scrollbar-color:#44626b #0d1b21;scrollbar-width:thin;gap:7px;padding:10px 0 14px;scroll-snap-type:x proximity}
+#strip button{min-width:clamp(122px,11vw,171px);position:relative;border:0;opacity:.65;padding:0;scroll-snap-align:start}
+#strip button:hover,#strip .on{opacity:1}
+#strip .on:after{content:'';position:absolute;inset:0;border:2px solid var(--sun)}
+#strip span{position:absolute;bottom:5px;left:6px;background:#031116de;padding:2px 7px;color:white;font-size:11px}
+img{display:block;width:100%}
+section{padding:62px 0;border-bottom:1px solid var(--line)}.two{display:grid;grid-template-columns:1fr 1fr;gap:7%}
+.lead{max-width:710px;font-size:18px}.wipe{position:relative;margin:28px 0 12px;--lineX:47%}.wipe>*{position:absolute;inset:0}.wipe .left{clip-path:inset(0 calc(100% - var(--lineX)) 0 0)}
+.wipe b{left:var(--lineX);background:#f1d5a8;width:2px}.wipe b:after{content:'↔';position:absolute;top:50%;transform:translate(-50%,-50%);font:bold 22px/38px Arial;width:38px;text-align:center;color:black;background:#f1d5a8;border-radius:50%}
+.wipe input{width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}.wipe:focus-within{outline:2px solid var(--sun)}
+.wipe small{inset:auto auto 14px 14px;background:#020708be;padding:6px 12px;color:white}.wipe small+small{left:auto;right:14px}
+figcaption{color:var(--dim);font-size:14px;margin-bottom:18px}details{border-top:1px solid var(--line)}
+summary{cursor:pointer;padding:18px 0;color:var(--mint)}pre{overflow:auto;max-height:430px;background:#02090e;padding:22px;font:14px/1.55 Consolas,monospace;color:#c2e3e1}
+code{color:var(--mint)}.record{display:grid;grid-template-columns:1fr 1.4fr;gap:7%}
+footer{padding:30px 0;color:var(--dim)}.times{font:13px Consolas;color:#a6c0c7}.mark{display:block;margin:5px 0 20px;color:var(--mint)}#audio{display:flex;gap:1px;height:97px;align-items:center;padding:10px 0;background:#10232a;margin:18px 0 8px;cursor:pointer}#audio i{display:block;background:var(--mint);flex:1}#audio i.played{background:var(--sun)}.audioBlock{margin:34px 0 22px}
+@media(max-width:920px){.deck,.two,.record{display:block}.head{display:block}.head span{display:block;margin-top:12px}section{padding:38px 0}.two h3{margin-top:28px}nav{gap:13px}.record>div{margin-bottom:24px}aside{min-height:238px}#audio{gap:0}#audio i:nth-child(even){opacity:.6}}
+@media(max-width:560px){nav{display:none}header{padding:16px 0}.head{padding:22px 0 16px}.small,small,footer,.times{font-size:10px}.wipe small{bottom:6px;padding:4px 7px}h3{font-size:25px}p,.lead{font-size:16px}}
+</style></head>
+<body><main>
+<header><div class="logo"><svg viewBox="0 0 50 33" aria-hidden="true"><path d="M1 10 Q7 4 13 10 T25 10 T37 10 T49 10 M1 17 Q7 11 13 17 T25 17 T37 17 T49 17 M1 24 Q7 18 13 24 T25 24 T37 24 T49 24"/></svg><span class="small">Inside the film &nbsp; / &nbsp; 01</span></div><nav><a href="#screen">Film</a><a href="#vfx">Animation</a><a href="#sound">Sound</a><a href="#source">Source</a></nav></header>
+<div class="head" id="screen"><h1>Jurassic Seas</h1><span class="small">36 seconds &nbsp; / &nbsp; 1080p &nbsp; / &nbsp; 24 fps &nbsp; / &nbsp; Stereo</span></div>
+<div class="deck"><video id="film" playsinline controls preload="metadata" aria-label="Jurassic Seas, a wordless animated short" poster="@@FINAL@@" src="data:video/mp4;base64,@@MOVIE@@"></video>
+<aside><div class="row" style="margin-top:0"><span id="count" class="counter"></span><span class="times" id="time"></span></div><h3 id="shot"></h3><p id="note"></p><div class="row"><button id="prev" aria-label="Previous shot">← Prev</button><button id="next" aria-label="Next shot">Next →</button></div></aside></div>
+<div id="strip" aria-label="Jump to a shot">@@STRIP@@</div>
+<section id="vfx"><small>01 &nbsp; / &nbsp; Creature animation</small><h2>When the hunter becomes prey</h2>
+<p class="lead">An ichthyosaur cuts through a school of fish. Then an immense shadow passes overhead. The camera stays with the smaller hunter as a pliosaur closes the gap.</p>
+<div class="wipe" id="compare"><img src="@@FINAL@@" alt="An ichthyosaur fleeing a pliosaur through a sunlit channel"><img class="left" src="@@GRID@@" alt="The same poses rendered with surface grid lines"><b></b><small>Model grid</small><small>Final frame</small><input aria-label="Reveal more of the model grid" type="range" value="47" min="0" max="100" id="slider"></div>
+<figcaption>Shot 10 at 25.75 seconds. Drag the divider to reveal the surface grid. The gold lines mark the independently animated paddles.</figcaption>
+<div class="two"><div><h3>Two ways to swim</h3>
+<p>Each reptile starts as a side profile. Python interpolates the upper and lower contours, then joins elliptical cross sections into a three-dimensional body. Separate meshes carry the flippers, dorsal fin and tail blades.</p>
+<p>The ichthyosaur sends a wave down its spine. The amplitude grows toward the tail, keeping the eye relatively steady. The plesiosaur and pliosaur use paired strokes, with the rear paddles trailing the front pair by about a fifth of a cycle.</p></div>
+<div><h3>A school splits in two</h3>
+<p>In shot 7, the renderer draws one small fish mesh 970 times across two depths. Each fish has its own starting position, size and tail timing. A shared escape cue sends the upper and lower halves in opposite directions.</p>
+<p>That opening gives the ichthyosaur a clear path. Fish closest to the lens travel farther across the frame, making the pass feel faster.</p></div></div>
+</section>
+<section><small>02 &nbsp; / &nbsp; Light and camera</small><h2>Sunlight below the waves</h2>
+<div class="two"><div><img src="@@LIGHT@@" alt="Light breaking into bands on the flank of an ichthyosaur"></div><div>
+<p>A virtual uneven water surface bends a grid of parallel light rays. Where the rays bunch together, the renderer records bright lines called caustics. Two copies of that light map slide across the skin at different speeds.</p>
+<p>The camera moves across generated reef, open-ocean and canyon backgrounds. Two brief photographic-style inserts bring the viewer close to an eye and into the open jaws. Those inserts use camera moves over still artwork.</p>
+<p>ModernGL renders four moments per frame across an 11.5 millisecond exposure. Averaging them softens fast-moving edges. The final pass adds bloom, grain and a slight darkening toward the corners.</p></div></div>
+</section>
+<section id="sound"><small>03 &nbsp; / &nbsp; Sound design</small><h2>The quiet before the chase</h2>
+<p class="lead">The opening horn dies away as the shadow crosses. In the gap, a low rumble takes its place. Percussion builds under the pursuit until a brass hit carries the cut to the title.</p>
+<div class="audioBlock"><div id="audio" role="slider" tabindex="0" aria-label="Seek by soundtrack level" aria-valuemin="0" aria-valuemax="36" aria-valuenow="0">@@WAVE@@</div><div class="row times"><span>00:00</span><span>00:09</span><span>00:18</span><span>00:27</span><span>00:36</span></div></div>
+<p>Click the waveform to seek. Each bar measures a tenth of a second of the stereo mix. The original score and underwater effects came from Sound. The mix reuses short sections of the splash and rumble, changing their speed and stereo position to follow each pass.</p>
+</section>
+<section id="source"><div class="record"><div><small>04 &nbsp; / &nbsp; Production files</small><h2>Under the surface</h2>
+<p>The film draws on Alison Groom’s <a href="https://www.nhm.ac.uk/discover/meet-the-monsters-of-the-jurassic-seas.html">Meet the monsters of the Jurassic seas</a> for the Natural History Museum. The large eyes, pointed snout and long-necked silhouette informed the designs. The encounter, colouring and sounds are imaginative reconstructions.</p>
+<p>The built-in ImageGen tool produced the eight original texture references, environments and inserts. The museum’s illustrations remain on its website.</p>
+<p>The full film and these notes work offline. The separate <code>src</code> folder includes the editable production files.</p></div>
+<div><small class="mark">Build notes and source code</small>
+<details><summary>Render and export</summary><p>On Windows, use Python 3.14, a working OpenGL 3.3 driver, FFmpeg with libx264, and Baskerville at the font path in render.py. Run these commands from the supplied src directory. The example writes a new copy.</p><pre>python -m pip install -r requirements.txt
+python mix.py
+python render.py 1920 "../Jurassic Seas rebuild.mp4"</pre><p>The export contains 864 H.264 frames in Rec. 709 colour and a 48 kHz stereo AAC track. FFmpeg places the MP4 index at the front for immediate playback.</p></details>
+@@SOURCES@@</div></div></section>
+<footer><span>Jurassic Seas &nbsp; / &nbsp; Production notes</span><a href="#screen">Back to film ↑</a></footer>
+</main><script>
+const shots=@@SHOTS@@;
+const $=id=>document.getElementById(id),v=$('film'),strip=$('strip'),buttons=[...strip.children],bars=[...$('audio').children];
+let index=-1;
+function update(){
+const t=v.currentTime||0;
+let i=0;while(i<shots.length-1&&shots[i+1][0]<=t+.00001)i++;
+$('time').textContent='00:'+String(Math.floor(t)).padStart(2,'0')+'.'+String(Math.floor(t*100)%100).padStart(2,'0');
+bars.forEach((b,j)=>b.classList.toggle('played',j<t*10));$('audio').setAttribute('aria-valuenow',t.toFixed(1));
+if(index===i)return;
+index=i;
+$('count').textContent='Shot '+String(i+1).padStart(2,'0')+' / 15';$('shot').textContent=shots[i][1];$('note').textContent=shots[i][2];
+$('prev').disabled=!i;$('next').disabled=i===shots.length-1;
+buttons.forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-current',i===j?'true':'false')});
+let b=buttons[i],x=b.getBoundingClientRect().left-strip.getBoundingClientRect().left;
+if(x<0||x+b.offsetWidth>strip.clientWidth)strip.scrollLeft+=x-strip.clientWidth/2+b.offsetWidth/2;
+}
+function seek(t){v.currentTime=Math.min(36,Math.max(0,t));update()}
+buttons.forEach((b,j)=>b.onclick=()=>seek(shots[j][0]));
+$('prev').onclick=()=>seek(shots[index-1][0]);$('next').onclick=()=>seek(shots[index+1][0]);
+$('audio').onclick=e=>{const r=$('audio').getBoundingClientRect();seek((e.clientX-r.left)*36/r.width);$('screen').scrollIntoView()};
+$('audio').onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();seek(v.currentTime+(e.key==='ArrowRight'?1:-1))}};
+$('slider').oninput=e=>$('compare').style.setProperty('--lineX',e.target.value+'%');
+v.ontimeupdate=update;v.onseeked=update;update();
+</script></body></html>

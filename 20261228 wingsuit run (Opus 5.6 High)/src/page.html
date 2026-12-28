@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How “Threading the Sky” was made</title>
+<style>
+:root{color-scheme:light;--mist:#e6eeee;--sheet:#f6f9f9;--ink:#10252b;--soft:#48616a;--line:#bccccf;--fjord:#0c2f38;--deep:#081f26;--lake:#1b8d94;--suit:#e8461c;--sun:#f2a93b;--rock:#87775f;
+--dis:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;--txt:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--mist);color:var(--ink);font:17px/1.6 var(--txt)}
+img,video,canvas{display:block;max-width:100%}a{color:inherit;text-underline-offset:3px}
+button,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3.4vw,44px)}
+header{background:var(--deep);color:#eaf3f3;padding:clamp(28px,5vw,60px) 0 0}
+h1,h2{font-family:var(--dis);font-weight:600;line-height:1.02;letter-spacing:-.005em;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,7vw,88px);max-width:22ch}header p.lead{max-width:60ch;margin:20px 0 30px;color:#b9cdd1;font-size:clamp(17px,1.5vw,20px)}
+.player{position:relative;background:#000}.player video{width:100%;aspect-ratio:16/9}
+.big{position:absolute;inset:0;width:100%;border:0;background:none;cursor:pointer;display:grid;place-items:end start;padding:clamp(12px,2.4vw,30px)}.big span{display:flex;align-items:center;gap:14px;background:var(--suit);color:#fff;font:600 20px/1 var(--dis);padding:18px 26px 18px 22px;border-radius:3px}.big svg{width:20px;height:20px;fill:currentColor}.playing .big span{visibility:hidden}
+.read{display:grid;grid-template-columns:minmax(0,2.2fr) repeat(3,minmax(0,1fr));background:var(--fjord);border-top:1px solid #1d4954}
+.read div{padding:12px 18px 13px;border-left:1px solid #1d4954;min-width:0}.read div:first-child{border-left:0}.read b{display:block;font:600 clamp(18px,2.1vw,27px)/1.15 var(--dis);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.read small{color:#9cb6bb;font-size:13.5px;line-height:1.3;display:block}
+#course{width:100%;height:clamp(190px,25vw,320px);background:linear-gradient(#c5dadd,#e8efec 62%);cursor:pointer;touch-action:pan-y}
+.hint{margin:0;padding:12px 0 34px;color:#9cb6bb;font-size:14.5px}
+section{padding:clamp(52px,7.5vw,104px) 0}section+section{border-top:1px solid var(--line)}
+h2{font-size:clamp(30px,4.1vw,52px);margin-bottom:18px}p{margin:0 0 1em;max-width:66ch}.soft{color:var(--soft)}
+.side{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4.6vw,70px);align-items:start}.side.flip{grid-template-columns:minmax(0,6fr) minmax(0,5fr)}.side.flip>:first-child{order:2}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0 clamp(24px,4.6vw,70px);margin-bottom:22px}.top h2{margin:0 0 18px}
+figure{margin:0}figcaption{font-size:15px;line-height:1.5;color:var(--soft);padding-top:12px;max-width:74ch;min-height:4.6em}
+.steps{background:var(--deep)}.steps .pics{position:relative;aspect-ratio:16/9;overflow:hidden}.steps img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .28s}.steps img.on{opacity:1}
+.tabs{display:flex;flex-wrap:wrap;border:0;margin:0;padding:0;background:var(--fjord)}.tabs label{flex:1 1 auto;position:relative;cursor:pointer;color:#a9c1c6;font:600 17px/1.15 var(--dis);padding:15px 16px;border-top:3px solid transparent;text-align:center}.tabs input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}.tabs label:hover{color:#fff}.tabs label:has(:checked){color:#fff;border-color:var(--suit);background:#134350}.tabs label:has(:focus-visible){outline:3px solid var(--sun);outline-offset:-3px}
+.cut{background:var(--sheet);border:1px solid var(--line)}.cut canvas{width:100%;aspect-ratio:1/1}.slider{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:center;padding:16px 18px;border-top:1px solid var(--line)}.slider output{font:600 22px/1.1 var(--dis);font-variant-numeric:tabular-nums;min-width:8.5ch}input[type=range]{width:100%;accent-color:var(--suit);height:28px;margin:0}
+.turn{background:var(--deep);cursor:grab;touch-action:pan-y;user-select:none}.turn:active{cursor:grabbing}.turn canvas{width:100%;aspect-ratio:16/9}
+dl{margin:22px 0 0;display:grid;grid-template-columns:auto 1fr;gap:0 20px;border-top:1px solid var(--line);font-size:16px}dt,dd{margin:0;padding:9px 0;border-bottom:1px solid var(--line)}dt{font:600 19px/1.4 var(--dis);font-variant-numeric:tabular-nums;white-space:nowrap}dd{color:var(--soft)}
+.dark{background:var(--deep);color:#eaf3f3;border:0!important}.dark .soft,.dark figcaption{color:#a3bcc1}#lanes{width:100%;height:560px;cursor:pointer;touch-action:pan-y}
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:0 0 16px}.bar button{background:var(--suit);color:#fff;border:0;border-radius:3px;font:600 18px/1 var(--dis);padding:13px 20px;cursor:pointer;min-width:10ch}.bar button:hover{background:#ff5a2e}.bar output{font:600 18px/1 var(--dis);font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;padding:10px 16px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font:600 16px/1.3 var(--dis);color:var(--soft)}td:first-child{font:600 18px/1.4 var(--dis)}
+td .g{display:inline-block;height:10px;background:var(--lake);margin-right:10px;vertical-align:1px;min-width:2px}td .g.near{background:var(--suit)}td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.wrong td:nth-child(1){width:25%}.wrong td{padding-right:28px}
+pre{background:var(--deep);color:#dcebec;padding:20px 22px;overflow-x:auto;font:14.5px/1.75 Consolas,"SFMono-Regular",Menlo,monospace;margin:0 0 18px}pre i{color:#8fb0b6;font-style:normal}
+ul{padding-left:1.1em;margin:0;max-width:66ch}li{margin:0 0 .6em}footer{background:var(--deep);color:#9cb6bb;padding:30px 0 40px;font-size:15px}
+@media(max-width:820px){.side,.side.flip,.top{grid-template-columns:minmax(0,1fr)}.side.flip>:first-child{order:0}.read{grid-template-columns:repeat(3,minmax(0,1fr))}.read div:first-child{grid-column:1/-1;border-bottom:1px solid #1d4954}.read div:nth-child(2){border-left:0}.read div{padding:10px 14px}.tabs label{flex:1 1 30%;padding:12px 8px;font-size:16px}.big span{font-size:17px;padding:14px 18px}#lanes{height:600px}figcaption{min-height:0}.wrong,.wrong tbody,.wrong tr,.wrong td{display:block;width:auto!important}.wrong tr:first-child{display:none}.wrong td{border:0;padding:2px 0}.wrong tr{border-bottom:1px solid var(--line);padding:14px 0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.steps img{transition:none}}
+</style></head><body>
+<header><div class="wrap">
+<h1>How “Threading the Sky” was made</h1>
+<p class="lead">A 49-second wingsuit film: through a crack in a rock wall, between two spires, out of the clouds. No camera, no footage, no 3D package and no recorded sound. Everything on screen is computed by about 150 kB of code on a laptop without a graphics card.</p>
+<div class="player" id="player"><video id="film" preload="metadata" playsinline src="{{video}}" poster="{{still:24.5:1280}}"></video><button class="big" id="big" aria-label="Play or pause the film"><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 1l15 9-15 9z"/></svg>Play the film</span></button></div>
+<div class="read" aria-live="off"><div><b id="rShot">The edge</b><small id="rWhat">shot 1 of 14</small></div><div><b id="rV">0 km/h</b><small>speed on screen</small></div><div><b id="rY">1,251 m</b><small>above the fjord</small></div><div><b id="rZ">0 m</b><small>from the edge</small></div></div>
+<canvas id="course" role="img" aria-label="Side view of the flight: the summit, the split wall, the two spires, the cloud bank and the fjord, with the flight line and the pilot's current position"></canvas>
+<p class="hint">The course from the side, drawn from the film’s own data. Click anywhere on it to jump to that place in the film. This copy is a small preview; the full film is the MP4 beside this page.</p>
+</div></header>
+<main>
+<section><div class="wrap side"><div>
+<h2>Everything hangs on one line</h2>
+<p>The film began as a curve in space: 2.5 km long, falling from 1,251 m to the water. The rock came second. Its formula knows where the line runs, so the crack is cut around the pilot, bends when the pilot bends and gets tight where the film needs it to.</p>
+<p>Drag through the crack. These are true slices of the rock in the film, seen the way the pilot sees them. At the tightest place it is {{tight}} m from wall to wall at the pilot’s height, measured level, and a wingsuit is 1.6 m wide. That is why the pilot turns on edge there.</p>
+<p class="soft">The slot leans to one side on purpose. A straight one looked like a corridor and let no sun in; a leaning one catches light high up and throws it across the opposite wall.</p>
+</div><figure class="cut"><canvas id="cut" width="900" height="900" role="img" aria-label="Slice through the crack with the pilot in the middle"></canvas><div class="slider"><output id="cutO" for="cutR">620 m</output><input type="range" id="cutR" min="0" max="47" value="32" aria-label="Distance along the crack"></div></figure></div></section>
+
+<section><div class="wrap"><div class="top"><h2>Rock from a formula</h2><div><p>For any point in space the formula answers one question: how deep inside the rock is this? First come large shapes, then beds and ledges, then pillars, gullies and rubble. The graphics chip evaluates it block by block and the zero surface becomes 10.6 million triangles, 25 cm small beside the flight line and larger further away.</p></div></div>
+<figure class="steps" data-steps="rock"><div class="pics"><img src="{{fig:rock-0:1280}}" alt="Smooth wall split by a leaning crack"><img src="{{fig:rock-1:1280}}" alt="The same wall with horizontal beds"><img src="{{fig:rock-2:1280}}" alt="The same wall with pillars, gullies and broken surfaces"></div><fieldset class="tabs" aria-label="Rock, step by step"><label><input type="radio" name="rock" checked>Large shapes</label><label><input type="radio" name="rock">+ beds and ledges</label><label><input type="radio" name="rock">+ gullies and rubble</label></fieldset></figure>
+<figcaption data-cap="rock"></figcaption></div></section>
+
+<section><div class="wrap"><div class="top"><h2>Light, one layer at a time</h2><div><p>One frame from inside the crack. Direct sun alone leaves almost everything black. What makes it feel like a place is light that has already hit one wall and arrives from there, and dust that shows the path of the beams.</p></div></div>
+<figure class="steps" data-steps="light"><div class="pics"><img src="{{fig:light-0:1280}}" alt="Grey model of the crack and the pilot"><img src="{{fig:light-1:1280}}" alt="Only direct sunlight, most of the crack is black"><img src="{{fig:light-2:1280}}" alt="With light bounced between the walls"><img src="{{fig:light-3:1280}}" alt="With dusty air and beams of light"><img src="{{fig:light-4:1280}}" alt="The finished frame with motion"></div><fieldset class="tabs" aria-label="Light, layer by layer"><label><input type="radio" name="light">Bare model</label><label><input type="radio" name="light">Sun only</label><label><input type="radio" name="light">+ bounced light</label><label><input type="radio" name="light">+ dusty air</label><label><input type="radio" name="light" checked>+ motion</label></fieldset></figure>
+<figcaption data-cap="light"></figcaption></div></section>
+
+<section><div class="wrap"><div class="top"><h2>Ten pictures for every frame</h2><div><p>A film camera keeps its shutter open for part of each frame, and speed becomes blur. Here every frame is the average of ten complete pictures, each taken a moment later, with the camera, the light and the grain of the clouds shifted a little. One mechanism gives motion blur, smooth edges and soft shadows together.</p></div></div>
+<figure class="steps" data-steps="n"><div class="pics"><img src="{{fig:n-raw1:1280}}" alt="One picture: frozen and hard-edged"><img src="{{fig:n-raw4:1280}}" alt="Four pictures averaged, with visible steps"><img src="{{fig:n-raw10:1280}}" alt="Ten pictures averaged, with finer steps"><img src="{{fig:n-film:1280}}" alt="Ten pictures averaged and smeared: smooth motion"><img src="{{fig:n-forty:1280}}" alt="Forty pictures averaged and smeared"></div><fieldset class="tabs" aria-label="Pictures averaged for one frame"><label><input type="radio" name="n">1 picture</label><label><input type="radio" name="n">4 pictures</label><label><input type="radio" name="n">10 pictures</label><label><input type="radio" name="n" checked>10 + smear, the film</label><label><input type="radio" name="n">40 + smear</label></fieldset></figure>
+<figcaption data-cap="n"></figcaption></div></section>
+
+<section><div class="wrap"><div class="top"><h2>A cloud you can fly into</h2><div><p>The cloud bank is a volume, not a picture. For each pixel a ray walks through it and asks at every step how dense the air is and how much cloud lies between here and the sun. A tunnel is pressed into it behind the pilot, which is what lets the chase camera see anything at all in the white.</p></div></div>
+<figure class="steps" data-steps="cloud"><div class="pics"><img src="{{fig:cloud-0:1280}}" alt="The fjord without clouds"><img src="{{fig:cloud-1:1280}}" alt="Smooth cloud shape"><img src="{{fig:cloud-2:1280}}" alt="Cloud with billows"><img src="{{fig:cloud-3:1280}}" alt="Finished cloud"></div><fieldset class="tabs" aria-label="Cloud, step by step"><label><input type="radio" name="cloud">No cloud</label><label><input type="radio" name="cloud">Shape</label><label><input type="radio" name="cloud">+ billows</label><label><input type="radio" name="cloud" checked>+ frayed edges</label></fieldset></figure>
+<figcaption data-cap="cloud"></figcaption></div></section>
+
+<section><div class="wrap side flip"><div>
+<h2>The pilot</h2>
+<p>The pilot is a formula too: a body, arms and legs, with cloth stretched between them and pulled into cells by the seams. It is turned into triangles once. After that the wings bend, the legs trim and the fabric flutters in the vertex shader, faster when the air is faster.</p>
+<p>The flight line also decides how the pilot leans. The body banks into each bend by the amount that speed and curvature call for, and the head turns early, towards where the line goes next.</p>
+<dl><dt>218,118</dt><dd>triangles in suit, helmet and pack</dd><dt>1</dt><dd>full roll, between the spires</dd><dt>90°</dt><dd>bank in the narrowest part of the crack</dd></dl>
+</div><figure><div class="turn" id="turn" tabindex="0" role="slider" aria-label="Turn around the pilot" aria-valuemin="0" aria-valuemax="35" aria-valuenow="4"><canvas width="960" height="540"></canvas></div><figcaption>Drag sideways, or use the arrow keys. Thirty-six pictures from the film’s renderer, at a place just after the clouds.</figcaption></figure></div></section>
+
+<section class="dark"><div class="wrap"><div class="top"><h2>The sound is written, not recorded</h2><div><p>Wind, cloth, breath, heartbeat, drums, strings, brass and choir are all generated from noise and simple waves. The wind follows the pilot’s speed in every frame, and the rush past a rock sounds at the frame when the pilot passes it.</p><p>The whole film sits on a grid of 144 beats a minute. One beat is 25 frames, and every cut but one falls on a beat. The harmony is D minor until the clouds and D major after them.</p></div></div>
+<div class="bar"><button id="sPlay">Play</button><output id="sTime">0:00</output><span class="soft">Click the chart to listen from there. Upright lines are cuts.</span></div>
+<canvas id="lanes" role="img" aria-label="Loudness of each part of the sound over the length of the film"></canvas></div></section>
+
+<section><div class="wrap"><div class="top"><h2>Checked on every frame</h2><div><p>A program went through all 2,950 frames before rendering. It asked the rock formula how close the camera and four points on the pilot (both hands, head and feet) come to the wall, and whether the camera ever jumps. It found two mistakes that single test pictures had not shown: a camera that turned 81° within one frame, and a pilot who dived into the summit instead of off it.</p></div></div>
+<div class="scroll"><table id="check"><tr><th>Shot</th><th>Closest the pilot comes to rock</th><th>Closest the camera comes</th><th>Fastest camera turn</th></tr></table></div>
+<p class="soft" style="margin-top:16px">In the first shot the pilot stands on the rock and leaves the picture behind the edge, so no pilot distance is given.</p></div></section>
+
+<section><div class="wrap"><h2>What went wrong on the way</h2>
+<div class="scroll"><table class="wrong"><tr><th>Problem</th><th>Cause</th><th>What helped</th></tr>
+<tr><td>Nothing appeared for two minutes</td><td>Chrome’s usual route to the graphics chip on Windows needed 47 seconds to prepare a single shader.</td><td>Another route in the same browser, Vulkan, needed 20 milliseconds.</td></tr>
+<tr><td>The crack was brown murk</td><td>The slot stood upright and closed above, so no sun reached the walls.</td><td>A leaning slot under a V-shaped notch, thinner dust and a shorter shutter.</td></tr>
+<tr><td>Upside down out of the clouds</td><td>After the full roll between the spires the camera still carried part of the turn with it, for the rest of the film.</td><td>The roll is now forgotten once it is complete.</td></tr>
+<tr><td>Zebra stripes on the suit</td><td>Fine folds in the cloth were smaller than a pixel.</td><td>Folds come from a coarser copy of the noise.</td></tr>
+<tr><td>Hatching in thin cloud</td><td>Each picture of the average shifted its samples in the same regular pattern.</td><td>A random start for each pixel, then even steps from picture to picture.</td></tr>
+<tr><td>The second view of the burst was beige</td><td>The camera looked straight at the cloud, and at that distance a cloud is one flat colour.</td><td>Looking along the edge instead, with dark mountains behind it.</td></tr></table></div></div></section>
+
+<section><div class="wrap side"><div>
+<h2>Make it again</h2>
+<p>All the code is in <code>src</code>, and the commands are run from the film folder. You also need Node, Python with NumPy, ffmpeg and Chrome. <code>WORK</code> is any folder for intermediate files, best outside the project.</p>
+<p>On the laptop it was made on (Intel i5-1135G7 with built-in Iris Xe graphics, 8 GB of memory) the {{frames}} frames took {{minutes}} minutes. An interrupted render continues with the shot it stopped in.</p>
+</div><div><pre><i># mountains and fjord, worn down by simulated rain</i>
+node src/world.mjs WORK
+<i># every shot, ten pictures a frame</i>
+node src/render.mjs film WORK 10
+<i># what the sound needs to know, then the sound</i>
+node src/render.mjs events WORK
+python src/sound.py WORK
+<i># join, compress to about 95 MB</i>
+node src/render.mjs final WORK 95
+<i># this page</i>
+node src/page.mjs WORK</pre></div></div></section>
+
+<section><div class="wrap side"><h2>What it is not</h2><ul>
+<li>It is not a simulation. Speed and bank angle are believable, but the pilot follows a drawn line and air does not push back.</li>
+<li>The sound was balanced by measurement. Nobody has listened to it while making it.</li>
+<li>The far mountains and forests are simpler than the rock near the line. If you stop the film you will find soft patches there.</li>
+<li>The renderer, the erosion program and the film joiner started from the code of the eagle film in this same collection. Rock, crack, clouds, pilot, camera, score and edit are new.</li></ul></div></section>
+</main>
+<footer><div class="wrap">Threading the Sky. Made with Claude Opus 5.6, December 2026. This page is one file and loads nothing from the network.</div></footer>
+<script>
+const F={{json}},L={{levels}},TURN={{turn}},$=s=>document.querySelector(s),film=$('#film'),E=F.events,FPS=E.fps,DUR=E.v.length/FPS;
+const NAMES={a1:'The edge',a2:'The drop',a3:'Past the camera',a4:'No way back',b1:'Into the crack',b2:'The walls close behind',b3:'On edge, into the light',c1:'Shot out of the rock',c2:'Between the spires',d1:'Over the cloud tops',d2:'White',e1:'Out of the clouds',e1x:'Out, from outside and slower',e2:'All of it'};
+const CAP={rock:['The front of the wall and the leaning cut through it. A few dozen lines describe this, the spires and the summit.','Beds of harder and softer rock step in and out. They run across the crack, so both walls match, as in a real split.','Pillars and gullies run down the faces, and four sizes of broken surface sit on top. Inside the crack all of this is made gentler, to keep the flight line free.'],
+light:['Shape without light. The pilot and the rock are the only two models in the frame.','Sunlight that arrives directly. The eye would call this night.','Light bounced between the walls, worked out in advance for a grid of points along the crack. Each point stores how much light comes from which side.','Fine dust in the air. It is lit only where the sun reaches it, and that is all a beam of light is.','Ten moments averaged, with flying dust and thin vapour from the wing tips. This is the frame in the film.'],
+n:['One moment. The rock is sharp, and at this speed the film would look like a slide show.','Four moments, 1/1200 of a second apart. Near the edges of the picture you see each of them.','Ten moments. The steps are finer, but fast parts still show them.','Ten moments, each also smeared along its own motion until the next one begins. The steps close up. This is what the film uses.','Forty moments take four times as long, and the difference is hard to find.'],
+cloud:['The clouds taken away. The fjord below is there the whole time.','A smooth body: how far inside the bank each point is.','Billows of up to 200 metres pushed in and out of the surface.','Three finer sizes eat into the edges, down to a few metres close to the camera. Light is dimmed by the cloud it had to cross and brightened towards the sun.']};
+document.querySelectorAll('[data-steps]').forEach(f=>{const im=[...f.querySelectorAll('img')],r=[...f.querySelectorAll('input')],c=document.querySelector(`[data-cap="${f.dataset.steps}"]`),go=()=>r.forEach((q,i)=>{im[i].classList.toggle('on',q.checked);if(q.checked)c.textContent=CAP[f.dataset.steps][i]});if(!r.some(q=>q.checked))r[0].checked=true;r.forEach(q=>q.onchange=go);go()});
+const fit=c=>{const r=Math.min(devicePixelRatio||1,2),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);return[g,w,h]};
+const DIS='Bahnschrift,"DIN Alternate","Avenir Next Condensed","Roboto Condensed",sans-serif';
+const frame=()=>Math.min(E.v.length-1,Math.max(0,Math.floor((film.currentTime||0)*FPS+.01))),shotAt=f=>{let i=0;E.shots.forEach((s,k)=>{if(s.start*FPS<=f+.01)i=k});return i},yAt=z=>{const P=F.path,i=Math.min(P.length-2,Math.max(0,Math.floor(z/10))),k=Math.min(1,Math.max(0,(z-P[i][0])/10));return P[i][1]+(P[i+1][1]-P[i][1])*k};
+// ---- the course ----
+const course=$('#course'),Z1=2560;
+function drawCourse(){const[g,w,h]=fit(course),X=z=>z/Z1*w,Y=y=>h-14-(y/1300)*(h-22),f=frame(),z=E.z[f];
+ g.fillStyle='#8a7b66';g.beginPath();g.moveTo(0,h);let last=0;for(const[a,t]of F.sky){if(a<0)continue;g.lineTo(X(a),t?Y(t):Y(0));last=a}g.lineTo(X(last),h);g.fill();g.fillStyle='#1b8d94';g.fillRect(0,Y(0),w,h);
+ const c=g.createLinearGradient(X(1080),0,X(2020),0);c.addColorStop(0,'rgba(255,255,255,.35)');c.addColorStop(.35,'rgba(255,255,255,.92)');c.addColorStop(.9,'rgba(255,255,255,.95)');c.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=c;g.beginPath();g.moveTo(X(1080),Y(250));for(let a=1080;a<=2020;a+=20)g.lineTo(X(a),Y(545+26*Math.sin(a/31)+15*Math.sin(a/13+1)-Math.max(0,a-1900)*.5));for(let a=2020;a>=1080;a-=20)g.lineTo(X(a),Y(240+10*Math.sin(a/37)));g.fill();
+ g.lineWidth=2;g.strokeStyle='#10252b';g.setLineDash([2,4]);g.beginPath();F.path.forEach(([a,y],i)=>i?g.lineTo(X(a),Y(y)):g.moveTo(X(a),Y(y)));g.stroke();g.setLineDash([]);
+ g.strokeStyle='#e8461c';g.lineWidth=3;g.beginPath();for(let a=0;a<=z;a+=5)a?g.lineTo(X(a),Y(yAt(a))):g.moveTo(X(a),Y(yAt(a)));g.stroke();g.fillStyle='#e8461c';g.beginPath();g.arc(X(Math.max(6,z)),Y(yAt(z)),7,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke();
+ g.font=`600 ${w<600?13:16}px ${DIS}`;g.fillStyle='#10252b';g.textAlign='left';const T=(s,a,y)=>g.fillText(s,X(a),Y(y));T(w<600?'Edge':'The edge',60,1215);T(w<600?'Crack':'The crack',w<600?640:790,1130);T('Spires',1455,880);T(w<600?'Cloud':'The cloud bank',1610,610);T(w<600?'Fjord':'The fjord, 0 m',2200,60)}
+course.onclick=e=>{const z=(e.clientX-course.getBoundingClientRect().left)/course.clientWidth*Z1;let b=0,d=1e9;E.z.forEach((q,i)=>{const k=Math.abs(q-z);if(k<d-.01){d=k;b=i}});film.currentTime=(b+.5)/FPS};
+// ---- slices ----
+const cut=$('#cut'),cr=$('#cutR'),C=F.cuts;cr.max=C.z.length-1;
+function drawCut(){const i=+cr.value,n=C.n,b=atob(C.rows[i]),v=new Float32Array(n*n),at=(x,y)=>v[Math.min(n-1,Math.max(0,y))*n+Math.min(n-1,Math.max(0,x))];for(let k=0;k<n*n;k++)v[k-k%n+n-1-k%n]=b.charCodeAt(k>>3)&(128>>(k&7))?1:0;
+ // rock or air every half metre; soften that a little and draw the line halfway between
+ const u0=new Float32Array(n*n),R=[1,2,1];for(let y=0;y<n;y++)for(let x=0;x<n;x++){let q=0;for(let j=0;j<3;j++)for(let k=0;k<3;k++)q+=at(x+k-1,y+j-1)*R[j]*R[k];u0[y*n+x]=q/16}const M=5,t=document.createElement('canvas');t.width=t.height=n*M;const g0=t.getContext('2d'),d=g0.createImageData(n*M,n*M);
+ for(let y=0;y<n*M;y++)for(let x=0;x<n*M;x++){const fx=Math.min(n-1.001,Math.max(0,(x+.5)/M-.5)),fy=Math.min(n-1.001,Math.max(0,(y+.5)/M-.5)),X=fx|0,Y=fy|0,a=fx-X,c=fy-Y,q=(u0[Y*n+X]*(1-a)+u0[Y*n+X+1]*a)*(1-c)+(u0[Y*n+n+X]*(1-a)+u0[Y*n+n+X+1]*a)*c,k=Math.min(1,Math.max(0,(q-.5)*5+.5)),j=(y*n*M+x)*4;d.data[j]=230-105*k;d.data[j+1]=240-129*k;d.data[j+2]=240-150*k;d.data[j+3]=255}g0.putImageData(d,0,0);
+ const g=cut.getContext('2d'),S=cut.width,m=36,q=m/C.step*M,o=(n*M-q)/2;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(t,o,o,q,q,0,0,S,S);const u=S/m,r=C.roll[i];g.save();g.translate(S/2,S/2);g.rotate(-r);g.strokeStyle='#e8461c';g.lineCap='round';g.lineWidth=.34*u;g.beginPath();g.moveTo(-.8*u,0);g.lineTo(.8*u,0);g.stroke();g.fillStyle='#10252b';g.beginPath();g.arc(0,0,.27*u,0,7);g.fill();g.restore();
+ g.fillStyle='#10252b';g.fillRect(28,S-34,10*u,4);g.font=`600 26px ${DIS}`;g.fillText('10 m',28,S-46);$('#cutO').textContent=(C.z[i])+' m in'}
+cr.oninput=drawCut;
+// ---- turntable ----
+{const el=$('#turn'),cv=el.firstElementChild,g=cv.getContext('2d'),im=TURN.map(s=>{const i=new Image;i.src=s;return i});let k=4,x0=null,k0=0;const show=()=>{const i=((Math.round(k)%36)+36)%36;el.setAttribute('aria-valuenow',i);const a=im[i];a.complete&&a.naturalWidth?g.drawImage(a,0,0,cv.width,cv.height):a.onload=show};el.onpointerdown=e=>{x0=e.clientX;k0=k;el.setPointerCapture(e.pointerId)};el.onpointermove=e=>{if(x0===null)return;k=k0-(e.clientX-x0)/el.clientWidth*36;show()};el.onpointerup=el.onpointercancel=()=>{x0=null};el.onkeydown=e=>{const s={ArrowLeft:-1,ArrowRight:1}[e.key];if(s){k+=s;show();e.preventDefault()}};show()}
+// ---- sound ----
+const lanes=$('#lanes'),PART=[['wind','Wind'],['cloth','Cloth'],['pass','Rushing past'],['breath','Breath'],['heart','Heartbeat'],['drums','Drums'],['bass','Bass'],['keys','Plucked notes'],['strings','Strings'],['brass','Brass'],['choir','Choir'],['rise','Risers'],['mix','All together']];
+function drawLanes(){const[g,w,h]=fit(lanes),lab=w<700?0:128,W=w-lab,rh=(h-22)/PART.length,X=t=>lab+t/DUR*W,t=film.currentTime||0;
+ E.shots.forEach(s=>{g.fillStyle='rgba(163,188,193,.28)';g.fillRect(X(s.start),0,1,h-22)});
+ PART.forEach(([k,n],r)=>{const v=L.parts[k],y=r*rh+rh/2,all=k==='mix';g.fillStyle='rgba(163,188,193,.14)';g.fillRect(lab,y,W,1);const path=(a,b)=>{g.beginPath();for(let i=a;i<b;i++)g.lineTo(X(i*L.step),y-Math.max(0,(v[i]+56)/46)**1.6*rh*.52);for(let i=b-1;i>=a;i--)g.lineTo(X(i*L.step),y+Math.max(0,(v[i]+56)/46)**1.6*rh*.52);g.fill()},m=Math.min(v.length,Math.floor(t/L.step)+1);g.fillStyle=all?'#8fb0b6':'#3f7681';path(0,v.length);g.fillStyle=all?'#f2a93b':'#e8461c';if(m>1)path(0,m);g.fillStyle='#dcebec';g.font=`600 ${lab?16:13}px ${DIS}`;g.textBaseline='middle';g.fillText(n,0,lab?y:y-rh*.36)});
+ g.fillStyle='#fff';g.fillRect(X(t)-1,0,2,h-22);g.fillStyle='#a3bcc1';g.font=`600 14px ${DIS}`;g.textBaseline='alphabetic';for(let s=0;s<DUR;s+=10)g.fillText(s+' s',X(s),h-3)}
+lanes.onclick=e=>{const lab=lanes.clientWidth<700?0:128,x=(e.clientX-lanes.getBoundingClientRect().left-lab)/(lanes.clientWidth-lab);film.currentTime=Math.min(.999,Math.max(0,x))*DUR;film.play()};
+// ---- table ----
+{const T=$('#check'),bar=(v,at)=>v>=99?'open air':`<span class="g${v<3?' near':''}" style="width:${Math.min(150,v*3)}px"></span>${v.toFixed(1)} m`;for(const s of E.shots){const c=F.check[s.id];T.insertAdjacentHTML('beforeend',`<tr><td>${NAMES[s.id]}</td><td class="n">${s.id==='a1'?'on the rock':bar(c.body_gap)}</td><td class="n">${bar(c.cam_gap)}</td><td class="n">${c.turn.toFixed(1)}° a frame</td></tr>`)}}
+// ---- playhead ----
+function tick(){const f=frame(),i=shotAt(f),s=E.shots[i],z=E.z[f];$('#rShot').textContent=NAMES[s.id];$('#rWhat').textContent=`shot ${i+1} of ${E.shots.length}`;$('#rV').textContent=Math.round(E.v[f]*3.6)+' km/h';$('#rY').textContent=Math.round(yAt(z)).toLocaleString('en')+' m';$('#rZ').textContent=Math.max(0,Math.round(z)).toLocaleString('en')+' m';const t=film.currentTime||0;$('#sTime').textContent=`0:${String(Math.floor(t)).padStart(2,'0')}`;drawCourse();drawLanes()}
+let run=0;const loop=()=>{tick();if(!film.paused)run=requestAnimationFrame(loop)},toggle=()=>film.paused?film.play():film.pause();
+film.onplay=()=>{$('#player').classList.add('playing');$('#sPlay').textContent='Pause';cancelAnimationFrame(run);loop()};film.onpause=()=>{$('#player').classList.remove('playing');$('#sPlay').textContent='Play';$('#big span').lastChild.textContent=film.ended?'Play again':'Continue';tick()};film.onseeked=tick;film.onloadedmetadata=tick;$('#big').onclick=toggle;$('#sPlay').onclick=toggle;
+addEventListener('resize',tick);drawCut();tick();document.fonts&&document.fonts.ready.then(tick);
+</script></body></html>

@@ -1,0 +1,11 @@
+lib/
+__pycache__/
+*.npz
+progress.log
+test.wav
+mix.wav
+check.png
+f*.jpg
+*.dat
+receive.py
+review/

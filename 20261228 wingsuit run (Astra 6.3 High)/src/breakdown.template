@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wingsuit Run — Inside the shot</title>
+<style>
+:root{--ink:#111d24;--paper:#f7f6f1;--sub:#50616b;--rule:#c8cecb;--orange:#fe592a;--rust:#b73108;--blue:#78d0e4;--mono:Consolas,"Courier New",monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.6 "Segoe UI",Arial,sans-serif}
+.wrap{width:min(90%,1420px);margin:auto}
+a,button{color:inherit;cursor:pointer;font:inherit;text-decoration:none}
+button{padding:0;background:none;border:0;text-align:left}
+a:hover,button:hover{color:var(--rust)}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #198bc3;outline-offset:5px}
+img,video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.mono,nav,header,.tag,button small,footer,.file{font:700 12px/1.35 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+header,.row,nav,.mark,.controls,.tabs,footer,.pair{display:flex;align-items:center}
+header,.row,footer{justify-content:space-between}
+header{padding:23px 0;border-bottom:1px solid var(--rule)}
+.mark,nav,.tabs{gap:24px}
+.mark{gap:12px}
+.mark svg{width:38px;height:24px}
+nav a,.tag{padding:6px 0}
+nav a:hover{box-shadow:inset 0 -2px var(--orange)}
+.lead{display:grid;grid-template-columns:32% 65%;justify-content:space-between;align-items:center;padding:44px 0 28px}
+.tag,button small{color:var(--rust)}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{line-height:1.03;letter-spacing:-.045em}
+h1{font:italic 1000 clamp(64px,6.4vw,104px)/.89 "Arial Black","Segoe UI",sans-serif;letter-spacing:-.08em;transform:skewX(-3deg) scaleX(.89);transform-origin:left;width:112%;margin:18px 0 23px -3px}
+h1 span{color:var(--orange)}
+h2{font-size:clamp(32px,3.4vw,54px);font-weight:750}
+h3{font-size:23px;line-height:1.15}
+.lead p{max-width:33ch;color:var(--sub);font-size:clamp(15px,1.15vw,18px)}
+.lead .mono{margin-top:24px;font-size:12px}
+.screen{background:#13202b;position:relative;overflow:hidden}
+video{object-fit:contain}
+#play{position:absolute;left:20px;bottom:20px;display:flex;align-items:center;gap:12px;background:var(--paper);color:var(--ink);padding:14px 21px 14px 17px}
+#play:before{content:"";border:7px solid transparent;border-right:0;border-left:12px solid var(--orange)}
+#play:hover,.action:hover{background:var(--orange);color:var(--ink)}
+#play:hover:before{border-left-color:var(--ink)}
+[hidden]{display:none!important}
+.shots{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding:0 0 40px}
+.shots button{display:grid;grid-template-columns:34% 1fr;align-items:center;gap:14px;border-top:2px solid var(--rule);padding:14px 0 0}
+.shots button[aria-current=true],.shots button:hover{border-color:var(--orange)}
+.shots b,.shots small{display:block}
+.shots b{font-size:clamp(15px,1.22vw,20px);letter-spacing:-.025em}
+.shots small{margin-bottom:3px}
+.dark{background:var(--ink);color:var(--paper)}
+section{padding:68px 0}
+.dark .tag,.dark button:hover{color:#ff8562}
+.head{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:36px;margin-bottom:32px}
+.head .tag{display:block;margin-bottom:10px}
+.head p,.bodytext{color:var(--sub);max-width:62ch}
+.dark p,.dark .bodytext{color:#bdcbd0}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #4b585d;padding-top:19px}
+.metrics strong{display:block;font-size:clamp(24px,3vw,44px);font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1.32}
+.metrics .mono{color:#bdcbd0}
+#bankVal,#bankKey{color:#ff8253}
+#camVal,#camKey{color:var(--blue)}
+.chart{position:relative;background:repeating-linear-gradient(90deg,#ffffff18 0 1px,transparent 1px 5%),linear-gradient(#ffffff08,#ffffff00);border-block:1px solid #ffffff29;margin:22px 0 8px}
+.chart svg{display:block;width:100%;height:176px;overflow:visible}
+.chart input{position:absolute;top:0;left:0;appearance:none;width:100%;height:100%;margin:0;background:transparent;cursor:ew-resize;opacity:0}
+.chart:focus-within{outline:2px solid var(--blue)}
+.cursor{position:absolute;height:100%;top:0;left:0;background:#fff;width:1px;pointer-events:none}
+.cursor:before{content:"";position:absolute;top:-5px;left:-4px;border:5px solid transparent;border-top-color:white}
+.axis{color:#acbdc2;font:12px var(--mono);display:flex;justify-content:space-between}
+.controls{gap:18px;margin-top:24px;flex-wrap:wrap}
+.controls button,.jump{display:inline-flex;gap:8px;align-items:center;border-bottom:1px solid currentColor;padding-bottom:4px}
+.controls .mono{margin-left:auto}
+.action{display:inline-flex;align-items:center;gap:15px;background:var(--ink);color:white;padding:16px 20px;border:0;font:700 13px var(--mono)}
+.tabs{gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{padding:8px 16px;border:1px solid var(--rule);font-size:15px;font-weight:600}
+.tabs button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+.layers{display:grid;grid-template-columns:66% 30%;gap:4%;align-items:center}
+.layers p{margin:12px 0 20px}
+.layers h3{font-size:clamp(24px,2.3vw,38px);margin-top:12px}
+.file{display:inline-block;background:#e7e9e6;padding:8px 12px;font-size:11px}
+.line{border-top:1px solid var(--rule)}
+.cues,.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:4%}
+.notes{margin-top:34px}
+.notes h3,.cues h3{font-size:21px;margin-bottom:12px}
+.cues h3{margin-top:12px}
+.wave{display:block;width:100%;height:104px;margin:8px 0;background:#e6e9e5}
+.cues{margin-top:28px}
+.cues .jump{color:var(--rust)}
+.cues p,.notes p{color:var(--sub);font-size:15px}
+.source .row{margin:36px 0 12px;gap:12px;flex-wrap:wrap}
+.source select{border:1px solid #657379;font:15px var(--mono);color:white;background:#1e303b;padding:10px 16px}
+pre{margin:0;background:#091319;padding:24px;white-space:pre;overflow:auto;font:14px/1.65 var(--mono);color:#d3e6ed;tab-size:4}
+#code{max-height:480px}
+.source .action{background:var(--paper);color:var(--ink)}
+.source .action:hover{background:var(--orange)}
+.source .notes p{color:#bccbd0}
+.source .notes{margin-bottom:30px}
+.source .head{margin-bottom:18px}
+footer{gap:14px;padding:26px 0}
+code{font: .93em var(--mono)}
+.compare{margin:22px 0 0;display:grid;grid-template-columns:32% 1fr;align-items:center;gap:28px}
+.compare canvas{display:block;width:100%;background:#15242e;aspect-ratio:16/9}
+@media(max-width:1020px){
+.lead{grid-template-columns:35% 62%}h1{font-size:6.65vw}.shots button{grid-template-columns:1fr;gap:8px}.lead .mono{font-size:10px;margin-top:15px}
+.layers{grid-template-columns:61% 36%;gap:3%}.layers p{font-size:15px}.head{gap:22px}
+}
+@media(max-width:760px){
+.compare{grid-template-columns:1fr;gap:0}.compare canvas{max-width:480px;margin:auto}header{font-size:10px;padding:16px 0}nav{gap:14px;font-size:10px}nav a:nth-child(3){display:none}.mark{gap:5px}.mark svg{width:25px}
+.lead,.head,.layers,.notes,.cues{grid-template-columns:1fr;gap:20px}.lead{padding:26px 0 20px}
+h1{font-size:11.25vw;margin:10px 0 12px}h1 br{display:none}.lead p{max-width:51ch}.lead .mono{font-size:11px}
+.shots{grid-template-columns:1fr 1fr;gap:16px 12px;padding-bottom:28px}.shots button{grid-template-columns:1fr;padding-top:8px}
+.shots small{font-size:10px}section{padding:40px 0}.metrics{grid-template-columns:1fr 1fr;gap:16px}.metrics .mono{font-size:10px}.controls{font-size:14px;gap:15px}.controls .mono{margin:0}
+.tabs{gap:6px}.tabs button{padding:6px 10px;font-size:13px}#play{padding:10px;font-size:10px;left:10px;bottom:10px}
+.chart svg{height:120px}.notes,.cues{gap:24px}pre{font-size:12px;padding:16px}footer{font-size:10px}
+}
+@media(max-width:420px){nav a:nth-child(2){display:none}.mark{font-size:10px}.lead .mono{letter-spacing:.035em}}
+</style>
+</head>
+<body id="top">
+<header class="wrap">
+<a class="mark" href="#top"><svg viewBox="0 0 46 26" aria-hidden="true"><path fill="#fe592a" d="M0 3 19 8 23 1 27 8 46 3 26 20 23 25 20 20Z"/><path fill="#111d24" d="M2 10 19 18 20 23ZM44 10 27 18 26 23Z"/></svg>Inside the shot</a>
+<nav aria-label="Sections"><a href="#camera">Camera</a><a href="#layers">Layers</a><a href="#sound">Sound</a><a href="#source">Source ↓</a></nav>
+</header>
+<main>
+<div class="wrap" id="film">
+<div class="lead">
+<div><div class="tag">Making of &nbsp; / &nbsp; 3D animation</div>
+<h1>WINGSUIT<br> <span>RUN</span></h1>
+<p>One chase shot follows a pilot through a limestone crack, between twin spires and out of cloud into a sunlit valley.</p>
+<div class="mono">20 seconds &nbsp; / &nbsp; 1080p &nbsp; / &nbsp; 30 FPS</div></div>
+<div class="screen"><video id="movie" playsinline preload="auto" poster="@@POSTER@@" aria-label="Wingsuit Run, the full 20-second film with instrumental music and wind"></video><button class="mono" id="play">Play film</button></div>
+</div>
+<div class="shots" aria-label="Scene shortcuts">
+<button data-time="0" aria-current="true"><img src="@@SHOT0@@" alt=""><span><small>00:00.00</small><b>Rock fissure</b></span></button>
+<button data-time="5.3"><img src="@@SHOT1@@" alt=""><span><small>00:05.30</small><b>Twin spires</b></span></button>
+<button data-time="10.7"><img src="@@SHOT2@@" alt=""><span><small>00:10.70</small><b>Cloud dive</b></span></button>
+<button data-time="14.4"><img src="@@SHOT3@@" alt=""><span><small>00:14.40</small><b>Breakout</b></span></button>
+</div>
+</div>
+<section id="camera" class="dark"><div class="wrap">
+<div class="head"><div><span class="tag">01 &nbsp; / &nbsp; Camera motion</span><h2>Following the bank</h2></div>
+<p>The camera takes 31% of the pilot’s main bank curve with a 0.28-second delay. That small lag lets the suit tip first while the horizon stays readable. Drag across the graph to compare the two angles.</p></div>
+<div class="metrics">
+<div><span class="mono">Time / seconds</span><strong id="timeVal">0.00</strong></div>
+<div><span class="mono" id="bankKey">Pilot bank</span><strong id="bankVal">–</strong></div>
+<div><span class="mono" id="camKey">Camera roll</span><strong id="camVal">–</strong></div>
+<div><span class="mono">Chase distance</span><strong id="gapVal">–</strong></div>
+</div>
+<div class="compare">
+<canvas id="peek" width="720" height="405" aria-label="Preview of the selected film frame"></canvas>
+<div><div class="chart">
+<svg viewBox="0 0 1200 200" preserveAspectRatio="none" aria-label="Pilot bank in orange and camera roll in blue, plotted between minus and plus 50 degrees">
+<path d="M0 100H1200" stroke="#9aabb4" stroke-dasharray="6 6" stroke-width="1.5"/>
+<path id="pilotPlot" fill="none" stroke="#ff8253" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+<path id="cameraPlot" fill="none" stroke="#78d0e4" stroke-width="2" vector-effect="non-scaling-stroke"/>
+</svg>
+<div class="cursor" id="cursor"></div>
+<input type="range" min="0" max="599" step="1" value="0" id="scrub" aria-label="Film frame, 0 to 599">
+</div>
+<div class="axis"><span>0 s</span><span>5</span><span>10</span><span>15</span><span>20 s</span></div></div>
+</div>
+<div class="controls"><button id="toggle">▶ Play</button><button id="back">← Previous frame</button><button id="next">Next frame →</button><span class="mono" id="count">Frame 000 / 599</span></div>
+</div></section>
+<section id="layers" class="wrap">
+<div class="head"><div><span class="tag">02 &nbsp; / &nbsp; Render passes</span><h2>Building the view</h2></div>
+<p>At 6.80 seconds the pilot has just cleared the first ledge. Step through the same view to see what the renderer adds before the final frame reaches the encoder.</p></div>
+<div class="tabs" role="group" aria-label="Render passes"><button>01 &nbsp; Sky</button><button>02 &nbsp; Rock</button><button>03 &nbsp; Pilot</button><button>04 &nbsp; Cloud</button><button>05 &nbsp; Final</button></div>
+<div class="layers">
+<figure><img id="pass" alt="Selected render pass at 6.8 seconds"></figure>
+<div aria-live="polite"><div class="tag">Frame 204 &nbsp; / &nbsp; 600 frames</div><h3 id="passTitle"></h3><p id="passBody" class="bodytext"></p><button class="file" id="passCode"></button></div>
+</div>
+<div class="notes">
+<div><h3>Carving the route</h3><p>The pilot advances 44 scene units per second. Cubic splines control horizontal turns and descent. The two canyon walls follow the same path, with separate noise fields roughening their surfaces.</p></div>
+<div><h3>Shaping the suit</h3><p>Cross sections form the torso, legs and parachute pack. The orange canopy between each arm and hip has inflated ribs. A vertex shader bends the arms, boots and trailing fabric at different rates.</p></div>
+<div><h3>Hiding the transition</h3><p>The distant background changes from mountain peaks to a lake at 13.30 seconds. Dense mist hides the switch. As visibility returns, exposure peaks at 14.66 seconds and settles into the valley light.</p></div>
+</div></section>
+<section id="sound" class="wrap line">
+<div class="head"><div><span class="tag">03 &nbsp; / &nbsp; Sound design</span><h2>Timing the release</h2></div><p>The mix combines two original Sound recordings, an instrumental score and rushing wind. The graph shows the stereo mix’s relative RMS level in 40-millisecond windows. Select a cue to play it in the film.</p></div>
+<svg class="wave" viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="The mix drops sharply at 12.8 seconds before the brass enters at 14.4 seconds"><path id="wave" stroke="#263d48" stroke-width="1.45"/><rect x="640" y="0" width="80" height="100" fill="#fe592a" opacity=".15"/><path stroke="#d13d12" d="M640 0V100M720 0V100" stroke-width="2"/></svg>
+<div class="axis" style="color:var(--sub)"><span>0 s</span><span>5</span><span>10</span><span>15</span><span>20 s</span></div>
+<div class="cues">
+<div><button class="jump mono" data-time="6.4">▶ 00:06.40</button><h3>Extend the pulse</h3><p>The opening percussion repeats as the spires come into view. A short gain dip just before the downbeat keeps the transition clean.</p></div>
+<div><button class="jump mono" data-time="12.8">▶ 00:12.80</button><h3>Lose the wind</h3><p>When the percussion stops, the mix rolls off wind above 390 Hz. A reversed rush then builds toward the first glimpse of the lake.</p></div>
+<div><button class="jump mono" data-time="14.4">▶ 00:14.40</button><h3>Open the valley</h3><p>The brass arrives with the cloud break. The wind returns across both channels and swells once more as the pilot passes the last outcrop.</p></div>
+</div>
+</section>
+<section id="source" class="source dark"><div class="wrap">
+<div class="head"><div><span class="tag">04 &nbsp; / &nbsp; Implementation</span><h2>Rebuild the film</h2></div><p>The complete render package includes Python, GLSL shaders, three image assets and both original WAV files. You can inspect the source here without extracting the archive.</p></div>
+<div class="controls"><button class="action" id="zip">↓ &nbsp; Render package · @@SIZE@@ MB</button><button id="mp4">↓ &nbsp; Original MP4 · 49.2 MB</button></div>
+<div class="notes">
+<div><h3>01 &nbsp; Set up</h3><p>Extract the ZIP into a new folder. The original render used Windows, Python 3.14 and Intel Iris Xe graphics. Use OpenGL 3.3 or later and put FFmpeg with libx264 and FFprobe on your PATH.</p></div>
+<div><h3>02 &nbsp; Render</h3><p>Run the commands below from the extracted folder. The exporter rebuilds geometry and audio, then writes <code>Wingsuit Run.mp4</code> over any file with that name in the folder.</p></div>
+<div><h3>03 &nbsp; Verify</h3><p>The original export decoded to 600 frames with no adjacent duplicates. The 48 kHz stereo track measured −15.5 LUFS integrated with a true peak of −2.4 dBTP.</p></div>
+</div>
+<pre tabindex="0">python -m pip install -r src/requirements.txt --target src/lib
+python src/export.py
+python src/verify.py</pre>
+<div class="row"><label for="files" class="mono">Source viewer</label><select id="files"></select></div>
+<pre tabindex="0" id="code" aria-label="Selected source file"></pre>
+</div></section>
+</main>
+<footer class="wrap"><span>Wingsuit Run &nbsp; / &nbsp; Production notes</span><a href="#top">Back to top ↑</a></footer>
+<noscript>Enable JavaScript to use the offline player, diagrams and downloads.</noscript>
+<script type="application/octet-stream" id="movieData">@@MOVIE@@</script>
+<script type="application/octet-stream" id="zipData">@@ZIP@@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const movie=$('movie'),seek=$('scrub'),peek=$('peek').getContext('2d');
+const samples=@@SAMPLES@@,sources=@@SOURCES@@,passes=@@PASSES@@,levels=@@WAVE@@;
+function media(id,type){
+ const el=$(id),s=el.textContent,parts=[];
+ for(let i=0;i<s.length;i+=262144){
+   const chunk=atob(s.slice(i,i+262144)),p=new Uint8Array(chunk.length);
+   for(let j=0;j<p.length;j++)p[j]=chunk.charCodeAt(j);
+   parts.push(p)
+ }
+ el.remove();
+ return URL.createObjectURL(new Blob(parts,{type}))
+}
+function download(url,name){
+ const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()
+}
+let zipURL;
+$('zip').onclick=()=>download(zipURL??=media('zipData','application/zip'),'Wingsuit-Run-Source.zip');
+$('mp4').onclick=()=>download(movie.src,'Wingsuit Run.mp4');
+const tabs=Array.from(document.querySelectorAll('.tabs button'));
+const info=[
+['A distant skyline','A wide alpine image supplies the horizon. The sky shader shifts the crop with the camera direction and rolls it with the camera, keeping the distant peaks behind the 3D landscape.','sky.frag'],
+['A gap in the rock','The renderer builds each spire from stacked rings. It projects one cliff texture along three axes and blends the samples by surface orientation. A 4,096 × 4,096 shadow map records which surfaces face the sun unobstructed.','rock.frag'],
+['A moving silhouette','The pilot mesh contains 311,502 triangles. Material IDs separate the fabric, pack, boots, helmet and visor. The shader darkens the seams and catches light along the helmet rim.','pilot.frag'],
+['Depth through mist','The shader samples a 3D noise texture at five scales. It steps along the viewing ray until it hits solid geometry or the cloud becomes opaque. A second light lookup gives the cloud a bright upper surface and a cooler underside.','cloud.frag'],
+['The finished frame','A 13-tap filter samples along each pixel’s motion vector. Bloom, grain and a soft highlight roll-off finish the image. Two renders 9 milliseconds apart are averaged at 2560 × 1440, then scaled to Full HD.','post.frag']
+];
+function viewSource(name){
+ $('files').value=name;$('code').textContent=sources[name];$('code').scrollTop=0;$('code').scrollLeft=0
+}
+for(const name in sources)$('files').add(new Option(name,name));
+$('files').onchange=e=>viewSource(e.target.value);
+viewSource('render.py');
+function showPass(i){
+ tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ const [title,body,file]=info[i];
+ $('pass').src=passes[i];$('pass').alt=title+' at 6.8 seconds';
+ $('passTitle').textContent=title;$('passBody').textContent=body;
+ $('passCode').textContent='View '+file+' ↓';
+ $('passCode').onclick=()=>{viewSource(file);$('files').scrollIntoView({block:'center'});$('files').focus({preventScroll:true})}
+}
+tabs.forEach((b,i)=>b.onclick=()=>showPass(i));showPass(3);
+for(const [i,id] of ['pilotPlot','cameraPlot'].entries()){
+ $(id).setAttribute('d',samples.map((s,j)=>(j?'L':'M')+(j*2)+' '+(100-2*s[i]).toFixed(2)).join(' '))
+}
+$('wave').setAttribute('d',levels.map((h,j)=>'M'+(j*2+1)+' '+(50-h)+'v'+(2*h)).join(' '));
+const shots=Array.from(document.querySelectorAll('.shots button'));
+let raf=0,current=0;
+function readout(i){
+ current=Math.min(599,Math.max(0,i));
+ const sample=samples[current];
+ $('timeVal').textContent=(current/30).toFixed(2);
+ $('bankVal').textContent=sample[0].toFixed(1)+'°';
+ $('camVal').textContent=sample[1].toFixed(1)+'°';
+ $('gapVal').textContent=sample[2].toFixed(2)+' m';
+ $('count').textContent='Frame '+String(current).padStart(3,'0')+' / 599';
+ seek.value=current;seek.setAttribute('aria-valuetext','Frame '+current+', '+(current/30).toFixed(2)+' seconds');
+ $('cursor').style.left=(current/600*100)+'%';
+ shots.forEach((b,j)=>b.setAttribute('aria-current',String(current>=Math.round(b.dataset.time*30)&&(!shots[j+1]||current<Math.round(shots[j+1].dataset.time*30)))))
+}
+function update(){
+ if(movie.readyState>=2&&!movie.seeking){
+  peek.drawImage(movie,0,0,720,405);
+  readout(Math.floor(movie.currentTime*30+.002))
+ }
+}
+function tick(){update();if(!movie.paused)raf=requestAnimationFrame(tick)}
+function reveal(){movie.controls=true;$('play').hidden=true;movie.removeAttribute('poster')}
+function go(frame,play=false){
+ movie.pause();reveal();
+ readout(frame);movie.currentTime=(current+.05)/30;
+ if(play)movie.play().catch(()=>{})
+}
+$('play').onclick=()=>{reveal();movie.play()};
+$('toggle').onclick=()=>{reveal();if(movie.paused)movie.play();else movie.pause()};
+$('next').onclick=()=>go(current+1);
+$('back').onclick=()=>go(current-1);
+seek.oninput=()=>go(Number(seek.value));
+document.querySelectorAll('[data-time]').forEach(b=>b.onclick=()=>{
+ if(b.classList.contains('jump'))$('film').scrollIntoView({block:'start'});
+ go(Math.round(Number(b.dataset.time)*30),true)
+});
+movie.addEventListener('play',()=>{reveal();$('toggle').textContent='Ⅱ Pause';cancelAnimationFrame(raf);tick()});
+movie.addEventListener('pause',()=>{$('toggle').textContent='▶ Play';cancelAnimationFrame(raf);update()});
+movie.addEventListener('seeked',update);
+movie.addEventListener('loadeddata',update);
+movie.addEventListener('ended',update);
+readout(0);
+movie.src=media('movieData','video/mp4');
+</script>
+</body>
+</html>
