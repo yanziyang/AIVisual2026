@@ -29,7 +29,7 @@ node src/render.mjs final WORKDIR 95    # joins picture and sound, about 95 MB
 
 The second line is written for a Unix-style shell. In PowerShell, set `$env:COARSE` and `$env:SUF` first and clear them afterwards.
 
-@@TIME@@ It uses Vulkan in Chrome; if that is missing, set `ANGLE=d3d11` and expect a longer start.
+The rendering took about 80 minutes on an Intel Iris Xe, the graphics built into a laptop processor. It uses Vulkan in Chrome; if that is missing, set `ANGLE=d3d11` and expect a longer start.
 
 Useful for changes:
 

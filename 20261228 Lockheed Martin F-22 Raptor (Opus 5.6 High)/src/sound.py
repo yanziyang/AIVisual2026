@@ -26,7 +26,7 @@ at = lambda c, k: np.interp(k, t[::200], c[::200]); band = lambda f, c, w: np.ex
 def filt(x, g):
     n = 1 << int(np.ceil(np.log2(len(x) + 4096))); return np.fft.irfft(np.fft.rfft(x, n) * g(np.fft.rfftfreq(n, 1 / FS)), n)[:len(x)]
 low = lambda c, p=2: (lambda f: 1 / (1 + (f / c) ** (2 * p))); high = lambda c, p=2: (lambda f: 1 - 1 / (1 + (f / c) ** (2 * p)))
-hz = lambda m: 440 * 2 ** ((m - 69) / 12); U = lambda sec: np.arange(int(sec * FS)) / FS
+hz = lambda m: 440 * 2 ** ((m - 69) / 12); U = lambda sec: np.arange(int(sec * FS + .01)) / FS
 
 # ---- engines and air: what the camera would hear in every shot ----
 # shot: (seconds into the shot, loudness, colour in Hz, crackle of the afterburner, wind)
@@ -158,7 +158,7 @@ u_ = U(.32); SNARE = (filt(np.random.default_rng(5).standard_normal(len(u_)), la
 u_ = U(.09); HAT = filt(np.random.default_rng(6).standard_normal(len(u_)), high(6500, 3)) * np.exp(-u_ / .018)
 u_ = U(3.6); CRASH = np.array([filt(np.random.default_rng(70 + c).standard_normal(len(u_)), lambda f: high(2600, 2)(f) * (1 + .5 * np.sin(f / 190))) * (np.exp(-u_ / .85) * .8 + .5 * np.exp(-u_ / .1)) for c in (0, 1)])
 def impact(w, g=1.): put('drums', boom(50, 2.6, 2.2), w, 0, .95 * g); put('drums', LOWT, w, 0, .8 * g); put('drums', CRASH, w, 0, .30 * g)
-def braam(w, m, sec, g): x = sum(saws(m + d, sec, 900, atk=.03, rel=.5) for d in (0, 12, 19)); put('brass', np.tanh(1.7 * x) * (1 - .35 * sm(0, sec, U(sec + .5)[:x.shape[1]])), w, 0, g * .5)
+def braam(w, m, sec, g): x = sum(saws(m + d, sec, 900, atk=.03, rel=.5) for d in (0, 12, 19)); put('brass', np.tanh(1.7 * x) * (1 - .35 * sm(0, sec, np.arange(x.shape[1]) / FS)), w, 0, g * .5)
 def riser(w0, w1, g, up=2.): n = int((w1 - w0) * FS); u = np.arange(n) / n; y = shaped(int(w0 * 77), lambda f, k: band(f, 300 * 24 ** np.clip(k * FS / n, 0, 1), .7), n) * u ** 2.4; ph = 2 * np.pi * np.cumsum(82.4 * 2 ** (u * up)) / FS; y = y * .9 + sum(np.sin(k * ph) / k for k in range(1, 9)) * u ** 3 * .16; put('rise', y * (1 - sm(.985, 1, u)), w0, 0, g)
 def sub(w, m, sec, g): u = U(sec); put('bass', np.tanh(1.5 * np.sin(2 * np.pi * hz(m) * u)) * sm(0, .01, u) * (1 - sm(sec - .05, sec, u)), w, 0, g)
 

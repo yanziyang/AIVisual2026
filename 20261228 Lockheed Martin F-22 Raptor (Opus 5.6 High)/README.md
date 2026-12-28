@@ -25,7 +25,7 @@ node src/render.mjs final WORKDIR 95    # joins picture and sound, about 95 MB
 node src/page.mjs WORKDIR               # the page
 ```
 
-The rendering took @MIN@ minutes on an Intel Iris Xe. It uses Vulkan in Chrome; if that is missing, set `ANGLE=d3d11` and expect a slower start.
+The rendering took 48 minutes on an Intel Iris Xe. It uses Vulkan in Chrome; if that is missing, set `ANGLE=d3d11` and expect a slower start.
 
 Useful for changes:
 

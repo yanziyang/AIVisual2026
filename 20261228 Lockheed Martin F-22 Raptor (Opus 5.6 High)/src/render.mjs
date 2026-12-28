@@ -3,7 +3,7 @@
 //   node src/render.mjs film  WORKDIR [samples] [ids]         every shot as WORKDIR/shot-ID.mkv; run again to resume
 //   node src/render.mjs clip  WORKDIR c1:1:2.5 [samples]     part of one shot as WORKDIR/clip-ID.mkv (id : from : to in seconds)
 //   node src/render.mjs events WORKDIR                       what the sound needs to know, as WORKDIR/events.json
-//   node src/render.mjs figures WORKDIR [layers,samples,paint,data]   pictures and numbers for the page about the making
+//   node src/render.mjs figures WORKDIR [layers,paint,data]   pictures and numbers for the page about the making
 //   node src/render.mjs eval WORKDIR "expression"            runs a line of script in the page (scouting, tests)
 //   node src/render.mjs final WORKDIR [megabytes]              joins the shots with WORKDIR/sound.wav into the MP4 in this folder
 // S=.5 in the environment works at half size, for tests. WORKDIR holds intermediates and should be outside the repository. FFMPEG=path if ffmpeg is not on PATH.

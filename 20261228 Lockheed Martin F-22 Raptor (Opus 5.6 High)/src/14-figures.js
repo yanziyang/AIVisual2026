@@ -1,10 +1,9 @@
 // Pictures and data for "How it was made.html" (src/page.mjs asks for them through render.mjs figures).
 if (location.search.includes('keep')) window.KEEP = 1; // the page also wants the aircraft itself
 const b64_ = a => { const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); };
-async function figures(what = 'layers,samples,paint,data') {
+async function figures(what = 'layers,paint,data') {
   const want = what.split(','), snap = async name => { readFrame(); await post(`/shot?name=pg-${name}`, pixels.slice()); };
   if (want.includes('layers')) { const s = SHOTS.find(x => x.id === 'e3'), f = round(2.2 * FPS); for (const [i, n] of [[1, 1], [2, 1], [3, 1], [4, 14], [9, 14]]) { window.STEP = i; drawFrame(s, f, n); await snap('step-' + i); } window.STEP = 0; }
-  if (want.includes('samples')) { const s = SHOTS.find(x => x.id === 'd2'), f = round(1 * FPS); for (const n of [1, 2, 4, 14]) { drawFrame(s, f, n); await snap('n-' + n); } }
   if (want.includes('paint')) { const p = program(FSQ, 'in vec2 uv;out vec4 o;uniform sampler2D tC;void main(){o=vec4(texture(tC,uv).rgb,1.);}'); for (const k of ['rt', 'rb', 'rs']) { bindT(R.O); gl.disable(gl.BLEND); use(p, { tC: PAINT[k] }); fsq(); await snap('paint-' + k); } }
   if (!want.includes('data')) return {};
   const o = { shots: SHOTS.map(s => ({ id: s.id, n: s.n, ev: s.ev || {}, slow: s.warp ? Array.from({ length: Math.ceil(s.n / 2) }, (_, i) => +(s.warp.v((i + .5) * 2 / FPS) * (s.id === 'e1' ? 1.55 : 1)).toFixed(3)) : 0 })), tris: { raptor: HULLS.raptor.tris, bandit: HULLS.bandit.tris } };
