@@ -1,0 +1,6 @@
+// Compares the size of the drawn shadow with the exact formula, sin(angle) = 2.598 sqrt(1 - 1/r) / r, for cameras hovering at several distances.
+//   node src/check-shadow.mjs WORKDIR
+import { spawnSync } from 'node:child_process'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const js = `const px=new Float32Array(W*4),out=[];for(const r of [3,5,8,15,30]){const half=Math.asin(2.598076*sqrt(1-1/r)/r),fov=r<4?150:min(150,half*2*180/PI*1.8);const S={id:'x',prog:'hole',look:{open:1},base:{...HOLE,uDisk:0,uStars:0,uSteps:1200,uVel:[0,0,0]},at:()=>({cam:cam([0,0,r],[0,0,0],fov)})};
+ GLSL.shadowtest=GLSL['hole-main'].replace('vec3 dx=dFdx(dir)','if(away) c=vec3(1); vec3 dx=dFdx(dir)');PROGS.shadowtest=PROGS.shadowtest||program('common hole shadowtest');S.prog='shadowtest';drawFrame(S,0,1);gl.bindFramebuffer(gl.FRAMEBUFFER,R.A.fb);gl.readPixels(0,540,W,1,gl.RGBA,gl.FLOAT,px);let n=0;for(let i=0;i<W;i++)if(px[i*4]<.5)n++;const a=Math.atan(n/W*tan(fov*PI/360))*180/PI,b=half*180/PI;out.push('r='+r+'  drawn '+a.toFixed(2)+' deg  exact '+b.toFixed(2)+' deg');}return out`;
+const r = spawnSync(process.execPath, [path.join(path.dirname(fileURLToPath(import.meta.url)), 'render.mjs'), 'eval', process.argv[2], js], { encoding: 'utf8' }); console.log(r.stdout, r.stderr);
