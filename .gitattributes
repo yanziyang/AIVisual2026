@@ -27,3 +27,6 @@ Assets/20260912[[:space:]]camry-campaign/final_8k.png filter=lfs diff=lfs merge=
 20261228[[:space:]]Lockheed[[:space:]]Martin[[:space:]]F-22[[:space:]]Raptor[[:space:]](Astra[[:space:]]6.3[[:space:]]High)/Sundog[[:space:]]-[[:space:]]F-22[[:space:]]Raptor.mp4 filter=lfs diff=lfs merge=lfs -text
 20261228[[:space:]]Lockheed[[:space:]]Martin[[:space:]]F-22[[:space:]]Raptor[[:space:]](Opus[[:space:]]5.6[[:space:]]High)/Splash[[:space:]]One.mp4 filter=lfs diff=lfs merge=lfs -text
 20261228[[:space:]]Jurassic[[:space:]]Park[[:space:]](Astra[[:space:]]6.3[[:space:]]High)/Caldera.mp4 filter=lfs diff=lfs merge=lfs -text
+20261228[[:space:]]Bee[[:space:]](Opus[[:space:]]5.6[[:space:]]High)/Honey[[:space:]]Run.mp4 filter=lfs diff=lfs merge=lfs -text
+20261228[[:space:]]Bee[[:space:]](Astra[[:space:]]6.3[[:space:]]High)/Implementation.html filter=lfs diff=lfs merge=lfs -text
+20261228[[:space:]]Bee[[:space:]](Astra[[:space:]]6.3[[:space:]]High)/Bee[[:space:]]-[[:space:]]The[[:space:]]Golden[[:space:]]Mile.mp4 filter=lfs diff=lfs merge=lfs -text

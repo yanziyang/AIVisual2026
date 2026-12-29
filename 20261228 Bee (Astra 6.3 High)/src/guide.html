@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Bee · The Golden Mile — Production notebook</title>
+<style>
+:root{--ink:#091618;--fg:#f9f5e6;--muted:#abbdbb;--line:#314141;--sun:#ffc655}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);background:var(--ink);font:17px/1.55 'Segoe UI',Arial,sans-serif;letter-spacing:.005em}
+main,header,footer{width:min(1240px,91vw);margin:auto}
+a{color:inherit;text-decoration:none}
+header,footer,.row,nav,.sub,.figure{display:flex;justify-content:space-between;align-items:center;gap:20px}
+header{height:80px;border-bottom:1px solid var(--line)}
+.brand,.kicker,footer,.stamp,.num{font:600 12px/1.5 Consolas,monospace;letter-spacing:.13em;text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:14px}
+.brand svg{width:40px;color:var(--sun)}
+nav a{font-size:14px;color:var(--muted)}
+nav a:hover,.kicker,.num,.stamp{color:var(--sun)}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font-family:Georgia,'Times New Roman',serif;font-weight:400;letter-spacing:-.045em;line-height:1.04}
+h1{font-size:clamp(52px,7.3vw,110px);margin-top:8px}
+em{font-weight:400;color:var(--sun)}
+h2{font-size:clamp(38px,4.35vw,66px);margin:11px 0 20px}
+h3{font-size:23px;line-height:1.2;margin:12px 0;font-weight:550;letter-spacing:-.025em}
+p{color:var(--muted);max-width:64ch;line-height:1.65}
+.intro{padding:52px 0 34px;align-items:end}
+.intro p{max-width:32ch;font-size:16px}
+#player{background:#04090a;position:relative;isolation:isolate;overflow:hidden}
+video{display:block;width:100%;aspect-ratio:16/9}
+button{cursor:pointer;background:none;color:inherit;font:inherit;border:none;padding:0;text-align:left}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--sun);outline-offset:4px}
+#play{position:absolute;left:4%;top:7%;display:flex;align-items:center;gap:13px;background:#fff6e5;color:var(--ink);padding:12px 24px;border-radius:30px;font-weight:650;font-size:15px;box-shadow:0 4px 22px #1b130833}
+#play:hover{background:var(--sun)}
+#play[hidden]{display:none}
+#play svg{width:15px;fill:currentColor}
+.sub{padding:17px 0;color:var(--muted);font-size:14px}
+.shots{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.shots button{display:block;padding-top:12px;border-top:2px solid var(--line);transition:.2s}
+.shots button[aria-pressed=true],.shots button:hover{border-color:var(--sun)}
+.shots img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:14px}
+.shots strong{display:block;letter-spacing:-.015em;font-size:clamp(15px,1.6vw,22px);font-weight:550}
+.shots span{color:var(--sun);font:13px Consolas,monospace}
+section:not(:first-child){border-top:1px solid var(--line);margin-top:78px;padding-top:64px}
+#model,.split{display:grid;grid-template-columns:1fr 1.65fr;align-items:center;gap:6%}
+#display{background:#091619;border:1px solid var(--line);overflow:hidden}
+#study{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;touch-action:pan-y;user-select:none}
+#study.spin{cursor:ew-resize}
+.tabs{display:flex;background:#102327;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;text-align:center;font-size:14px;padding:15px 4px;color:var(--muted)}
+.tabs button[aria-pressed=true]{color:var(--sun);box-shadow:inset 0 -2px var(--sun)}
+.tabs button:hover{color:var(--fg)}
+#angle{display:flex;align-items:center;gap:20px;padding:16px 22px;font-size:13px;color:var(--muted);min-height:58px}
+input{min-width:20px;flex:1;accent-color:var(--sun);cursor:pointer}
+#angle span{font:13px Consolas,monospace;color:var(--sun)}
+#explain{margin-top:19px;font-size:15px;padding-left:18px;border-left:2px solid var(--sun);min-height:106px}
+.split{grid-template-columns:1.34fr 1fr}
+.split img{width:100%;display:block}
+.stack{display:grid;gap:40px}
+#fx .row{margin:0 0 28px;align-items:end}
+.panels{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+.panels img{width:100%;display:block;aspect-ratio:16/9}
+.panels p,.stack p{font-size:16px}
+.panels .num{display:block;margin-top:20px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin:37px 0;gap:20px}
+.stats div{border-top:1px solid var(--line);padding:20px 0}
+.stats b{font:normal clamp(30px,3.4vw,49px) Georgia,serif;letter-spacing:-.025em;display:block}
+.stats span{font-size:14px;color:var(--muted)}
+details{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-size:16px}
+summary{font-weight:550;color:var(--fg);cursor:pointer;font-size:19px}
+details p{margin:15px 0 8px;max-width:88ch}
+code{font-size:14px;color:var(--sun);overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);padding:36px 0 55px;margin-top:60px;color:var(--muted)}
+footer a{color:var(--sun)}
+@media(max-width:850px){
+#model,.split{grid-template-columns:1fr;gap:22px}
+.intro,#fx .row{align-items:start;flex-direction:column}
+.intro p{max-width:54ch}
+#explain{min-height:75px}
+nav a:first-child{display:none}
+.panels{grid-template-columns:1fr;gap:32px}
+.panels img{max-width:580px}
+section:not(:first-child){margin-top:52px;padding-top:42px}
+}
+@media(max-width:600px){.shots,.stats{grid-template-columns:1fr 1fr}.sub{font-size:13px;flex-direction:column;align-items:start;gap:7px}.stamp{font-size:10px;letter-spacing:.05em}.brand{font-size:10px;letter-spacing:.05em;gap:7px}.brand svg{width:32px}nav{gap:12px}nav a{font-size:13px}nav a:last-child{display:none}header{height:62px}.intro{padding:36px 0 25px}#play{font-size:13px;padding:8px 14px}footer{font-size:10px}.kicker{font-size:11px}}
+</style>
+<header id="top">
+<div class="brand"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2.2"><ellipse cx="24" cy="21" rx="9" ry="12"/><path d="M17 15h14m-16 6h18m-17 6h16M18 11C2-4-6 25 15 20m15-9c16-15 24 14 3 9M21 9l-4-6m10 6 4-6"/></svg>Bee &nbsp; / &nbsp; Production notes</div>
+<nav><a href="#film">Film</a><a href="#model">Model</a><a href="#fx">Effects</a><a href="#build">Render</a></nav>
+</header>
+<main>
+<section id="film">
+<div class="row intro"><div><div class="kicker">An animated short &nbsp; / &nbsp; 36 seconds</div>
+<h1>The <em>Golden</em> Mile</h1></div><p>Follow a bumblebee from the rooftops to a pink flower. The closer it gets to the ground, the bigger a single drop of water becomes.</p></div>
+<div id="player">
+<video playsinline preload="metadata" poster="@cover@" aria-label="Bee flying from the city to a meadow, dodging a splash and landing on a flower" src="@movie@"></video>
+<button id="play" aria-label="Play the film"><svg viewBox="0 0 15 17"><path d="M1 1v15l13-7.5Z"/></svg>Play film</button>
+</div>
+<div class="sub"><span>Choose a scene to play from that point.</span><span class="stamp">1080p &nbsp;·&nbsp; 24 fps &nbsp;·&nbsp; Stereo</span></div>
+<div class="shots">
+<button data-start="0" aria-pressed="true"><img src="@city@" alt=""><span>00:00</span><strong>Above the avenue</strong></button>
+<button data-start="11.5"><img src="@field@" alt=""><span>00:11.5</span><strong>Into the grass</strong></button>
+<button data-start="19"><img src="@splash@" alt=""><span>00:19</span><strong>The falling drop</strong></button>
+<button data-start="27.5"><img src="@flower@" alt=""><span>00:27.5</span><strong>Touchdown</strong></button>
+</div>
+</section>
+<section id="model">
+<div><div class="kicker">01 &nbsp; / &nbsp; Character</div><h2>Under the fur</h2>
+<p>Three volumes form the head, thorax and abdomen. Six jointed legs trail in flight, then reach down as the bee lands. The orange bundles of pollen sit on the rear legs.</p>
+<p id="explain" aria-live="polite"></p></div>
+<div id="display">
+<div class="tabs"><button>Wireframe</button><button>Clay</button><button>Fur</button><button>Film</button></div>
+<img id="study" alt="Bumblebee model study" draggable="false">
+<div id="angle"><label for="turn">Rotate model</label><input id="turn" type="range" min="0" max="23" value="0" aria-label="Rotate the fur model"><span id="deg">0°</span></div>
+</div>
+</section>
+<section id="fx">
+<div class="row"><div><div class="kicker">02 &nbsp; / &nbsp; Slow motion</div><h2>One drop, five seconds</h2></div></div>
+<div class="panels">
+<article><img src="@drop@" alt="A drop falling beside the bee"><span class="num">19.17 s &nbsp; / &nbsp; Refraction</span><h3>Before impact</h3><p>The renderer saves the scene behind the drop. Sampling nearby pixels through its curved surface bends the image. A second camera mirrors the banks and bee across the pond.</p></article>
+<article><img src="@crown@" alt="Expanding splash behind the bee"><span class="num">21.81 s &nbsp; / &nbsp; Crown</span><h3>A rising rim</h3><p>A ring of vertices expands outward. Several waves of different frequencies lift the rim into uneven points. A separate ripple travels across the surrounding water.</p></article>
+<article><img src="@spray@" alt="Droplets falling behind the wings"><span class="num">23.65 s &nbsp; / &nbsp; Spray</span><h3>Falling back</h3><p>Each of the 470 spray droplets gets a launch time, velocity and radius. Gravity pulls them back in arcs. The crown follows a scripted profile, so its timing can match the bee’s crossing.</p></article>
+</div>
+</section>
+<section class="split">
+<img src="@grass@" alt="A backlit path through grass and flowers">
+<div class="stack">
+<div><div class="kicker">03 &nbsp; / &nbsp; Cinematography</div><h2>Flying in focus</h2>
+<p>The camera follows the bee through eight shots. During the dive, the lens rolls with the turn. On the side pass, the focus shifts toward the eyes while blades of grass slide past in soft focus.</p></div>
+<p>Each sample moves the lens across a virtual aperture and advances the action within a short exposure. Averaging those views softens distant lights and traces the wings through the air.</p>
+</div></section>
+<section id="build"><div class="kicker">04 &nbsp; / &nbsp; Production</div>
+<h2>From mesh to movie</h2>
+<div class="stats"><div><b>104,000</b><span>Individual hairs</span></div><div><b>864</b><span>Full HD frames</span></div><div><b>288–512</b><span>Samples per frame</span></div><div><b>48 kHz</b><span>Stereo mix</span></div></div>
+<details open><summary>Geometry and motion</summary>
+<p>Python and NumPy build the mesh buffers. <code>model.py</code> generates the bee and <code>places.py</code> builds the sets. Folded ribbons form the grass. Each blade bends more at the tip than at the root. The landing flower has 1,200 individual florets and releases 280 grains of pollen.</p>
+<p><code>shots.py</code> defines the flight and camera paths. <code>scene.vert</code> moves the wings, legs, cars, grass, pollen and water. The wingbeat is deliberately slowed so the individual strokes read on screen.</p></details>
+<details><summary>Light, shadows and color</summary>
+<p>ModernGL runs the GLSL shaders on an Intel Iris Xe GPU. A 3,072 × 3,072 depth map records the view from the sun. Each surface compares its distance to that map to determine shadow coverage. Transmitted light gives the thin leaves, petals and wings a warm glow.</p>
+<p><code>film.py</code> accumulates linear color in a floating-point buffer. <code>grade.frag</code> adds two scales of bloom, compresses the bright sky and applies a light vignette and grain. The city and landing use 512 samples per frame. The meadow uses 320. The pond uses 288 plus a separate reflection pass.</p></details>
+<details><summary>Music and sound effects</summary>
+<p>OpenAI Sound generated four original takes for the score, outdoor ambience and bee, rushing air, and water. <code>mix.py</code> changes the musical tempo while preserving pitch, pans the air rushes, and lowers the orchestra for the splash. The final wing buzz drops away to reveal birdsong.</p></details>
+<details><summary>Rebuild and delivery</summary>
+<p>The project’s <code>src</code> folder contains the production files. To rebuild with Python 3.12, NumPy, Pillow, ModernGL, glcontext, OpenGL 4.3 and FFmpeg, run <code>python src/render.py</code> from the project folder. The renderer resumes from existing frames. Use an empty <code>work/frames</code> folder for a fresh render.</p>
+<p>FFmpeg encodes 1,920 × 1,080 progressive images in H.264 with BT.709 color and AAC stereo audio. This notebook carries its own copy of the movie, model views and stills. It works offline without the production files.</p></details>
+</section>
+</main>
+<footer><span>The Golden Mile &nbsp; / &nbsp; December 2026</span><a href="#top">Back to top ↑</a></footer>
+<script>
+const $=s=>document.querySelector(s),v=$('video'),play=$('#play'),chapters=[...document.querySelectorAll('.shots button')];
+function start(time){v.controls=true;play.hidden=true;if(time!=null)v.currentTime=time;v.play().catch(()=>{v.controls=true})}
+play.onclick=()=>start();v.onclick=()=>{if(!v.controls)start()};
+chapters.forEach(b=>b.onclick=()=>{start(Number(b.dataset.start));if($('#player').getBoundingClientRect().top<-110)$('#player').scrollIntoView({block:'center'})})
+v.ontimeupdate=()=>{const n=chapters.filter(b=>Number(b.dataset.start)<=v.currentTime).length-1;chapters.forEach((b,i)=>b.setAttribute('aria-pressed',i===n))};
+v.onended=()=>{play.hidden=false;v.controls=false;v.currentTime=0};
+const frames=@frames@,tabs=[...document.querySelectorAll('.tabs button')],study=$('#study'),range=$('#turn');
+const captions=[
+'Wireframe · The shell and tubular joints are visible here. Narrow curved tubes trace the veins along each wing.',
+'Clay · A single warm material reveals how the forms overlap. The two smaller hindwings sit behind the larger forewings.',
+'Fur · Drag across the bee or use the slider to rotate it. Each strand is a tapered strip with a randomized length, color and growth direction.',
+'Film · Sky reflections and small highlights give the eyes depth. Light passes through the wings and catches the outer hairs.'];
+let mode=2;
+function show(i){mode=i;tabs.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));$('#explain').textContent=captions[i];study.classList.toggle('spin',i===2);$('#angle').style.display=i===2?'flex':'none';study.src=frames[i===2?2+Number(range.value):i===3?26:i];$('#deg').textContent=(15*Number(range.value))+'°'}
+tabs.forEach((b,i)=>b.onclick=()=>show(i));range.oninput=()=>show(2);
+let drag=null;
+study.onpointerdown=e=>{if(mode===2){drag=[e.clientX,Number(range.value)];study.setPointerCapture(e.pointerId)}};
+study.onpointermove=e=>{if(drag&&mode===2){range.value=((drag[1]+Math.round((e.clientX-drag[0])*24/study.width))%24+24)%24;show(2)}};
+study.onpointerup=study.onpointercancel=()=>drag=null;show(2)
+</script>
+</html>
