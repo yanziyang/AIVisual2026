@@ -1,0 +1,5 @@
+// Runs one script file against the bare solver page (no pictures).   node src/drive-eval.mjs script.js [w h]
+import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { open } from './drive.mjs';
+const src = path.dirname(fileURLToPath(import.meta.url)), rd = f => fs.readFileSync(path.join(src, f), 'utf8'), page = path.join(os.tmpdir(), `tank-eval-${process.pid}.html`);
+fs.writeFileSync(page, `<!doctype html><canvas id=c></canvas><script>${['01-config.js', '02-town.js', '03-solver.js', '04-bodies.js', '05-tank.js', 'validate-cases.js'].map(rd).join('\n')}</script>`);
+const b = await open(pathToFileURL(page).href, { w: 400, h: 300 }); try { await b.until('window.READY'); const r = await b.ev(`(async()=>{${fs.readFileSync(process.argv[2], 'utf8')}})()`); if (process.argv[3]) fs.writeFileSync(process.argv[3], typeof r === 'string' ? r : JSON.stringify(r)); else console.log(r); } finally { await b.close(); fs.rmSync(page); }

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tailwind • Inside the animation</title>
+<style>
+:root{--paper:#fcf6e9;--ink:#092f39;--teal:#016b70;--orange:#b23520;--line:#bac7bc;--sand:#ece9d9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.54 "Segoe UI",Arial,sans-serif}
+html{scroll-behavior:smooth}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit;cursor:pointer}
+button{background:none;border:none;padding:0}
+a:focus-visible,button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #ec7b2e;outline-offset:4px}
+.wrap{margin:auto;width:min(91%,1250px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:1em;border-bottom:1px solid var(--line);height:76px}
+header nav{display:flex;gap:clamp(12px,2.6vw,45px);font-size:14px;font-weight:600}
+header nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.mark{display:flex;align-items:center;gap:12px}
+.logo{width:61px;display:block}
+.caps,.num,figcaption,.time{font:700 12px/1.5 Consolas,monospace;letter-spacing:.11em;text-transform:uppercase}
+.lead{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6%;padding:33px 0 31px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font-family:Georgia,serif;letter-spacing:-.064em;line-height:.96}
+h1{font-size:clamp(76px,9.8vw,142px);font-weight:700;font-style:italic}
+h1 i{color:#e84e32}
+.intro{justify-self:end;max-width:470px}
+.intro p{font:italic clamp(20px,2.1vw,30px)/1.19 Georgia,serif;margin-bottom:13px;text-wrap:balance}
+.intro .caps{color:var(--teal)}
+video{display:block;width:100%;aspect-ratio:16/9;background:#092f39;object-fit:contain}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:13px 0;border-bottom:1px solid var(--line)}
+figcaption a{color:var(--orange)}
+section{padding:clamp(48px,6vw,90px) 0}
+.num{color:var(--orange);margin-bottom:16px}
+h2{font-weight:500;font-size:clamp(42px,5.1vw,76px);text-wrap:balance}
+.row{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:36px}
+.row p{max-width:435px}
+.shots{display:grid;grid-template-columns:repeat(5,1fr);gap:25px 11px}
+.shot{display:block;text-align:left;line-height:1.2}
+.shot img{display:block;width:100%;aspect-ratio:16/9;border-bottom:5px solid transparent;object-fit:cover;transition:border-color .15s}
+.shot:hover img,.shot.on img{border-color:#e84e32}
+.shot:hover,.shot.on{color:var(--orange)}
+.time{font-size:11px;color:var(--teal);display:block;margin:8px 0 4px}
+.shot b{font-size:16px}
+#notes{display:grid;grid-template-columns:24% 1fr;gap:25px;margin-top:34px;padding:25px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#notes h3{font:italic 27px/1.24 Georgia,serif}
+#notes p{max-width:750px}
+.dark{background:#0b343e;color:var(--paper)}
+.dark .num,.dark .caps{color:#ffbd6d}
+.viewport{position:relative;height:clamp(375px,54vw,645px);background:radial-gradient(ellipse at 49% 44%,#fff9e7,#ddeadc 52%,#98c4be);color:var(--ink);overflow:hidden}
+canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+.tools,.views,.scale,.transport{display:flex;align-items:center;gap:6px}
+.tools,.views,.scale{position:absolute;font-size:14px;font-weight:600}
+.tools{top:18px;left:18px}.views{bottom:18px;left:18px}.scale{right:18px;top:18px}
+.viewport button,.transport button{padding:8px 16px;border-radius:25px;background:var(--paper);color:var(--ink)}
+.viewport button:hover,.viewport button[aria-pressed=true],.transport button:hover,.transport button[aria-pressed=true]{background:var(--ink);color:white}
+.scale button{padding:6px 12px;min-width:34px}
+#loading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-weight:bold;text-align:center}
+.viewport:not(.ready) :is(.scale,.tools,.views){display:none}
+.rotate{position:absolute;right:19px;bottom:28px;font:700 12px Consolas,monospace;text-transform:uppercase;letter-spacing:.08em;pointer-events:none}
+.transport{gap:21px;padding:17px 0;font-size:14px}
+.transport button{width:124px;flex-shrink:0;font-weight:bold}
+input{accent-color:#ffbf62;flex:1;min-width:50px}
+#frame{white-space:nowrap}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;margin-top:42px}
+.trio h3,.article h3{font:400 30px/1.1 Georgia,serif;margin-bottom:13px;letter-spacing:-.03em}
+.trio p{font-size:16px;opacity:.92}
+#render article{display:grid;grid-template-columns:1.33fr 1fr;gap:5.2%;align-items:center;padding:32px 0;border-top:1px solid var(--line)}
+#render article:nth-child(odd){grid-template-columns:1fr 1.33fr}
+#render article:nth-child(odd) img{order:2}
+article img{width:100%;display:block}
+.article .num{margin-bottom:11px}
+.article p{max-width:51ch;font-size:16px}
+details{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:22px 0}
+summary{cursor:pointer;font-weight:700}
+table{border-collapse:collapse;margin:14px 0;width:100%;font-size:15px}
+td,th{border-bottom:1px solid var(--line);padding:12px 8px 12px 0;text-align:left;vertical-align:top}
+th{width:27%;font-weight:600;color:var(--teal)}
+code{font-family:Consolas,monospace;font-size:.95em;overflow-wrap:anywhere}
+footer{background:var(--ink);color:var(--paper);padding:32px 0}
+footer .wrap{display:flex;align-items:center;justify-content:space-between}
+@media(max-width:850px){.shots{grid-template-columns:repeat(3,1fr)}.row{display:grid;gap:15px}.row p{max-width:620px}.trio{grid-template-columns:1fr;gap:27px}.trio p{max-width:63ch}.intro p{font-size:19px}.rotate{display:none}.article h3{font-size:26px}#render article,#render article:nth-child(odd){grid-template-columns:1fr;gap:25px}#render article:nth-child(odd) img{order:0}.article p{max-width:65ch}}
+@media(max-width:620px){.wrap{width:90%}header{height:62px}.mark .caps{display:none}.logo{width:46px}header nav{font-size:12px}.lead{display:block;padding:24px 0}.intro{margin-top:15px}.intro p{font-size:21px;max-width:34ch}.shots{grid-template-columns:repeat(2,1fr)}.shot b{font-size:14px}.time{letter-spacing:.025em}figcaption{font-size:10px;letter-spacing:.04em}.trio h3{font-size:27px}#notes{display:block}#notes p{margin-top:10px}body{font-size:16px}.scale,.tools,.views{font-size:12px;gap:4px}.tools{top:10px;left:8px}.scale{right:8px;top:10px}.views{bottom:10px;left:8px}.viewport button{padding:7px 9px}.scale button{min-width:25px}.transport{gap:8px}.transport button{width:87px;font-size:12px;padding:8px 4px}.caps{font-size:10px}.viewport{height:395px}footer a{font-size:13px}td,th{font-size:13px}th{width:29%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body id="top">
+<main>
+<div class="wrap">
+<header><div class="mark">
+<svg viewBox="0 0 76 47" class="logo" role="img" aria-label="Pelican on a bicycle"><g fill="none" stroke="#016b70" stroke-width="3"><circle cx="15" cy="33" r="12"/><circle cx="57" cy="33" r="12"/><path d="M15 33L26 15 35 33H15M35 33L50 20 57 33M50 20L47 14H43"/></g><path fill="#092f39" d="M8 13q17 1 23-7Q36-2 45 3l3 5-10 2q-3 18-17 10Z"/><circle cx="41" cy="5" r="1.6" fill="white"/><path fill="#e84e32" d="M44 7h31Q50 21 44 7Z"/></svg>
+<span class="caps">Production notes</span></div>
+<nav><a href="#film">Film</a><a href="#edit">Shots</a><a href="#rig">3D model</a><a href="#render">Making of</a></nav></header>
+<div class="lead"><h1>Tailwind<i>.</i></h1>
+<div class="intro"><p>A pelican chases a butterfly to the end of the pier. He keeps pedaling.</p><div class="caps">Animated short &nbsp; / &nbsp; 32 s &nbsp; / &nbsp; 1080p &nbsp; / &nbsp; 24 fps</div></div></div>
+<figure id="film"><video id="player" controls playsinline preload="metadata" poster="@@poster@@" aria-label="Tailwind, a dialogue-free 3D animated short" src="@@video@@"></video>
+<figcaption><span id="now">01 &nbsp; / &nbsp; The chainset</span><a download="Tailwind.mp4" id="download">Save film ↓</a></figcaption></figure>
+<section id="edit">
+<div class="row"><div><div class="num">01 &nbsp; / &nbsp; Editing</div><h2>Ten shots on the pier</h2></div><p>Select a frame to cue the film and read the camera note. Each timecode gives minutes, seconds and frames at 24 fps.</p></div>
+<div class="shots">@@shots@@</div>
+<div id="notes"><h3 id="title">The chainset</h3><p id="note"></p></div>
+</section>
+</div>
+<section id="rig" class="dark"><div class="wrap">
+<div class="row"><div><div class="num">02 &nbsp; / &nbsp; Character animation</div><h2>Inside the ride</h2></div><p>Drag to orbit the rider, or use the arrow keys. Scrub through the film’s poses with the camera held still. Choose Wire to see how the surfaces fit together.</p></div>
+<div class="viewport">
+<canvas id="model" tabindex="0" aria-label="Pelican and bicycle. Drag or use arrow keys to rotate."></canvas>
+<div id="loading" role="status">Preparing the model…</div>
+<div class="tools"><button data-mode="0" aria-pressed="true">Color</button><button data-mode="1" aria-pressed="false">Clay</button><button data-mode="2" aria-pressed="false">Wire</button></div>
+<div class="views"><button data-pose="107" data-angle=".37">Pedal</button><button data-pose="478" data-angle="1.25">Glide</button><button data-pose="737" data-angle=".27">Wave</button></div>
+<div class="scale"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="home">Reset</button></div>
+<div class="rotate">↔ &nbsp; Drag to orbit</div></div>
+<div class="transport"><button id="animate" aria-pressed="false">Play poses</button><input type="range" min="0" max="767" value="107" id="pose" aria-label="Pose frame"><output class="caps" id="frame">F 107 / 767</output></div>
+<div class="trio">
+<div><h3>Keep the feet planted</h3><p>Distance along the pier drives the wheels. Divide that distance by the 0.48-unit tire radius to get the wheel angle in radians. The crank turns once for every 1.81 wheel turns. Each foot follows a pedal while a two-link solver positions the knee between ankle and hip.</p></div>
+<div><h3>Unfold the wings</h3><p>The wrists follow the grips until takeoff. During the leap, each wrist moves toward an outstretched pose. Long flight feathers fan out from the forearm and wrist. A slight twist delays the tips as the wing changes direction.</p></div>
+<div><h3>Keep the eyes on the prize</h3><p>The head turns before the bill lifts. Separate controls move the pupils, brows and eyelids. When the butterfly lands, its position blends into a point on the bill so it follows each nod until it takes off again.</p></div>
+</div></div></section>
+<div class="wrap"><section id="render">
+<div class="row"><div><div class="num">03 &nbsp; / &nbsp; Making of</div><h2>From mesh to movie</h2></div><p>Python builds the scene and computes the poses. A custom OpenGL renderer draws the harbor, rider and bicycle from each camera.</p></div>
+<article><img src="@@face@@" alt="Close view of the butterfly on the tip of the bill"><div class="article"><div class="num">Modeling &nbsp; / &nbsp; F 673</div><h3>A smile built into the bill</h3><p>The upper bill and throat pouch follow a curved seam. Cross sections change width and depth along that curve, giving the mouth a slight smile even when it closes. Fine strands soften the crown and body. Two ribbons of 63 moving sections each carry the scarf’s stripes through every bend.</p></div></article>
+<article><img src="@@water@@" alt="The pelican sees open water between the two sections of the pier"><div class="article"><div class="num">Environment &nbsp; / &nbsp; F 386</div><h3>Water below the wheels</h3><p>The camera looks down to reveal the gap. A second camera mirrors the scene across the water plane. The surface shader distorts that reflection with several scales of moving ripples. At shallow angles the reflections strengthen. Looking down brings out the turquoise water underneath.</p></div></article>
+<article><img src="@@fly@@" alt="The pelican glides with wings spread above the harbor"><div class="article"><div class="num">Lighting &nbsp; / &nbsp; F 478</div><h3>A softer edge in motion</h3><p>The renderer samples different instants across a 20-millisecond exposure, shifting the lens and light direction at each instant. Averaging those views softens the spokes, distant houses and shadow edges. A final pass adds a slight glow and compresses the brightest highlights.</p></div></article>
+<article><img src="@@land@@" alt="The bicycle touches down on the far side of the channel"><div class="article"><div class="num">Sound &nbsp; / &nbsp; F 589</div><h3>The moment the chain goes quiet</h3><p>The freewheel stops as the strings swell. Air rushes past the wings. Two small wooden impacts bring the wheels back onto the pier. Sound generated the original instrumental score and three effects recordings. Python and SciPy handle timing, pitch, stereo placement and peak control.</p></div></article>
+<details><summary>Render specifications and source files</summary>
+<table><tr><th>Scene</th><td>1,494,627 triangles across the complete set. The renderer skips groups outside each camera’s view. All visual elements are procedural meshes or shaders.</td></tr>
+<tr><th>Viewer</th><td>334,016 triangles and 162 transform slots. The offline viewer uses the production poses centered on the bicycle, simplified lighting and the main meshes without the fine strands. It needs WebGL 2 and gzip decompression support.</td></tr>
+<tr><th>Model and pose</th><td><code>form.py</code>, <code>bird.py</code>, <code>polish.py</code>, <code>bike.py</code>, <code>port.py</code>, <code>action.py</code> and <code>camera.py</code> in the accompanying source folder.</td></tr>
+<tr><th>Renderer</th><td><code>render.py</code> uses ModernGL with GLSL 3.30 on Intel Iris Xe graphics. A 4,096-pixel harbor shadow map covers the static scenery and a 3,072-pixel moving map follows the rider. A depth and normal pass adds shading in tight gaps.</td></tr>
+<tr><th>Sampling</th><td>@@samples@@ The aperture, subpixel offset, shutter time and sun direction use a scrambled Sobol sequence.</td></tr>
+<tr><th>Master</th><td>768 frames at 1,920 × 1,080. FFmpeg encodes H.264 video in BT.709 and 48 kHz stereo AAC audio. The film and model are both embedded in this page.</td></tr>
+<tr><th>Rebuild</th><td>With Python, FFmpeg, FFprobe and the packages in <code>src/requirements.txt</code> installed, run <code>python src/release.py</code> from the project directory. The render resumes from missing frames in <code>work/frames</code>.</td></tr></table>
+</details>
+</section></div></main>
+<footer><div class="wrap"><span class="caps">Tailwind &nbsp; / &nbsp; 2026</span><a href="#top">Back to the film ↑</a></div></footer>
+<script>
+const shots=@@data@@,btns=[...document.querySelectorAll('.shot')],film=document.getElementById('player');
+document.getElementById('download').href=film.src;
+let selected=-1;
+function active(i){
+ if(selected===i)return;selected=i;
+ const [frame,name,text]=shots[i];
+ document.getElementById('now').textContent=String(i+1).padStart(2,'0')+'  /  '+name;
+ document.getElementById('title').textContent=name;
+ document.getElementById('note').textContent=text;
+ btns.forEach((b,k)=>{b.classList.toggle('on',i===k);b.setAttribute('aria-pressed',String(k===i))})
+}
+active(0);
+btns.forEach((b,k)=>b.onclick=()=>{film.pause();film.currentTime=(shots[k][0]+.25)/24;active(k)});
+film.ontimeupdate=()=>active(shots.reduce((v,s,i)=>s[0]<=film.currentTime*24+.001?i:v,0));
+</script>
+<script type="application/octet-stream" id="binary">@@model@@</script>
+<script>@@js@@</script>
+</body></html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tsunami Wave Tank</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1a1e'/%3E%3Cpath d='M4 21c5 0 6-9 11-9s4 6 7 6 3-2 6-2v8H4z' fill='%2354c8bd'/%3E%3C/svg%3E">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<canvas id="view" aria-label="Three-dimensional view of the wave tank. Drag to rotate, right-drag to pan, scroll to zoom." tabindex="0"></canvas>
+<div id="ui">
+  <header>
+    <h1>Tsunami Wave Tank</h1>
+    <p id="phase" aria-live="polite"></p>
+  </header>
+
+  <nav id="views" aria-label="View">
+    <div class="seg" role="group" aria-label="Water rendering"><button id="real" aria-pressed="true">Water</button><button id="heat" aria-pressed="false">Velocity</button></div>
+    <button id="sect" class="solo" aria-pressed="false">Cross-section</button>
+    <div class="seg" role="group" aria-label="Camera"><button data-cam="wide">Tank</button><button data-cam="coast">Seawall</button><button data-cam="town">Town</button><button data-cam="maker">Paddle</button></div>
+    <button id="panelBtn" class="solo" aria-expanded="true" aria-controls="panel">Controls</button>
+    <button id="infoBtn" class="solo">Method</button>
+  </nav>
+
+  <aside id="panel">
+    <h2>Initial conditions</h2>
+    <p class="note">A change here refills the tank and starts a new run.</p>
+    <label for="amp">Wave amplitude <output id="ampO"></output></label><input id="amp" type="range" min="0.06" max="0.38" step="0.01">
+    <label for="depth">Water depth <output id="depthO"></output></label><input id="depth" type="range" min="0.46" max="0.74" step="0.01">
+    <label for="wall">Seawall height <output id="wallO"></output></label><input id="wall" type="range" min="0" max="0.32" step="0.01">
+    <label for="strength">Building resistance <output id="strengthO"></output></label><input id="strength" type="range" min="0.25" max="4" step="0.05">
+    <label for="grid">Solver grid</label><select id="grid"></select>
+    <h2>Playback</h2>
+    <label for="speed">Simulation speed <output id="speedO"></output></label><input id="speed" type="range" min="0.05" max="1.5" step="0.05">
+    <div class="row"><button id="defaults">Restore defaults</button></div>
+    <h2>Damage in this run</h2>
+    <dl id="damage"></dl>
+  </aside>
+
+  <section id="cross" hidden aria-label="Cross-section">
+    <div class="ch"><h2>Cross-section</h2><label for="slice">Distance from front glass <output id="sliceO"></output></label><input id="slice" type="range" min="0.05" max="5.95" step="0.05"><ul id="legend"><li class="l1">Water surface</li><li class="l2">Highest level so far</li><li class="l3">Energy head</li><li class="l4">Velocity</li></ul></div>
+    <canvas id="crossC"></canvas>
+  </section>
+
+  <footer>
+    <div id="transport"><button id="play" class="main">Pause</button><button id="reset">Reset</button><p id="clock"></p></div>
+    <ul id="metrics"></ul>
+    <figure id="gauges"><figcaption>Wave gauges <span id="gleg"></span></figcaption><canvas id="gaugeC"></canvas></figure>
+  </footer>
+  <div id="scale" hidden><span id="sc0">0</span><i></i><span id="sc1"></span><b>Flow speed, m/s</b></div>
+</div>
+
+<dialog id="info"><div class="doc">
+  <button class="x" aria-label="Close" id="infoX">Close</button>
+  <h2>Method and approximations</h2>
+  <p>The water, the loads on buildings and the motion of every loose object are computed while you watch. The only prescribed motion is that of the paddle, which follows a wave-maker programme calculated from the amplitude and depth you set.</p>
+  <h3>What is solved</h3>
+  <ul>
+    <li><b>Water.</b> Depth-averaged shallow-water equations on a fixed grid, second-order finite volumes with an HLLC Riemann solver. A non-hydrostatic pressure step adds wave dispersion. The paddle is a moving wall in a grid that compresses with it.</li>
+    <li><b>Buildings.</b> The pressure and momentum of the surrounding water is summed over each wall line. A building fails when that force exceeds its lateral capacity, which the resistance control multiplies. Its walls and roof then become loose bodies.</li>
+    <li><b>Loose objects.</b> Rigid bodies with six degrees of freedom, buoyancy and drag at eight points each, friction and collisions. They slow the water in return.</li>
+    <li><b>Trees.</b> A damped lever on the ground. Roots release when the drag moment exceeds their capacity.</li>
+  </ul>
+  <h3>What is approximated</h3>
+  <ul>
+    <li>Water is a single layer. A plunging lip, trapped air and vertical eddies cannot form. Breaking waves appear as steep moving fronts that lose energy as a real bore does.</li>
+    <li>Turbulence is only what the grid resolves: eddies in plan of about 10 cm and larger, with numerical damping below that.</li>
+    <li>Bed friction uses Manning's formula. Surface tension and viscosity are left out, so scale effects of a real 1 : 50 model are too.</li>
+    <li>Loose objects see the water as it was 25 ms earlier in simulated time. This fixed delay lets the graphics chip and the processor work in parallel and keeps runs repeatable.</li>
+    <li>Building capacities are plausible scaled values by construction type, not measurements. Failure is complete, without partial damage.</li>
+    <li>Objects collide as boxes. Drag coefficients are constants. Pieces of concrete buildings are not modelled, so a failed one simply drops to rubble.</li>
+    <li>Foam, sediment and spray are carried by the computed flow but do not act back on it. The water is dyed turquoise. Ripples smaller than the grid are added in the picture only.</li>
+    <li>Street lamps and paving are scenery.</li>
+  </ul>
+  <h3>Repeatability</h3>
+  <p>The time step is fixed, random numbers are seeded and the coupling order never changes. The same settings give the same run, bit for bit, on the same graphics chip and driver. The state code below comes from the whole water field and all bodies; compare it between runs at the same time.</p>
+  <p id="hash" class="mono"></p>
+  <p id="gpu" class="note"></p>
+</div></dialog>
+<div id="fail" hidden></div>
+<script>/*THREE*/</script>
+<script>/*APP*/</script>
+</body>
+</html>

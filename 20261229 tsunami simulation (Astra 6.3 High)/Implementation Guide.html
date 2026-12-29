@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tsunami Lab · Implementation guide</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f2f5f3;color:#1b2d32;font:16px/1.62 "Segoe UI",Arial,sans-serif;--teal:#007568;--dark:#10252c;--rule:#c9d7d6}
+header{background:var(--dark);color:#fff;padding:36px 0 56px;background-image:radial-gradient(ellipse at 70% 120%,#1a5257,transparent 72%)}.wrap{max-width:1060px;width:90%;margin:auto}header .line,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center;font-size:19px;font-weight:600;letter-spacing:-.6px}.kicker,.tag,dt,h3,th{font-size:12px;font-weight:650;letter-spacing:1.35px;text-transform:uppercase}.tag{color:#86ede1}.kicker,dt,h3{color:var(--teal)}
+h1{font-size:clamp(36px,5.5vw,63px);font-weight:550;line-height:1.05;letter-spacing:-2px;margin:60px 0 17px}header p{color:#c1d8d9;max-width:740px;font-size:18px;margin:0}
+.layout{display:grid;grid-template-columns:185px minmax(0,1fr);gap:5.5%;padding:40px 0 90px}nav{position:sticky;top:25px;align-self:start}nav a{display:block;text-decoration:none;color:#41565c;font-size:14px;padding:9px 0;border-bottom:1px solid var(--rule)}nav a:hover,a{color:var(--teal)}nav b{font-family:Consolas,monospace;color:#117f71;margin-right:9px;font-weight:500}
+section{padding:36px 0 24px;border-bottom:1px solid var(--rule);scroll-margin-top:8px}section:first-child{padding-top:0}h2{font-size:30px;letter-spacing:-.9px;font-weight:600;line-height:1.2;margin:6px 0 17px}h3{margin:24px 0 5px}p{margin:0 0 16px}figure{margin:24px 0}figcaption,.note,small{font-size:14px;color:#52676d}figcaption{margin-top:10px}
+.eq{display:block;font:17px/1.9 Cambria,Georgia,serif;background:#e2ece9;border-left:3px solid #149d8e;margin:16px 0;padding:12px 18px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14px;margin:16px 0 20px}td,th{padding:11px 10px 11px 0;border-bottom:1px solid var(--rule);vertical-align:top}th{color:#45656a;font-size:11px}td:first-child{font-weight:600;min-width:98px}td:not(:first-child){font-variant-numeric:tabular-nums}
+code,.mono{font-family:Consolas,monospace;font-size:.94em;color:var(--teal)}.bench{background:#10252c;border-radius:14px;padding:23px;color:#dcecee;margin:22px 0}.bench small{color:#b7cbce}.bench .mono{color:#68e2d1}.bench p{font-size:14px}.bench canvas{display:block;margin:12px 0;width:100%;height:215px}
+button,select{font:600 14px "Segoe UI",Arial;color:#11292d;background:#68e2d1;padding:10px 15px;border:1px solid transparent;border-radius:7px;cursor:pointer}button:disabled{opacity:.6;cursor:wait}select{background:#1b393f;border-color:#42646c;color:white;font-weight:400;max-width:100%}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;border-top:1px solid #406068;padding:13px 0;margin-top:14px}.stats strong{display:block;font-size:23px;font-weight:500;font-variant-numeric:tabular-nums}
+@media(max-width:800px){.layout{display:block}nav{position:static;display:flex;gap:12px;flex-wrap:wrap;margin-bottom:32px}nav a{padding:4px 0}nav b{display:none}.bench{padding:16px}.stats{grid-template-columns:1fr 1fr}.stats strong{font-size:18px}table{font-size:13px}header{padding-bottom:36px}h1{margin-top:36px}}
+@media print{nav,button,select{display:none}.layout{display:block}.wrap{width:100%}body{font-size:11pt}header,.bench{print-color-adjust:exact}figure,table,.bench,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+</style></head><body>
+<header><div class="wrap"><div class="line"><div class="brand"><svg width="36" height="36" fill="none" stroke="#68e2d1" stroke-width="2.4" stroke-linecap="round"><path d="M2 15C10 15 9 5 19 5S27 15 34 15M2 22C10 22 9 12 19 12S27 22 34 22M2 29C10 29 9 19 19 19S27 29 34 29"/></svg>Tsunami Lab</div><span class="tag">Wave tank 01 &nbsp; / &nbsp; Technical notes</span></div>
+<h1>Inside the wave tank</h1><p>How a motor stroke becomes a flood in a miniature town, how to read the instruments and how to reproduce the experiment.</p></div></header>
+<div class="wrap layout"><nav aria-label="Chapters">
+<a href="#start"><b>01</b> Experiment</a><a href="#flow"><b>02</b> Fluid solver</a><a href="#town"><b>03</b> Town & debris</a><a href="#data"><b>04</b> Measurements</a><a href="#check"><b>05</b> Run a check</a><a href="#light"><b>06</b> Rendering</a><a href="#limits"><b>07</b> Limits & sources</a></nav>
+<main><section id="start"><span class="kicker">01 &nbsp; Experiment</span><h2>One stroke, then an open-ended run</h2>
+<p>Open <strong>Tsunami Lab.html</strong> in a current desktop browser with WebGL 2, hardware acceleration and floating-point render targets. It includes Three.js and generates the entire scene locally. This guide also works offline and can run the numerical model without WebGL.</p>
+<figure><svg viewBox="0 0 760 245" width="100%" role="img" aria-label="Longitudinal tank diagram with a 5.2 metre water level, a piston at left, an 18 metre flat bed, a sloping bed up to a wall at 36 metres and town to 60 metres."><defs>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#5ddacc"/><stop offset="1" stop-color="#177c84"/></linearGradient><pattern id="ground" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 7 7 0" stroke="#c7ab87" stroke-width="1.1"/></pattern>
+<g id="home"><rect x="-13" y="-24" width="26" height="24" fill="#eff1e6"/><path d="M-16-24 0-36 16-24Z" fill="#db7652"/><path d="M-8-17h6v7h-6zM3-17h6V0H3z" fill="#425e63"/></g>
+</defs><rect width="760" height="245" rx="12" fill="#132e35"/><g stroke="#36505a" stroke-dasharray="3 5"><path d="M36 60H724M36 103H724M36 145H724M241 41V205M448 41V205"/></g>
+<path d="M36 132H446Q340 180 241 189H36Z" fill="url(#water)"/><path d="M241 189Q340 180 446 132L450 128 567 122 724 108V189Z" fill="#9a8061"/><path d="M241 189Q340 180 446 132L450 128 567 122 724 108V189Z" fill="url(#ground)"/>
+<path d="M36 48V189H724V48" fill="none" stroke="#92b6ba" stroke-width="3"/><path d="M39 76V188" stroke="#f4bd5e" stroke-width="7"/><path d="M448 123V140" stroke="#ddd8c6" stroke-width="7"/>
+<g fill="none" stroke="#ffd888" stroke-width="2"><path d="M51 106h58l-7-6m7 6-7 6"/></g>
+<use href="#home" x="492" y="126"/><use href="#home" x="558" y="122"/><use href="#home" x="619" y="118"/><use href="#home" x="679" y="113"/>
+<g fill="#e6efee" font-size="15" font-family="Segoe UI, sans-serif"><text x="36" y="35">Displacement paddle</text><text x="382" y="35">Seawall</text><text x="558" y="35">Coastal town</text><text x="99" y="163">5.2 m</text><text x="36" y="221">0 m</text><text x="221" y="221">18 m</text><text x="426" y="221">36 m</text><text x="724" y="221" text-anchor="end">60 m</text></g><path d="M417 43 447 114" stroke="#d6e7e7"/></svg>
+<figcaption>Longitudinal layout at rest. Vertical dimensions are schematic. The basin spans 22 m across the flow. All units refer to the model, with no assumed conversion to a real coastline.</figcaption></figure>
+<p>The clock starts at rest. At 5 s the moving wall advances, displacing existing water. It then returns over nine seconds. The computational basin stays closed and waves can reflect repeatedly. The model keeps running until paused.</p>
+<h3>Suggested observation</h3><p>Set playback to 0.5×, then watch the leading edge near the wall around 9–10 s on the simulation clock. Pause and switch on <strong>Velocity map</strong>. Compare the arrows in the streets with the deeper water near the paddle. Switch to <strong>Cross section</strong> and drag vertically to sample a row through the houses or along the road.</p>
+<p class="note">Drag to orbit, Shift-drag or right-drag to pan, and scroll to zoom. Two fingers pan and pinch. The camera target button restores the opening view. Space toggles playback and R restarts the current experiment. Applying new parameters restarts the water and objects together.</p>
+</section>
+<section id="flow"><span class="kicker">02 &nbsp; Fluid solver</span><h2>Conserving water on a moving grid</h2>
+<p>The state consists of depth <i>h</i>, bed elevation <i>b</i> and two horizontal velocity components <i>u</i> and <i>v</i>. The free surface is η = b + h. With <b>U</b> = (u, v) and g = 9.81 m/s², the hydrostatic shallow-water equations used here have the following form.</p>
+<div class="eq">∂ₜ h + ∇ · (h<b>U</b>) = 0<br>∂ₜ(h<b>U</b>) + ∇ · (h<b>U</b> ⊗ <b>U</b> + ½gh²<b>I</b>) = −gh∇b − C<sub>f</sub>|<b>U</b>|<b>U</b></div>
+<p>The code stores velocities for convenience and updates integrated depth and momentum using face fluxes. There are <strong>180 × 66 finite volumes</strong> with ⅓ m spacing at rest. The first 54 columns shrink uniformly as the piston advances. The coast and the houses stay on a fixed grid.</p>
+<h3>Mechanical boundary</h3><p>For requested amplitude A and still depth H the target piston speed follows a right-going simple-wave estimate. A smooth forward stroke has peak speed V and duration T. The stroke cap keeps at least half of the moving part of the mesh open.</p>
+<div class="eq">V = 2 [√(g(H + A)) − √(gH)]<br>T = min(3.65 s, 18 m / V) &nbsp; · &nbsp; S = VT / 2<br>x<sub>p</sub> = S [q − sin(2πq)/(2π)] &nbsp; for &nbsp; q = (t − 5 s)/T ∈ [0, 1]</div>
+<p>A half-cosine brings the paddle from S back to zero. Only its motion is prescribed. The input amplitude is a target. The computed crest also depends on finite stroke duration, reflection, shoaling and numerical dissipation.</p>
+<h3>One integration step</h3>
+<ol><li>Each 1/30 s tick divides into substeps using a Courant factor of 0.46, the smallest cell width and a running maximum of relative flow speed plus √(gh), with a 0.4 m/s margin.</li>
+<li>Reconstruct the two depths at each face above the higher bed, using h* = max(0, η − max(b<sub>L</sub>, b<sub>R</sub>)). The pressure correction balances pool pressure against the bed slope.</li>
+<li>Use a first-order Harten–Lax–van Leer flux in the frame of each moving face. Equal and opposite water fluxes update adjoining cells. A reflecting face mirrors normal velocity around the wall speed and sets water flux to zero. The two horizontal sweeps run in sequence.</li>
+<li>Divide by the updated cell widths. Clamp negative roundoff to zero and suppress velocities in films thinner than 0.5 mm. Apply semi-implicit quadratic drag with C<sub>f</sub> = 0.0016 offshore or 0.008 inland.</li></ol>
+<p>The bed rises from x = 18 m to the wall at x = 36 m. One grid column represents the wall. Its crest is 5.45 m plus the selected wall height. Water can cross the crest in either direction. An idealized one-way drain at the wall base also transfers water seaward under a positive inland head difference ΔH.</p>
+<div class="eq">Return discharge per unit width = 0.56 min(h<sub>in</sub>, 0.32 m) √(2g ΔH)</div>
+<p>The drain removes only available inland water and adds the same volume offshore. It represents a continuous row of flap gates and affects recession time.</p></section>
+<section id="town"><span class="kicker">03 &nbsp; Town & debris</span><h2>What moves, and why</h2>
+<p>Each standing house masks a footprint of reflecting cells. Flow can turn around corners and form wakes. The solver samples adjacent wet cells and accumulates damage from the largest local load per metre of frontage.</p>
+<div class="eq">L = ½h (gh + 1.3 |<b>U</b>|²) &nbsp; kN/m for fresh water<br>D ← D + Δt max(0, L/R − 1)</div>
+<p>R is a seeded capacity multiplied by the resistance slider. Base capacities range from 19.5 to 45.6 kN/m for cottages and from 29.25 to 68.4 kN/m for villas. When D exceeds 0.28 s the obstacle opens and releases one panel and eight timber pieces. The lighthouse remains anchored. No house has a predetermined failure time.</p>
+<p>Trees use a local load threshold based on trunk width, water depth and flow speed. A released tree turns toward the flow and tips over. Vehicles, boxes, fragments and uprooted trees use simplified buoyancy and contact dynamics.</p>
+<div class="eq">Draft = mass / (1,000 kg/m³ × effective footprint)<br>Target lift = max(0, h − draft)</div>
+<p>Drag accelerates a body toward the local water velocity. Buoyancy reduces ground friction. Lift relaxes toward the target and local curl drives yaw. Circular collision proxies exchange impulses and push apart. Surviving buildings use rectangular contact boundaries. Reflections at the basin and wall are inelastic. These approximations allow overlap of visible branches or long debris at tight corners.</p>
+<p><strong>Coupling is partial.</strong> Intact buildings obstruct flow and their failure changes the domain. The solver does not subtract the displaced volume of moving bodies or apply their drag back to the water. Fragment counts and strength distributions are illustrative.</p></section>
+<section id="data"><span class="kicker">04 &nbsp; Measurements</span><h2>Reading the five instruments</h2>
+<table><thead><tr><th>Instrument</th><th>Definition</th></tr></thead><tbody>
+<tr><td>Wave height</td><td>Largest positive offshore η − H at this instant, including reflected water. Cells shallower than 15 mm are excluded. This is crest elevation above still water.</td></tr>
+<tr><td>Front speed</td><td>Three metres divided by the interval between first crossings at successive gauges from x = 12 to 33 m near the centreline. Threshold is 12% of A, with a 2 mm floor. Crossings are interpolated in space and time. A dash denotes insufficient readings. The final pair stays displayed after passage.</td></tr>
+<tr><td>Max inland reach</td><td>Greatest distance ever wet beyond the inland face of the seawall. The finite domain caps the result at 23.67 m.</td></tr>
+<tr><td>Submerged area</td><td>Current flooded area landward of the wall. Both inundation measures use depth greater than 3 cm. Solid footprints do not count.</td></tr>
+<tr><td>Mass error</td><td>100 |Σ hᵢ Δxᵢ Δz / V₀ − 1| percent using the current widths. Constant water density cancels. A small error checks the volume ledger alone.</td></tr>
+</tbody></table>
+<p>The traces use the most recent 30 simulated seconds and scale independently. The velocity colours show local horizontal speed, with red saturating at 8 m/s. White arrows show direction. In section view arrows show the signed longitudinal component and the dashed line marks the initial level.</p>
+</section>
+<section id="check"><span class="kicker">05 &nbsp; Numerical checks</span><h2>Repeat a 35-second experiment</h2>
+<p>The guide includes the same solver as the 3D viewer. Select a case and run it locally to compute the inland flooded area, crest and failure count from scratch. The chart updates as the solver advances.</p>
+<div class="bench"><div class="row"><select id="case" aria-label="Experiment"><option value="default">Default experiment</option><option value="tall">2 m seawall</option><option value="reinforced">3× house resistance</option><option value="small">Small wave, high wall</option><option value="rest">Still water test</option></select><button id="run">Run check</button></div>
+<div class="stats"><div><small>Highest crest</small><strong id="crest">—</strong></div><div><small>Largest flooded area</small><strong id="area">—</strong></div><div><small>House failures</small><strong id="houses">—</strong></div></div>
+<small>Inland area (m²)</small><canvas id="graph" aria-label="Computed inundation area over 35 seconds"></canvas>
+<div class="row"><span id="result" class="mono" role="status">Ready · 0 of 35 s</span><small id="error">Maximum mass error —</small></div></div>
+<h3>Reference results</h3>
+<table><thead><tr><th>Case</th><th>Peak area</th><th>Area at 35 s</th><th>Failed houses</th></tr></thead><tbody>
+<tr><td>Default</td><td>448.2 m²</td><td>224.7 m²</td><td>4 / 15</td></tr>
+<tr><td>2 m wall</td><td>420.0 m²</td><td>177.9 m²</td><td>0 / 15</td></tr>
+<tr><td>3× resistance</td><td>424.1 m²</td><td>234.9 m²</td><td>0 / 15</td></tr>
+<tr><td>Small wave</td><td>0 m²</td><td>0 m²</td><td>0 / 15</td></tr>
+</tbody></table>
+<p>The default uses A = 2.8 m, H = 5.2 m, a 0.35 m seawall and 1× resistance. The small-wave case uses 0.5 m, 4.3 m, 2 m and 0.25× respectively. The still-water check disables the motor for the whole test, including after the initial five seconds.</p>
+<p>In the reference run the largest crest reached 3.43 m above still water. The first inland cell crossed the 3 cm threshold at 9.77 s. At 11.5 s the flood extended 17 m inland. The high wall reduced failures but still admitted water. The last wet cell reached the back boundary in all three large-wave cases, so maximum reach alone cannot distinguish them.</p>
+<p>Two default runs in the same JavaScript runtime gave identical final depth, velocity and body states and matching sampled measurements. The largest relative volume error over the 35 s default test was 1.83 × 10⁻¹¹ %. The still-water test held the surface within 2 × 10⁻¹³ m of equilibrium. These checks exercise the implementation. They do not establish agreement with physical experiments.</p>
+</section>
+<section id="light"><span class="kicker">06 &nbsp; Rendering & performance</span><h2>From the grid to the lens</h2>
+<p>Three.js r160 is embedded under its MIT licence. Procedural meshes and canvas textures build the tank, piston, shore, town, markings and lab. A static cube probe captures the surrounding lab. Metal and painted surfaces use different roughness and reflectance. Directional light casts a 2,048² shadow map.</p>
+<p>First, the renderer records opaque colour and depth. A screen pass applies depth-dependent defocus, local contact shading and a vignette. Water vertices average nearby wet cells. The custom water shader estimates an optical path from depth, bends the screen sample, attenuates the colour channels and mixes in a Fresnel-weighted lab reflection. Caustic patterns approximate light concentration. Glass adds a separate grazing reflection.</p>
+<p>Compression, curl and local Froude number |<b>U</b>| / √(gh) drive an advected foam field. Flow-dependent particles follow short ballistic paths. The foam and droplets illustrate motion without contributing to measured water mass. Velocity colours and arrows use the actual horizontal fields.</p>
+<p>Typed arrays store the grid. Static geometry is batched, the render buffer is capped at 2.4 million pixels and the section view skips the 3D pass. The simulation uses seeded initial conditions and fixed ticks. Playback speed changes the number of ticks requested. On slow systems the displayed clock can lag wall time. Browser math and GPU precision may affect the last digits and rendered pixels.</p>
+<h3>Finding the code</h3><p>Search the simulation source for <code>facility</code> to find the grid, <code>sweep</code> for fluxes, <code>objects</code> for drag and failure, <code>measure</code> for gauges, <code>surfaceUpdate</code> for the mesh and <code>cross</code> for the section. The renderer reads the model without writing forces into it.</p>
+</section>
+<section id="limits"><span class="kicker">07 &nbsp; Scope & sources</span><h2>What the model can resolve</h2>
+<p>The three-dimensional scene visualizes a two-dimensional, depth-averaged long-wave model. It resolves horizontal flow, run-up, reflection, bore-like fronts, obstacle wakes and drying at the grid scale. The hydrostatic approximation omits overturning crests, vertical turbulence, dispersive waves, air entrainment and detailed breaking physics. Numerical diffusion softens sharp features.</p>
+<p>The bed is fixed, walls are impermeable apart from the stated drain and overtopping, and the outer basin boundaries reflect water. There is no infiltration, sediment transport or overflow through the exterior glass. Simplified damage and flotation rules have no site-specific calibration. Use the model to compare scenarios within this tank. It cannot establish real-world flood risk or certify a structure.</p>
+<p class="note">The governing equations and characteristic speeds follow the <a href="https://www.clawpack.org/riemann_book/html/Shallow_water.html">Clawpack shallow-water chapter</a>. The bed treatment draws on <a href="https://www.math.ntnu.no/conservation/2003/044.html">Audusse et al., A Fast and Stable Well-Balanced Scheme with Hydrostatic Reconstruction for Shallow Water Flows</a>. These optional reading links require a connection. Neither page supplies runtime data.</p>
+</section></main></div>
+<script>"use strict";
+
+// SI units. Rows run from the far wall toward the observer.
+const NX=180,NZ=66,N=NX*NZ,D=1/3, G=9.81, WALL=108, SHIFT=54, TICK=1/30,LAND=5.45;
+const clamp=(a,l,h)=>Math.max(l,Math.min(a,h)), mix=(a,b,p)=>a+(b-a)*p;
+function bed(x,z){
+ if(x<=18)return 0;
+ if(x<36)return (LAND-.28)*((x-18)/18)**1.32;
+ return LAND+(x-36)*.047+Math.max(0,x-47)**2*.006+ .09*Math.sin(z*.57)*Math.min(1,(x-36)/4);
+}
+function facility(p){
+ const arr=()=>new Float64Array(N),h=arr(),u=arr(),v=arr(),b=arr(),solid=new Uint8Array(N),
+ dh=arr(),du=arr(),dv=arr(),c=arr(),buildings=[],bodies=[],dx=new Float64Array(NX), edge=new Float64Array(NX+1),vel=new Float64Array(NX+1);
+ let seed=83017;
+ const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+ let time=0,frame=0,piston=0,volume0=0,peak=0,reach=0,area=0,error=0,speed=0,lastX=0,lastT=0,probe=12,maxC=9,prevSignal=0;
+ const depth=p.depth,crest=LAND+p.wall,drive=2*(Math.sqrt(G*(depth+p.amp))-Math.sqrt(G*depth)),duration=Math.min(3.65,18/drive),stroke=duration*drive/2;
+ function position(t){
+  t-=5;if(t<=0)return 0;
+  if(t<duration)return stroke*(t/duration-Math.sin(2*Math.PI*t/duration)/(2*Math.PI));
+  return stroke*.5*(1+Math.cos(Math.PI*Math.min(1,(t-duration)/9)));
+ }
+ function mesh(x){
+  for(let i=0;i<=NX;i++)edge[i]=i*D+x*Math.max(0,1-i/SHIFT);
+  for(let i=0;i<NX;i++)dx[i]=edge[i+1]-edge[i];
+ }
+ mesh(0);
+ for(let j=0,k=0;j<NZ;j++)for(let i=0;i<NX;i++,k++){
+  b[k]=i===WALL?crest:bed((i+.5)*D,(j+.5)*D);
+  h[k]=Math.max(0,depth-b[k]);volume0+=h[k]*D*D;
+ }
+ function house(x,z,w,d,type,resistance){
+  let cells=[],rim=[];
+  for(let j=0;j<NZ;j++)for(let i=WALL+1;i<NX;i++){
+   if(Math.abs((i+.5)*D-x)<w/2&&Math.abs((j+.5)*D-z)<d/2){
+    solid[j*NX+i]=1;cells.push(j*NX+i);
+   }
+  }
+  for(let k of cells)for(let n of [-1,1,NX,-NX])if(!solid[k+n])rim.push(k+n);
+  buildings.push({x,z,w,d,type,cells,rim,base:bed(x,z),limit:resistance,damage:0,failed:false,style:rand()});
+ }
+ house(38.65,18.9,2,2,'beacon',Infinity);
+ for(let x of [39.6,45.4,51.5,57.4])for(let z of [2.35,6.65,14.1,18.85]){
+  if(x<40&&z>18)continue;
+  let high=x>50&&rand()<.56;
+  house(x+(rand()-.5)*.65,z+(rand()-.5)*.62,2.25+rand()*.57,2.25+rand()*.49,high?'villa':'cottage',(.65+rand()*.87)*(high?15:10));
+ }
+ function body(kind,x,z,angle=0){
+  const [radius,mass,foot,height,mu]=({car:[.62,180,.96,.55,.57],tree:[.33,85,.44,.64,.46],crate:[.29,28,.24,.54,.37],wood:[.26,29,.32,.2,.31],panel:[.52,94,.9,.23,.42]})[kind];
+  bodies.push({kind,x,z,radius,mass,foot,height,mu,angle,vx:0,vz:0,spin:0,lift:0,tilt:0,root:kind==='tree',res:1.3+rand()*3.8,style:rand()});
+ }
+ for(let x of [42.35,48.7,54.3])for(let z of [2,5.4,13.7,17.4,20.5])if(rand()>.22)body('car',x+.55,z);
+ for(let x of [38.5,46.2,52,58])body('car',x,10.97,Math.PI/2);
+ for(let x of [37.25,41.42,47.2,53.5,59.3])for(let z of [1,4.38,8.48,12.27,16.45,20.95]){
+   if(rand()>.12)body('tree',x,z);
+ }
+ for(let x of [39,45,51,57])for(let z of [4.49,16.52,21.35])body('tree',x,z);
+ for(let z of [2,2.7,6,14.3,15,20.9])body('crate',36.83,z);
+ // HLL flux in a frame moving with each face. Remove the cell's equilibrium
+ // pressure from each contribution (opposing terms cancel exactly).
+ function sweep(axis,dt,next){
+  const X=axis===1,a=X?u:v,t=X?v:u;
+  dh.fill(0);du.fill(0);dv.fill(0);
+  for(let k=0;k<N;k++)c[k]=Math.sqrt(G*h[k]);
+  const rows=X?NZ:NX,cols=X?NX:NZ;
+  for(let j=0;j<rows;j++){
+   for(let i=0,r=X?j*NX:j;i<=cols;i++,r+=axis){
+    let l=r-axis,L=i>0&&!solid[l],R=i<cols&&!solid[r];
+    if(!(L&&h[l]>0||R&&h[r]>0))continue;
+    const w=X?vel[i]:0;
+    let hl=L?h[l]:h[r],hr=R?h[r]:hl,al=L?a[l]:2*w-a[r],ar=R?a[r]:2*w-al,tl=L?t[l]:t[r],tr=R?t[r]:tl;
+    let cl=L?c[l]:c[r],cr=R?c[r]:cl;
+    if(L&&R&&b[r]!==b[l]){
+     const db=b[r]-b[l];
+     if(db>0){hl=Math.max(0,hl-db);cl=Math.sqrt(G*hl)}
+     else{hr=Math.max(0,hr+db);cr=Math.sqrt(G*hr)}
+    }
+    if(hl+hr===0)continue;
+    let sl=Math.min(0,al-w-cl,ar-w-cr),sr=Math.max(0,al-w+cl,ar-w+cr);
+    let inv=1/(sr-sl),fl=sr*(al-w-sl)*hl*inv,fr=-sl*(ar-w-sr)*hr*inv;
+    const flux=L&&R?fl+fr:0,adv=fl*al+fr*ar,press=.5*G*(hl*hl-hr*hr)*inv,trans=L&&R?fl*tl+fr*tr:0;
+    if(L){dh[l]-=flux;du[l]-=adv+sl*press;dv[l]-=trans}
+    if(R){dh[r]+=flux;du[r]+=adv+sr*press;dv[r]+=trans}
+   }
+  }
+  for(let k=0;k<N;k++){
+   if(!h[k]&&!dh[k])continue;
+   let i=k%NX,width=X?dx[i]:D,vol=h[k]*width,newvol=Math.max(0,vol+dt*dh[k]);
+   h[k]=newvol/(X&&i<SHIFT?D-next/SHIFT:width);
+   if(h[k]>.0005){a[k]=(a[k]*vol+dt*du[k])/newvol;t[k]=(t[k]*vol+dt*dv[k])/newvol}
+   else a[k]=t[k]=0;
+  }
+ }
+ function hydro(dt){
+  const next=position(time+dt);
+  for(let i=0;i<SHIFT;i++)vel[i]=(next-piston)/dt*(1-i/SHIFT);
+  sweep(1,dt,next);sweep(NX,dt,next);
+  time+=dt;piston=next;mesh(piston);
+  // One-way gravity scuppers through the base of the wall.
+  for(let j=0;j<NZ;j++){
+   let k=j*NX+WALL+1,m=k-2,head=b[k]+h[k]-Math.max(b[k],b[m]+h[m]);
+   if(head<=0||!h[k])continue;
+   let q=Math.min(h[k],dt*.56*Math.min(.32,h[k])*Math.sqrt(2*G*head)/D);
+   u[m]=(u[m]*h[m]-Math.sqrt(2*G*head)*q)/(h[m]+q);
+   v[m]=(v[m]*h[m]+v[k]*q)/(h[m]+q);h[m]+=q;h[k]-=q;
+  }
+  maxC=1;
+  for(let k=0;k<N;k++)if(h[k]>.0001){
+   let s=Math.sqrt(u[k]*u[k]+v[k]*v[k]),i=k%NX;
+   let damp=1/(1+dt*(i>WALL?.008:.0016)*s/Math.max(.015,h[k]));
+   u[k]*=damp;v[k]*=damp;
+   maxC=Math.max(maxC,Math.max(Math.abs(u[k]-vel[i]),Math.abs(v[k]))+Math.sqrt(G*h[k]));
+  }
+ }
+ function cell(x,z){return clamp(Math.floor(z/D),0,NZ-1)*NX+clamp(Math.floor(x<18?(x-piston)/dx[0]:x/D),0,NX-1)}
+ function objects(dt){
+  for(let o of buildings)if(!o.failed&&o.type!=='beacon'){
+   let load=0;
+   for(let k of o.rim)load=Math.max(load,.5*h[k]*(G*h[k]+1.3*(u[k]*u[k]+v[k]*v[k])));
+   o.damage+=dt*Math.max(0,load/(3*p.res*o.limit)-1);
+   if(o.damage>.28){
+    o.failed=true;for(let k of o.cells)solid[k]=0;
+    for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)body(!i&&!j?'panel':'wood',o.x+i*.81,o.z+j*.81,rand()*Math.PI);
+   }
+  }
+  for(let n=0;n<bodies.length;n++){
+   let o=bodies[n],k=cell(o.x,o.z),hh=h[k],rx=u[k]-o.vx,rz=v[k]-o.vz,s=Math.hypot(rx,rz);
+   let draft=o.mass/(1000*o.foot),immersed=Math.min(hh,draft),drag=650*immersed*Math.sqrt(o.foot)*s;
+   if(o.root){
+    if(.5*hh*.21*(G*hh+1.5*s*s)<o.res)continue;
+    o.root=false;o.angle=Math.atan2(rx,rz);o.spin=.1;
+   }
+   if(!hh&&!o.vx&&!o.vz&&o.lift<.00001&&Math.abs(o.spin)<.0001&&o.kind!=="tree")continue;
+   o.lift=mix(o.lift,Math.max(0,hh-draft),Math.min(1,dt*10));
+   if(o.kind==='tree')o.tilt=Math.min(Math.PI*.47,o.tilt+dt*3);
+   let r=dt*drag/(o.mass+dt*drag),fr=dt*o.mu*G*(1-immersed/draft);
+   o.vx+=r*rx;o.vz+=r*rz;
+   let f=Math.max(0,1-fr/Math.max(1e-8,Math.hypot(o.vx,o.vz)));
+   o.vx*=f;o.vz*=f;
+   let curl=(v[k+1]-v[k-1]-u[k+NX]+u[k-NX])/(2*D)||0;
+   o.spin=mix(o.spin,clamp(curl*.5,-3,3),dt*3);o.angle+=o.spin*dt;
+   o.x+=o.vx*dt;o.z+=o.vz*dt;
+   for(let j=0;j<n;j++){
+    let q=bodies[j],dx=o.x-q.x,dz=o.z-q.z,R=o.radius+q.radius;
+    if(Math.abs(dx)>=R||Math.abs(dz)>=R||q.root)continue;
+    let d=Math.hypot(dx,dz)||.00001;if(d>=R)continue;
+    let a=dx/d,b=dz/d,w=q.root?1:q.mass/(q.mass+o.mass),imp=Math.max(0,-1.18*((o.vx-q.vx)*a+(o.vz-q.vz)*b));
+    o.x+=a*w*(R-d);o.z+=b*w*(R-d);o.vx+=a*w*imp;o.vz+=b*w*imp;
+    q.x-=a*(1-w)*(R-d);q.z-=b*(1-w)*(R-d);q.vx-=a*(1-w)*imp;q.vz-=b*(1-w)*imp;
+   }
+   for(let q of bodies)if(q.root){
+    let dx=o.x-q.x,dz=o.z-q.z,R=o.radius+.13,d2=dx*dx+dz*dz;
+    if(d2<R*R&&d2>0){
+     let d=Math.sqrt(d2),a=dx/d,b=dz/d,imp=Math.max(0,-1.17*(a*o.vx+b*o.vz));
+     o.vx+=a*imp;o.vz+=b*imp;o.x+=a*(R-d);o.z+=b*(R-d)
+    }
+   }
+   for(let q of buildings)if(!q.failed){
+    let dx=o.x-q.x,dz=o.z-q.z,px=q.w/2+o.radius-Math.abs(dx),pz=q.d/2+o.radius-Math.abs(dz);
+    if(px>0&&pz>0){
+     if(px<pz){o.x+=Math.sign(dx)*px;o.vx*=-.21}else{o.z+=Math.sign(dz)*pz;o.vz*=-.21}
+    }
+   }
+   let r0=o.radius;
+   if(o.z<r0||o.z>22-r0){o.z=clamp(o.z,r0,22-r0);o.vz*=-.23}
+   let minX=piston+r0;
+   if(o.x>=36&&bed(o.x,o.z)+o.lift<crest)minX=36+D+r0;
+   if(o.x<36&&o.x>36-r0&&bed(o.x,o.z)+o.lift<crest){o.x=36-r0;o.vx=-Math.abs(o.vx)*.23}
+   if(o.x<minX||o.x>60-r0){o.x=clamp(o.x,minX,60-r0);o.vx*=-.23}
+  }
+ }
+ function measure(){
+  let volume=0;area=0;peak=0;
+  for(let k=0;k<N;k++){
+   const i=k%NX;
+   volume+=h[k]*dx[i]*D;
+   if(i>WALL&&h[k]>.03){area+=D*D;reach=Math.max(reach,(i+1)*D-36-D)}
+   if(i<WALL&&h[k]>.015)peak=Math.max(peak,h[k]+b[k]-depth);
+  }
+  error=Math.abs(volume/volume0-1)*100;
+  // Fixed virtual gauges in world space, even while the mesh contracts.
+  if(probe<=33){
+   const gauge=x=>{
+    let idx=x<18?(x-piston)/dx[0]-.5:x/D-.5,i=Math.floor(idx),k=NX*33+i;
+    return mix(h[k]+b[k],h[k+1]+b[k+1],idx-i)-depth
+   };
+   const s=gauge(probe),level=Math.max(.002,p.amp*.12);
+   if(s>=level){
+    let arrival=time-TICK*clamp((s-level)/Math.max(1e-12,s-prevSignal),0,1);
+    if(lastT&&arrival>lastT)speed=(probe-lastX)/(arrival-lastT);
+    lastX=probe;lastT=arrival;probe+=3;prevSignal=probe<=33?gauge(probe):0;
+   }else prevSignal=s;
+  }
+ }
+ function tick(){
+  frame++;
+  const end=frame*TICK;
+  if(frame<=150){time=end;return}
+  while(end-time>1e-9)hydro(Math.min(end-time,.46*dx[0]/(maxC+.4)));
+  time=end;objects(TICK);measure();
+ }
+ return {h,u,v,b,edge,dx,buildings,bodies,cell,tick,position,depth,crest,get state(){return {time,piston,peak,area,reach,error,speed,frame,volume0}}};
+}
+
+
+const $=k=>document.getElementById(k);
+const base={amp:2.8,depth:5.2,wall:.35,res:1};
+const experiments={default:base,tall:{...base,wall:2},reinforced:{...base,res:3},small:{amp:.5,depth:4.3,wall:2,res:.25},rest:{...base,amp:0}};
+const expected={default:[448.22,224.67,4],tall:[420,177.89,0],reinforced:[424.11,234.89,0],small:[0,0,0],rest:[0,0,0]};
+let points=[];
+function draw(){
+ const cv=$('graph'),W=cv.clientWidth,H=cv.clientHeight,c=cv.getContext('2d'),s=devicePixelRatio;
+ cv.width=W*s;cv.height=H*s;c.scale(s,s);c.font='12px Consolas,monospace';
+ const X=t=>35+(W-57)*t/35,Y=a=>H-28-(H-40)*a/550;
+ for(let y=0;y<=500;y+=100){c.strokeStyle='#294a50';c.fillStyle='#bbced1';c.textAlign='right';c.fillText(y,27,Y(y)+4);c.beginPath();c.moveTo(35,Y(y));c.lineTo(W-22,Y(y));c.stroke()}
+ for(let x=0;x<=35;x+=W<410?10:5){c.textAlign='center';c.fillText(x+'s',X(x),H-5)}
+ if(points.length<2)return;
+ c.beginPath();for(let [t,y] of points)c.lineTo(X(t),Y(y));c.strokeStyle='#66ecda';c.lineWidth=2;c.stroke();
+ c.lineTo(X(points.at(-1)[0]),Y(0));c.lineTo(35,Y(0));c.fillStyle='#52e0c626';c.fill()
+}
+function clearBench(){
+ points=[];draw();for(let k of ['crest','area','houses'])$(k).textContent='—';
+ $('error').textContent='Maximum mass error —';$('result').textContent='Ready · 0 of 35 s';
+}
+$('case').onchange=clearBench;
+$('run').onclick=()=>{
+ const which=$('case').value,sim=facility(experiments[which]);
+ let peak=0,area=0,error=0;
+ $('case').disabled=$('run').disabled=true;
+ points=[[0,0]];
+ function step(){
+  const start=performance.now();
+  do{
+   sim.tick();const s=sim.state;
+   peak=Math.max(peak,s.peak);area=Math.max(area,s.area);error=Math.max(error,s.error);
+   if(s.frame%3===0)points.push([s.time,s.area])
+  }while(performance.now()-start<36&&sim.state.frame<1050);
+  const f=sim.buildings.filter(o=>o.failed).length;
+  $('crest').textContent=peak.toFixed(2)+' m';$('area').textContent=area.toFixed(1)+' m²';$('houses').textContent=f+' / 15';
+  $('error').textContent='Maximum mass error '+error.toExponential(2)+'%';draw();
+  if(sim.state.frame<1050){$('result').textContent='Running · '+sim.state.time.toFixed(1)+' of 35 s';requestAnimationFrame(step)}
+  else{
+   const [a,b,n]=expected[which],ok=Math.abs(area-a)<.1&&Math.abs(sim.state.area-b)<.1&&f===n&&error<1e-7&&(which!=='rest'||peak<1e-9);
+   $('result').textContent=ok?'35 s · Matches reference':'35 s · Check differences';
+   $('case').disabled=$('run').disabled=false
+  }
+ }
+ requestAnimationFrame(step)
+};
+addEventListener('resize',draw);draw();
+</script></body></html>
