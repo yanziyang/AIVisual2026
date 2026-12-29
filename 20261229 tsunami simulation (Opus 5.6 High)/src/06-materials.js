@@ -17,6 +17,7 @@ vec2 tankUV(vec3 p){ float X = p.x + ${(LX / 2).toFixed(1)}; if (X < ${XSTRETCH.
 bool inTank(vec3 p){ return p.x > ${(-LX / 2).toFixed(1)} + uPad && p.x < ${(LX / 2).toFixed(1)} && abs(p.z) < ${(WY / 2 + .001).toFixed(3)} && p.y > -.02; }
 vec3 labSun(vec3 p){                                        // direct sunlight that reaches p: window pattern, water above it, caustics
   vec3 L = vec3(sunMask(p)); if (inTank(p)) { vec2 uv = tankUV(p); vec4 s = texture2D(uS0, uv); float d = s.x + uH0 - p.y; if (s.y > .002 && d > 0.) { float c = texture2D(uCaus, uv).r; L *= mix(1., c, smoothstep(0., .12, d)) * exp(-(SIG * .55 + s.w * vec3(6., 9., 13.)) * d * 1.2); } } return L; }
+float labSub(vec3 p){ if (!inTank(p)) return 0.; vec4 s = texture2D(uS0, tankUV(p)); return smoothstep(.0, .006, s.x + uH0 - p.y) * step(.001, s.y); }
 float labWet(vec3 p){ if (!inTank(p)) return 0.; vec2 uv = tankUV(p); vec4 w = texture2D(uS2, uv); return w.x * smoothstep(.012, -.004, p.y - max(w.y, texture2D(uS0, uv).x + uH0)); }
 `;
 { // the additions go into the standard shaders of Three.js, active only for materials that define LAB
@@ -28,7 +29,8 @@ float labWet(vec3 p){ if (!inTank(p)) return 0.; vec2 uv = tankUV(p); vec4 w = t
   C.lights_pars_begin = '#ifdef LAB\n' + LIGHTLIB + '\n#endif\n' + C.lights_pars_begin;
   must('lights_fragment_begin', 'getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );\n#if defined( LAB ) && UNROLLED_LOOP_INDEX == 0\ndirectLight.color *= labSun(vWPos);\n#endif\n');
   C.color_fragment += '\n#ifdef LAB\nfloat labW = labWet(vWPos); diffuseColor.rgb *= mix(vec3(1.), vec3(.60, .56, .52), labW);\n#endif\n';
-  C.roughnessmap_fragment += '\n#ifdef LAB\nroughnessFactor *= mix(1., .38, labW);\n#endif\n';
+  C.roughnessmap_fragment += '\n#ifdef LAB\nroughnessFactor = mix(roughnessFactor * mix(1., .5, labW), 1., labSub(vWPos));\n#endif\n';
+  C.lights_physical_fragment += '\n#ifdef LAB\nmaterial.specularColor *= 1. - .92 * labSub(vWPos);   // no air interface under water, so hardly any highlight\n#endif\n';
 }
 const CUT = { planes: null };                               // the section view clips only the tank and what is in it
 function labMat(o = {}, def = {}) { const m = new T3.MeshStandardMaterial({ roughness: .7, metalness: 0, envMapIntensity: 1, ...o }); m.defines = { ...m.defines, LAB: 1, ...def }; m.onBeforeCompile = s => { for (const k in U) s.uniforms[k] = U[k]; }; m.customProgramCacheKey = () => 'lab' + JSON.stringify(def); return m; }

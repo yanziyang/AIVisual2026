@@ -65,13 +65,14 @@
   <h3>What is approximated</h3>
   <ul>
     <li>Water is a single layer. A plunging lip, trapped air and vertical eddies cannot form. Breaking waves appear as steep moving fronts that lose energy as a real bore does.</li>
-    <li>Turbulence is only what the grid resolves: eddies in plan of about 10 cm and larger, with numerical damping below that.</li>
+    <li>Turbulence is only what the grid resolves: eddies in plan of about 12 cm and larger, with numerical damping below that.</li>
     <li>Bed friction uses Manning's formula. Surface tension and viscosity are left out, so scale effects of a real 1 : 50 model are too.</li>
     <li>Loose objects see the water as it was 25 ms earlier in simulated time. This fixed delay lets the graphics chip and the processor work in parallel and keeps runs repeatable.</li>
     <li>Building capacities are plausible scaled values by construction type, not measurements. Failure is complete, without partial damage.</li>
     <li>Objects collide as boxes. Drag coefficients are constants. Pieces of concrete buildings are not modelled, so a failed one simply drops to rubble.</li>
     <li>Foam, sediment and spray are carried by the computed flow but do not act back on it. The water is dyed turquoise. Ripples smaller than the grid are added in the picture only.</li>
-    <li>Street lamps and paving are scenery.</li>
+    <li>Where water shoots up in a jet only a few cells wide, the picture draws it lower than computed and shows the rest as spray. The measurements use the computed level.</li>
+    <li>Street lamps and paving are scenery. Picture sharpness adapts to the speed of the graphics chip; the simulation never does.</li>
   </ul>
   <h3>Repeatability</h3>
   <p>The time step is fixed, random numbers are seeded and the coupling order never changes. The same settings give the same run, bit for bit, on the same graphics chip and driver. The state code below comes from the whole water field and all bodies; compare it between runs at the same time.</p>
