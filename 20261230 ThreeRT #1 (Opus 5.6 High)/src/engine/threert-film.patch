@@ -1,0 +1,140 @@
+diff --git a/renderer/shaders/kernel/geometry_surface.wgsl b/renderer/shaders/kernel/geometry_surface.wgsl
+index fcfbea5..5cc1ca0 100644
+--- a/renderer/shaders/kernel/geometry_surface.wgsl
++++ b/renderer/shaders/kernel/geometry_surface.wgsl
+@@ -490,6 +490,8 @@ struct Surface {
+     thin: bool,
+     coat: f32,
+     coat_rough: f32,
++    // A thin leaf: how much of the diffuse light goes through it, of what it reflects (0: none).
++    leaf: f32,
+ };
+ 
+ fn srgb_to_linear(c: vec3<f32>) -> vec3<f32> {
+@@ -1012,6 +1014,8 @@ fn surface(o: vec3<f32>, d: vec3<f32>, h: Hit, width: f32) -> Surface {
+         s.ior = max(m.layer.y, 1.0001);
+         s.thin = (m.tex1.z & MAT_THIN_WALLED) != 0;
+     }
++    // Thin-walled without being glass: a leaf (`leaf_side`). Its ior above 1 is the share that goes through.
++    if ((m.tex1.z & MAT_THIN_WALLED) != 0 && m.layer.x <= 0.0) { s.leaf = max(m.layer.y - 1.0, 0.0); }
+     // After a non-mirror scattering bounce, bound secondary opaque non-delta microfacet lobes away from mirror
+     // sharpness so glossy-after-rough bounces do not produce isolated 1-spp spikes (leaving transmissive glass and
+     // pure delta mirrors intact).
+diff --git a/renderer/shaders/live/post_optics.wgsl b/renderer/shaders/live/post_optics.wgsl
+index 3204107..1cdc725 100644
+--- a/renderer/shaders/live/post_optics.wgsl
++++ b/renderer/shaders/live/post_optics.wgsl
+@@ -44,7 +44,7 @@ fn lum_down(@builtin(global_invocation_id) gid: vec3<u32>, @builtin(local_invoca
+         workgroupBarrier();
+     }
+     let in_bounds = gid.x < qw() && gid.y < qh();
+-    if (!in_bounds && !auto_ae) { return; }
++    // (No early return for the pixels outside: a browser holds the barrier below to uniform control flow.)
+     if (in_bounds) {
+         let e = metering_exposure();
+         var glow = vec3<f32>(0.0);
+diff --git a/renderer/shaders/pathtrace.wgsl b/renderer/shaders/pathtrace.wgsl
+index 8f537ae..0fbcfa7 100644
+--- a/renderer/shaders/pathtrace.wgsl
++++ b/renderer/shaders/pathtrace.wgsl
+@@ -1053,7 +1053,7 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
+             break;
+         }
+         let width = cone_w + cone_a * hit.t;
+-        let s = surface(o, d, hit, width);
++        var s = surface(o, d, hit, width);
+         if (depth == 0u) {
+             // (Behind mirrors: where the pixel sees it, the whole way along the camera ray, its normal turned.)
+             first_t = way + hit.t;
+@@ -1074,6 +1074,17 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
+             rough0 = s.roughness;
+         }
+         if (depth == 1u && spec_lobe) { spec_t = hit.t; }
++        // A leaf: half of the samples see the side the light comes through from (diffuse transmission: the other
++        // hemisphere, tinted by the way through the leaf), the other half the side it is looked at from.
++        if (s.leaf > 0.0) {
++            if (rng1(rng_sub(rng_dim(D_RR), 0x77u)) < 0.5) {
++                s.n = -s.n;
++                s.ng = -s.ng;
++                s.specular = 0.0;
++                s.base = s.leaf * pow(max(s.base, vec3<f32>(0.0)), vec3<f32>(0.80, 0.72, 1.15));
++            }
++            thr *= 2.0;
++        }
+         // Emission (one-sided for rect light cards)
+         if (any(s.emissive > vec3<f32>(0.0)) && (s.front || !s.card)) {
+             var wgt = 1.0;
+@@ -1251,7 +1262,7 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
+         // Live: the deterministic direct light leaves the radiance (and its specular part the specular) for a signal of
+         // its own, written here so nothing more stays live through the path. It carries the transmittance to the camera
+         // (fog, media) as the radiance did: left out, the diffuse signal's clamp at 0 dropped the attenuation.
+-        if (LIVE && depth == 0u && direct_len() >= P.size.x * P.size.y && !non_finite(dl_det) && !non_finite(dl_det_spec)) {
++        if (LIVE && depth == 0u && s.leaf <= 0.0 && direct_len() >= P.size.x * P.size.y && !non_finite(dl_det) && !non_finite(dl_det_spec)) {
+             radiance -= thr * dl_det;
+             dl_spec = max(dl_spec - dl_det_spec, vec3<f32>(0.0));
+             let w_tag = select(dl_sun_tag, select(f32(lt_fb), f32(LT_NONE) + dl_sun_tag, lt_fb == LT_NONE), has(F_LISTS));
+diff --git a/renderer/src/gpu/mod.rs b/renderer/src/gpu/mod.rs
+index ca90866..f1c63b9 100644
+--- a/renderer/src/gpu/mod.rs
++++ b/renderer/src/gpu/mod.rs
+@@ -1514,7 +1514,11 @@ impl Gpu {
+         // and under software traversal where such a mesh is a unit.
+         let skin = (!scene.retained.skinned.is_empty() && (accel.is_some() || scene.units.is_some())).then(|| self.skin_pass(scene, &b_vertices, scene.units.is_some().then_some((&words.buffer, &bg_parts.leaves))));
+         self.queue.submit([]);
+-        self.device.poll(wgpu::PollType::wait_indefinitely())?;
++        // (In a browser nothing can wait for the GPU: wgpu says `CantWait`, and the queue keeps the order by itself.)
++        let waited = self.device.poll(wgpu::PollType::wait_indefinitely());
++        if !cfg!(target_arch = "wasm32") {
++            waited?;
++        }
+         timings.push(("upload_ms".into(), t0.elapsed().as_secs_f64() * 1000.0));
+         // (The scene's own pipelines, made above: particles, grid programs.)
+         self.save_pipeline_cache();
+diff --git a/renderer/web/src/lib.rs b/renderer/web/src/lib.rs
+index 6ff6bee..a12a13c 100644
+--- a/renderer/web/src/lib.rs
++++ b/renderer/web/src/lib.rs
+@@ -57,6 +57,8 @@ struct View {
+ }
+ 
+ thread_local! {
++    /// Film rendering: samples a pixel gets each frame (`setTrace`).
++    static SPP: std::cell::Cell<u32> = const { std::cell::Cell::new(1) };
+     static ENGINE: RefCell<Engine> = RefCell::default();
+     static VIEW: RefCell<Option<View>> = const { RefCell::new(None) };
+ }
+@@ -536,6 +538,25 @@ pub fn set_lockstep(on: bool) -> Result<(), JsValue> {
+     })
+ }
+ 
++/// Film rendering: samples per pixel and frame, and the bounces of a path.
++#[wasm_bindgen(js_name = setTrace)]
++pub fn set_trace(spp: u32, bounces: u32) -> Result<(), JsValue> {
++    SPP.with(|s| s.set(spp.clamp(1, 64)));
++    view(|v| {
++        v.core.bounces = bounces.clamp(1, 16);
++        Ok(())
++    })
++}
++
++/// Film rendering: what the view shows (0: the picture; the others are its buffers, live.wgsl's view modes).
++#[wasm_bindgen(js_name = setViewMode)]
++pub fn set_view_mode(mode: u32) -> Result<(), JsValue> {
++    view(|v| {
++        v.core.view_mode = mode;
++        Ok(())
++    })
++}
++
+ /// A frame begins, `dt` seconds after the last (`GameSession::frame` up to the frame script): the scene's time, wind
+ /// sway. True if the page is to run the node host's `frame` now (script.rs `ScriptHost::frames`: a frame script,
+ /// world handlers, or a physics world whose events are delivered once a frame).
+@@ -578,7 +599,7 @@ pub fn frame_end(dt: f32) -> Result<String, JsValue> {
+         };
+         let target = tex.texture.create_view(&Default::default());
+         let (blit, bg) = (&v.blit, &v.blit_bg);
+-        v.core.render(1, |e, _| {
++        v.core.render(SPP.with(|s| s.get()), |e, _| {
+             let mut rp = e.begin_render_pass(&wgpu::RenderPassDescriptor {
+                 label: Some("blit"),
+                 color_attachments: &[Some(wgpu::RenderPassColorAttachment { view: &target, depth_slice: None, resolve_target: None, ops: wgpu::Operations { load: wgpu::LoadOp::Clear(wgpu::Color::BLACK), store: wgpu::StoreOp::Store } })],

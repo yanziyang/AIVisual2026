@@ -1,0 +1,9 @@
+{ "title": "First Light, Last Light", "fps": 24,
+  "order": [
+    {"shot": "wood", "seconds": 6},
+    {"shot": "stream", "seconds": 6},
+    {"shot": "meadow", "seconds": 7.5},
+    {"shot": "elk", "seconds": 4.5},
+    {"shot": "dusk", "seconds": 6},
+    {"shot": "night", "seconds": 9} ],
+  "finish": "[in]noise=c0s=5:c0f=t+u,setsar=1[v];movie=filename='{work}/title.png':loop=0,setpts=N/24/TB,format=rgba,fade=t=in:st=33.4:d=1.8:alpha=1[t];[v][t]overlay=shortest=1:format=yuv444,fade=t=in:st=0:d=0.7,fade=t=out:st={out}:d=1.25,format=yuv420p[out]" }

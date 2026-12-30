@@ -1,0 +1,82 @@
+<header><img alt="Night at the lake: a log cabin with lit windows under an aurora, an elk in the grass" src="{{img:hero:1800}}"><div class="in"><h1>First Light, Last Light</h1><p>One day in a valley, thirty-nine seconds long. The scenes are plain three.js; ThreeRT traces the light in them.</p></div></header>
+<main>
+<div class="facts"><div><b>39 s</b><span>936 frames, 1920 × 1080, 24 per second</span></div><div><b>9–15 million</b><span>triangles in each scene, as the engine counts them</span></div><div><b>2–4</b><span>light paths per traced pixel in each frame, then denoised over time</span></div><div><b>Intel Iris Xe</b><span>a laptop chip with no ray-tracing hardware</span></div></div>
+<h2>The film, shot by shot</h2>
+<p>It follows the reference clip’s walk, from the wood to the stream, the meadow, the elk and the cabin at night, but as an edited film: six set-ups cut to music, each lit for one idea.</p>
+<div class="cut" role="group" aria-label="Shots"><button type="button" style="--s:6.0" aria-pressed="true" aria-label="The wood"><img alt="" src="{{img:wood-a:360}}"></button><button type="button" style="--s:6.0" aria-pressed="false" aria-label="The stream"><img alt="" src="{{img:stream-a:360}}"></button><button type="button" style="--s:7.5" aria-pressed="false" aria-label="The meadow"><img alt="" src="{{img:meadow-a:360}}"></button><button type="button" style="--s:4.5" aria-pressed="false" aria-label="Eye to eye"><img alt="" src="{{img:elk-a:360}}"></button><button type="button" style="--s:6.0" aria-pressed="false" aria-label="A day ends"><img alt="" src="{{img:dusk-a:360}}"></button><button type="button" style="--s:9.0" aria-pressed="false" aria-label="Somebody is at home"><img alt="" src="{{img:night-a:360}}"></button></div>
+<section class="shot on" id="shot0"><figure><img alt="The wood" src="{{img:wood-a:1500}}"></figure><h3>1. The wood, 6 s</h3><p>The camera leaves the shadow of a trunk and the morning opens up. Ferns, nettles and sorrel stand against the sun, so their light comes <em>through</em> the leaves. A lane without trees points at the sun, otherwise the forest would swallow it.</p></section>
+<section class="shot" id="shot1"><figure><img alt="The stream" src="{{img:stream-a:1500}}"></figure><h3>2. The stream, 6 s</h3><p>Low over moving water. The pebbles are seen through the surface, the surface mirrors the bright gap between the trees, and stones above the waterline are drier and rougher than those below.</p></section>
+<section class="shot" id="shot2"><figure><img alt="The meadow" src="{{img:meadow-a:1500}}"></figure><h3>3. The meadow, 7.5 s</h3><p>Out of the trees with the first downbeat of the full strings. Waves of wind cross the grass, geese cross the sun, and the elk lifts its head.</p></section>
+<section class="shot" id="shot3"><figure><img alt="Eye to eye" src="{{img:elk-a:1500}}"></figure><h3>4. Eye to eye, 4.5 s</h3><p>A 24-degree lens at f/1.8. The elk turns to the camera until the sun stands between its antlers. Each strand of the mane is a small blade that lets some light through.</p></section>
+<section class="shot" id="shot4"><figure><img alt="A day ends" src="{{img:dusk-a:1500}}"></figure><h3>5. A day ends, 6 s</h3><p>A time-lapse: the sun sinks behind the ridge, the sky runs from gold through purple to deep blue, the lamps in the cabin come on, and stars and aurora fade in. Exposure rises about fifty times on the way.</p></section>
+<section class="shot" id="shot5"><figure><img alt="Somebody is at home" src="{{img:night-a:1500}}"></figure><h3>6. Somebody is at home, 9 s</h3><p>Aurora, faint moonlight, three lamps, sixty fireflies and one falling star. All of them light the scene. The camera rises and leaves the elk looking at the window.</p></section>
+<h2>How one frame is made</h2>
+<p>ThreeRT has two renderers. The one in the reference clip adds hardware ray tracing to a raster picture. This laptop has an Intel Iris Xe chip without ray-tracing hardware, so the film uses the other one: ThreeRT’s path tracer, which can walk its own tree of boxes in a compute shader and therefore runs on any WebGPU device.</p>
+<style>.steps{counter-reset:s;list-style:none;padding:0;margin:26px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}.steps li{counter-increment:s;background:var(--panel);padding:16px 18px}.steps b{display:block;font-weight:600;color:var(--ink);margin-bottom:4px}.steps b:before{content:counter(s) "  ";color:var(--gold)}.steps span{color:var(--dim);font-size:15px;line-height:1.45;display:block}</style>
+<ol class="steps">
+<li><b>Pose the scene</b><span>Plain three.js: the camera moves, wind leans the tufts of grass, bones move the elk and each of its hairs.</span></li>
+<li><b>Hand it over</b><span><code>PathTracedRenderer</code> from <code>@threert/three/path</code> compares the scene with the last frame and sends the engine only what changed.</span></li>
+<li><b>Rebuild the trees of boxes</b><span>The engine, compiled from Rust to WebAssembly, brings the search trees of what moved up to date. Copies of a tree or fern share one.</span></li>
+<li><b>Trace at full size</b><span>One camera ray for each of the 2 million output pixels: surface, colour, normal and direct sun.</span></li>
+<li><b>Trace the light</b><span>Paths at half resolution find sky light, bounced light, lamps, reflections and light through leaves. The sun’s shafts are marched through the mist.</span></li>
+<li><b>Denoise</b><span>ThreeRT’s own filter averages the light over time and over neighbours on the same surface, then lays it on the full-size picture.</span></li>
+<li><b>Lens and film</b><span>Depth of field, motion blur from true motion, bloom, vignette, then a filmic tone curve.</span></li>
+<li><b>Keep it</b><span>A last pass smooths stepped outlines on things that move. The page then posts the pixels to Node, which feeds them to ffmpeg. The clock only moves on when a frame is done.</span></li>
+</ol>
+<h2>What had to change in the engine</h2>
+<p>The film runs on ThreeRT at commit <code>51b5774</code> with a small patch, kept in <code>src/engine/threert-film.patch</code>. Two of the changes are repairs without which the browser build shows a black picture on this machine; the others are for film work.</p>
+<div class="wide"><table><tr><th>Where</th><th>What</th><th>Why</th></tr>
+<tr><td><code>live/post_optics.wgsl</code></td><td>One early <code>return</code> removed before a <code>workgroupBarrier</code></td><td>Chrome refuses a shader that may skip a barrier. Without this the denoiser never starts.</td></tr>
+<tr><td><code>src/gpu/mod.rs</code></td><td>In a browser, uploading no longer waits for the GPU</td><td>A web page is not allowed to wait, so the engine stopped with an error.</td></tr>
+<tr><td><code>pathtrace.wgsl</code>, <code>geometry_surface.wgsl</code></td><td>Leaves that let light through</td><td>New. A thin surface can now glow with the light behind it. The wood and the grass depend on it.</td></tr>
+<tr><td><code>web/src/lib.rs</code></td><td><code>setTrace(samples, bounces)</code></td><td>New. A game gives each frame one sample per pixel; a film can afford more.</td></tr></table></div>
+<h3>Light through a leaf</h3>
+<p>A leaf reflects some light and lets nearly as much pass, tinted by the way through. In the patch each sample picks one side of the leaf at random. If it picks the far side, the surface normal is turned round and the colour shifts towards yellow-green:</p>
+<pre><code>if (s.leaf &gt; 0.0) {
+    if (random &lt; 0.5) {            <i>// look at the light that comes through</i>
+        s.n = -s.n;  s.ng = -s.ng;
+        s.specular = 0.0;
+        s.base = s.leaf * pow(s.base, vec3(0.80, 0.72, 1.15));
+    }
+    thr *= 2.0;                    <i>// each side gets half of the samples</i>
+}</code></pre>
+<figure><div class="cmp"><img alt="The wood with leaves that block light: ferns are dull and dark" src="{{img:wood-noleaf:1500}}"><img alt="The wood with light passing through the leaves: ferns glow green" src="{{img:wood-leaf:1500}}"><b class="l">Leaves block light</b><b class="r">Light goes through</b><input type="range" min="0" max="100" value="50" aria-label="Compare leaves that block light with leaves that let it through"></div><figcaption>The same frame with and without the change. Drag to compare.</figcaption></figure>
+<h2>What the rays add</h2>
+<p>Every scene is an ordinary three.js scene, so three.js can draw it by itself. On the left is its standard renderer with the same sun, sky, materials and camera, but without shadow maps, fog or baked light. Water and ground use shader code that only ThreeRT runs, so three.js shows them in a plain colour. On the right is ThreeRT.</p>
+<figure><div class="cmp"><img alt="The meadow drawn by the standard three.js renderer" src="{{img:meadow-raster:1500}}"><img alt="The meadow path traced by ThreeRT" src="{{img:meadow-traced:1500}}"><b class="l">three.js</b><b class="r">ThreeRT</b><input type="range" min="0" max="100" value="50" aria-label="Compare three.js and ThreeRT, meadow"></div><figcaption>Meadow: shadows in the grass, light through the blades, haze that the sun shines into.</figcaption></figure>
+<figure><div class="cmp"><img alt="The cabin at night drawn by the standard three.js renderer: the lamps light nothing" src="{{img:night-raster:1500}}"><img alt="The cabin at night path traced by ThreeRT: the lamps light the rooms and the porch" src="{{img:night-traced:1500}}"><b class="l">three.js</b><b class="r">ThreeRT</b><input type="range" min="0" max="100" value="50" aria-label="Compare three.js and ThreeRT, night"></div><figcaption>Night: the cabin has no light sources apart from small glowing spheres inside its lamps. In the path tracer a glowing surface is a light, so the rooms are lit by the lamps and the windows by the rooms.</figcaption></figure>
+<h2>The things in the valley</h2>
+<div class="two"><div><h3>Trees and grass</h3><p>Firs and aspens are grown from seeds in <code>plants.js</code>: trunk, whorls of branches, twigs as cut-out pictures. Grass is real blades, about 280 to a tuft, tufts repeated as instances.</p></div>
+<div><h3>Wind</h3><p>At first the wind bent the shared grass meshes. The engine then built the whole scene again for each frame, 3 to 5 seconds every time. Now each tuft leans through its own matrix and the waves run across the meadow. The same step takes a few milliseconds.</p></div>
+<div><h3>The elk</h3><p>A small animated model with its mesh refined twice, plus 62,000 body hairs and 18,600 on the head for the close-up. Every hair hangs on the same bones as the skin below it.</p></div>
+<div><h3>The stream</h3><p>5,200 pebbles under a sheet of water whose ripples are a shader function that the engine runs at every ray hit. Bright caustic patterns on the stones are drawn by a function as well, not traced.</p></div>
+<div><h3>The sky</h3><p>A picture painted in code (<code>sky.js</code>): sun glow, two layers of cloud, aurora. It is the light source of the open air as well as the backdrop. At dusk and at night it is painted again for every frame.</p></div>
+<div><h3>The cabin</h3><p>Logs, boards, shingles and window glass around a real room with lamps in it. Nothing on its windows is painted light.</p></div></div>
+<h2>Sound</h2>
+<p>The music is synthesised in <code>src/sound.py</code>: a small string section (six detuned players to a note, each with their own vibrato), a piano, a celesta and low swells, at 80 beats a minute. A bar is three seconds long, and the cuts sit on the beat. Birds, water, wind, crickets, the elk’s bugle and the loon are field recordings.</p>
+<h2>Numbers</h2>
+<div class="wide"><table><tr><th>Shot</th><th>Frames</th><th>Triangles</th><th>Paths per traced pixel and frame</th><th>Bounces</th></tr>
+<tr><td>The wood</td><td class="n">144</td><td class="n">8.9 M</td><td class="n">2</td><td class="n">3</td></tr>
+<tr><td>The stream</td><td class="n">144</td><td class="n">9.6 M</td><td class="n">2</td><td class="n">3</td></tr>
+<tr><td>The meadow</td><td class="n">180</td><td class="n">14.7 M</td><td class="n">2</td><td class="n">3</td></tr>
+<tr><td>Eye to eye</td><td class="n">108</td><td class="n">13.0 M</td><td class="n">3</td><td class="n">3</td></tr>
+<tr><td>A day ends</td><td class="n">144</td><td class="n">13.8 M</td><td class="n">2</td><td class="n">2</td></tr>
+<tr><td>Somebody is at home</td><td class="n">216</td><td class="n">13.8 M</td><td class="n">4</td><td class="n">4</td></tr></table></div>
+<p>A finished frame took between about 1 and 8 seconds. The slow ones were rendered while another program was using most of the graphics chip. Compiling the engine’s main shader took five to ten minutes the first time; after that the browser kept it.</p>
+<h2>What is not perfect</h2>
+<ul>
+<li><strong>It is not real time.</strong> The engine is made for real-time use on graphics cards with ray-tracing hardware. Here it runs in software in a browser, frame by frame.</li>
+<li><strong>Indirect light is traced at half resolution</strong> and scaled up along the full-size surfaces. Fine leaves in motion lose some contrast from this.</li>
+<li><strong>Only a few paths per pixel.</strong> The denoiser does a lot of the work. In fast-moving places, such as glitter on the stream, some shimmer is left.</li>
+<li><strong>Caustics are drawn, not traced.</strong> The bright net on the stream bed is a moving pattern.</li>
+<li><strong>The elk’s antlers and face</strong> come from a model with moderate detail; the coat hides that on the body but not on the head.</li>
+</ul>
+<footer><h2>Credits</h2><ul>
+<li>Engine: <a href="https://github.com/meshy-dev/ThreeRT">ThreeRT</a> by Meshy, and <a href="https://threejs.org">three.js</a>, both MIT.</li>
+<li>The idea and the set of assets come from ThreeRT’s own demo, <a href="https://github.com/threert/DeerRT">DeerRT</a> (MIT), the source of the clip in the reference post. The scenes, camera work, light, elk coat, cabin, water, sky and music of this film are new.</li>
+<li>Models and textures: <a href="https://polyhaven.com">Poly Haven</a>, CC0.</li>
+<li>“Realistic Animated Elk 3D Model” by <a href="https://sketchfab.com/WildMesh_3D">WildMesh 3D</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Changed: mesh refined, fur added, tones altered.</li>
+<li>Aspen twigs and birch bark: <a href="https://github.com/dgreenheck/ez-tree">ez-tree</a>, MIT.</li>
+<li>Birds, wind, stream, elk and loon: Yellowstone sound library, National Park Service, public domain. Crickets: Wolfgang_ and Ted Kerr, OpenGameArt, CC0.</li>
+</ul></footer>
+</main>
