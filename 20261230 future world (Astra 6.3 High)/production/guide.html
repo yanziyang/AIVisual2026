@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Night Ascent — Inside the film</title>
+<style>
+:root{color-scheme:dark;--bg:#080d11;--ink:#f6f3eb;--dim:#aab6bf;--a:#ff7954;--line:#ffffff24;--cyan:#93deea;--max:1410px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:15px}body{background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;margin:0;line-height:1.55}a,button{color:inherit;text-decoration:none}button,input{font:inherit;cursor:pointer}button{background:none;border:0;padding:0}button:focus-visible,a:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--cyan);outline-offset:4px}button:hover,a:hover{color:var(--a)}p,h1,h2,h3,figure{margin:0}p{max-width:65ch;color:var(--dim);font-size:clamp(16px,1.25vw,19px)}h2{font-size:clamp(35px,4.2vw,68px);letter-spacing:-.056em;font-weight:500;line-height:1.03;text-wrap:balance}h3{font-weight:500;font-size:clamp(22px,2vw,30px);line-height:1.18;letter-spacing:-.036em;margin-bottom:14px}img,video,canvas{display:block;width:100%}small,.label,figcaption,nav,.control,.chapter,.readout{font:12px/1.4 Consolas,'Courier New',monospace;text-transform:uppercase;letter-spacing:.105em}.wrap{max-width:var(--max);width:89%;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;min-height:74px}nav{display:flex;gap:clamp(12px,3vw,42px);color:var(--dim)}.brand{display:flex;gap:12px;align-items:center}.mark{display:inline-block;transform:skew(-30deg);border-left:4px solid var(--a);border-right:9px double var(--a);width:18px;height:17px}
+#screen{isolation:isolate;position:relative;overflow:hidden;aspect-ratio:16/8.65;display:flex;align-items:center;max-width:2100px;margin:auto;background:#0a1015}#screen>img,video,.shade{position:absolute;inset:0;height:100%;object-fit:cover}.shade{background:linear-gradient(90deg,#04090fef 0%,#060b13b3 31%,#06091400 69%),linear-gradient(0deg,#050b1199,transparent 28%)}.intro{position:relative;z-index:2}.intro .label,.num{color:var(--a)}h1{font-size:clamp(70px,9.25vw,177px);font-weight:800;line-height:.835;letter-spacing:-.078em;margin:.22em 0 .27em -.049em}.intro p{color:#ebeced;font-size:clamp(15px,1.42vw,24px);max-width:30ch;line-height:1.35}.watch{padding:13px 22px;background:var(--ink);color:#070f14;border-radius:30px;display:inline-flex;align-items:center;gap:17px;margin-top:clamp(14px,2.3vw,37px);font-weight:bold;font-size:14px}.watch:hover{color:black;background:var(--a)}.play{width:0;height:0;border:6px solid transparent;border-left:10px solid currentColor;border-right:0}.stamp{position:absolute;right:5.5%;bottom:6%;text-align:right;text-shadow:1px 1px 3px black}video{object-fit:contain;visibility:hidden;background:#000;z-index:4}#screen.on{aspect-ratio:16/9}#screen.on video{visibility:visible}#screen.on .intro{visibility:hidden}
+.info{display:flex;align-items:center;justify-content:space-between;padding:20px 0;color:var(--dim);border-bottom:1px solid var(--line);gap:16px;flex-wrap:wrap}.num{margin-bottom:20px;display:block}.info strong{font-weight:500;color:var(--ink)}.section{padding:clamp(55px,8vw,118px) 0;border-bottom:1px solid var(--line)}.row{display:grid;grid-template-columns:1fr 1fr;gap:7%;align-items:end;margin-bottom:40px}.row>p{padding-bottom:3px}.chapters{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 14px}.chapter{position:relative;text-align:left;letter-spacing:.04em}.chapter img{aspect-ratio:16/9;object-fit:cover;margin-bottom:11px;transition:filter .25s}.chapter span{color:var(--a);margin-right:9px}.chapter:hover img{filter:brightness(1.2)}.chapter[aria-current=true] img{outline:2px solid var(--a);outline-offset:2px}.caption,figcaption{margin-top:12px;color:var(--dim);font-size:12px;letter-spacing:.06em}.tools{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:13px}.control{display:flex;gap:18px;align-items:center;letter-spacing:.04em;color:var(--dim);flex-wrap:wrap}.control button{text-transform:inherit;border-bottom:2px solid transparent;padding:7px 0}.control button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--a)}#studio{background:radial-gradient(ellipse at 50% 55%,#293c46,#0f181f 62%,#0b1217);position:relative;aspect-ratio:2.25;overflow:hidden;border:1px solid var(--line)}canvas{position:absolute;inset:0;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}#studio img{height:100%;object-fit:cover}.loaded img{visibility:hidden}input{accent-color:var(--a)}.readout{position:absolute;top:6%;left:3%;color:var(--dim);pointer-events:none}
+.notes{margin-top:38px;display:grid;grid-template-columns:repeat(3,1fr);gap:5%}.notes p{font-size:16px}.compare{position:relative;--x:44%;overflow:hidden}.compare .cover{position:absolute;top:0;left:0;clip-path:inset(0 calc(100% - var(--x)) 0 0)}.compare input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}.compare:focus-within{outline:2px solid var(--cyan)}.bar{position:absolute;left:var(--x);top:0;height:100%;width:2px;background:white;pointer-events:none}.bar::after{content:'‹   ›';font-size:26px;color:#08131b;display:grid;place-items:center;position:absolute;height:46px;width:46px;top:50%;background:white;border-radius:50%;transform:translate(-50%,-50%)}.key{position:absolute;top:15px;left:15px;background:#08131be3;color:white;padding:6px 11px}.key.right{left:auto;right:15px}
+table{width:100%;border-collapse:collapse;text-align:left;margin:24px 0}td,th{border-bottom:1px solid var(--line);padding:14px 5px}th{font-weight:normal;color:var(--dim)}td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}td:first-child{font-family:Consolas,monospace;color:var(--cyan)}details{border-bottom:1px solid var(--line);padding:21px 0}summary{font-size:20px;cursor:pointer}details p{margin:15px 0}pre{font-size:clamp(12px,1.1vw,16px);overflow:auto;background:#111c23;color:var(--cyan);padding:22px}footer{padding:48px 0 65px;display:flex;gap:28px;align-items:center;justify-content:space-between}footer p{font-size:14px}footer a{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:740px){header{min-height:57px}.label,nav,.chapter,.control{font-size:10px}nav a:first-child,.stamp{display:none}.wrap{width:90%}#screen{aspect-ratio:1.08}#screen>img{object-position:62% 50%}.shade{background:linear-gradient(90deg,#04090fbe,transparent 86%),linear-gradient(0deg,#05081099,transparent 60%)}h1{font-size:clamp(48px,13.4vw,92px)}.intro p{font-size:14px;max-width:24ch}.watch{padding:11px 17px;font-size:13px}.row,.notes{grid-template-columns:1fr;gap:24px}.chapters{grid-template-columns:1fr 1fr}.row{margin-bottom:24px}.info{gap:9px 13px}#studio{aspect-ratio:1.34}#zoom{width:90px}.readout{font-size:10px}.key{font-size:9px}.bar::after{height:32px;width:32px;font-size:19px}td,th{font-size:12px}footer{align-items:start;flex-direction:column}h3{margin-bottom:8px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style></head><body id="top">
+<header class="wrap"><a href="#top" class="brand label"><i class="mark"></i>Future World</a><nav><a href="#sequence">Sequence</a><a href="#vehicle">Vehicle</a><a href="#light">Light</a><a href="#render">Render</a></nav></header>
+<main>
+<section id="screen" aria-label="Film player"><img src="@light24@" alt="A flying coupe banks above a rain-slick elevated road lined with neon signs"><div class="shade"></div>
+<div class="wrap intro"><span class="label">夜航 &nbsp; / &nbsp; A 3D short film</span><h1>NIGHT<br>ASCENT</h1><p>One flight from a rain-soaked street to a city above the clouds.</p>
+<button class="watch" onclick="playAt(0)"><i class="play"></i>Play film &nbsp; 01:30</button></div><div class="stamp label">Production notes<br>30 December 2026</div>
+<video id="movie" controls playsinline preload="none" aria-label="Night Ascent, offline preview with instrumental music and sound effects"></video></section>
+<div class="wrap">
+<div class="info label"><strong>Full HD master</strong><span>1920 × 1080</span><span>30 fps</span><span>2,700 frames</span><span>23 shots</span><span>Stereo · 48 kHz</span></div>
+<section id="sequence" class="section">
+<div class="row"><div><span class="num label">01 &nbsp; / &nbsp; The cut</span><h2>Follow the red light</h2></div>
+<p>The rear light is the first thing to wake up. It gives the eye a place to land after each cut, even when the car shrinks to a few pixels against the towers. Select a scene to start there.</p></div>
+<div class="chapters">@chapters@</div>
+<figcaption>Embedded preview · 960 × 540 &nbsp; / &nbsp; Open Night Ascent.mp4 for the Full HD master</figcaption>
+<details><summary>Explore all 23 shots</summary><table><thead><tr><th>No.</th><th>Play from shot</th><th>Time</th><th>Frames</th></tr></thead><tbody>@shots@</tbody></table></details>
+</section>
+<section class="section" id="vehicle">
+<div class="row"><div><span class="num label">02 &nbsp; / &nbsp; Vehicle design</span><h2>Under the shell</h2></div>
+<p>The body starts with fifteen cross-sections. Each sets the width and the heights of the keel, shoulder and crown. Interpolating between them gives the nose a shallow taper and leaves room for the rear turbines.</p></div>
+<div id="studioTools"><div class="tools">
+<div class="control"><button data-mode="0" aria-pressed="true">Paint</button><button data-mode="1" aria-pressed="false">Clay</button><button data-mode="2" aria-pressed="false">Wireframe</button></div>
+<div class="control"><label for="zoom">Zoom</label><input id="zoom" type="range" min=".58" max="2.5" step=".01" value="1"><button id="reset">Reset view</button></div></div></div>
+<div id="studio"><img src="@light7@" alt="Side profile in the hangar"><canvas id="viewport" tabindex="0" aria-label="Interactive hovercar. Drag or use arrow keys to rotate."></canvas><span class="readout">137,556 vertices<br>243,452 triangles</span></div>
+<figcaption id="hint">Drag or use the arrow keys to rotate the production mesh. The viewer uses simplified studio lighting.</figcaption>
+<div class="notes"><div><h3>Glass and paint</h3><p>Two separate surfaces carry the dark canopy and painted body. Each reflects more of the city as the viewing angle becomes shallower.</p></div><div><h3>Lift and thrust</h3><p>Look underneath for the four lift fans. The two rear turbines have individual blades, retaining bolts and luminous rings. The vertex shader rotates their blades around local axes.</p></div><div><h3>Water on metal</h3><p>A tiled droplet field perturbs the surface normals. As the camera passes the tail, each bead catches a different part of the overhead lighting.</p></div></div>
+</section>
+<section class="section" id="light">
+<div class="row"><div><span class="num label">03 &nbsp; / &nbsp; Shading</span><h2>From clay to neon</h2></div><p>Slide the divider to compare the same camera position with two material passes. The clay render keeps the atmosphere and contact shading, making it easier to see the shape of the set.</p></div>
+<div class="tools"><div class="control"><button data-scene="24" aria-pressed="true">Wet road</button><button data-scene="67" aria-pressed="false">Upper city</button></div><span class="label" id="plateTime">00:24.15</span></div>
+<div class="compare" id="pair"><img id="lit" alt="Final lighting study"><img id="clay" class="cover" alt="Clay study"><div class="bar"></div><span class="key label">Clay</span><span class="key right label">Light</span><input aria-label="Clay coverage" type="range" value="44" min="0" max="100" oninput="document.getElementById('pair').style.setProperty('--x',this.value+'%')"></div>
+<div class="notes"><div><h3>Six views per frame</h3><p>A second camera at the car captures the surrounding city in six directions. The shader looks up paint and glass reflections in that map. Nearby objects can shift slightly because every panel shares the same point of view.</p></div>
+<div><h3>A second road</h3><p>A camera reflected across the deck renders what the surface should show. Puddle depth changes the sharpness. The harbor uses stronger moving ripples to break up the same reflection.</p></div>
+<div><h3>Cloud depth</h3><p>Above the tunnel the shader samples a 3D density field up to 46 times along each viewing ray. It samples again toward the sun to estimate how much light reaches the cloud.</p></div></div>
+</section>
+<section class="section" id="render">
+<div class="row"><div><span class="num label">04 &nbsp; / &nbsp; Implementation</span><h2>Inside one frame</h2></div>
+<p>Python builds the geometry and choreographs the camera. ModernGL sends the meshes to an Intel Iris Xe GPU. Each frame combines several exposures of the moving scene before the renderer adds bloom and transfers the image to FFmpeg.</p></div>
+<figure><img src="@light57@" alt="The car accelerating into the striped tunnel"><figcaption>00:57 &nbsp; / &nbsp; The camera banks independently of the vehicle as the tunnel lights spiral around it.</figcaption></figure>
+<table><thead><tr><th>Time</th><th>Sequence</th><th>Samples per frame</th></tr></thead><tbody>@rows@</tbody></table>
+<details open><summary>Camera and shutter</summary><p>At 30 frames per second the shutter spans 49% of a frame, about 16.3 milliseconds. Each sample changes the time, lens position and subpixel offset together. The lens shifts while the focus plane stays fixed. That keeps the car sharp as the signs pass.</p>
+<pre><code># Shutter time in seconds for sample j of n
+dt = ((j + 0.5) / n - 0.5) * 0.49 / 30
+pose = route(frame_center + dt)</code></pre>
+<p>Samples stay within a single shot. The renderer sums their linear colors in a floating-point buffer, spreads highlights across six blur scales, then applies a tone curve and fine grain.</p></details>
+<details><summary>City construction</summary><p>Seeded layouts place towers, windows and traffic. The street uses an atlas of 24 bilingual signs. The upper city replaces the street grid with tapered towers, curved fins and segmented rings. A simpler shuttle mesh fills the distant flight lanes.</p>
+<p>The buildings and vehicle are polygon meshes. The mist, clouds and light cones use sampled fields. The rain uses moving line segments tested against scene depth. The water and thrust effects are visual approximations, with no fluid or flight simulation.</p></details>
+<details><summary>Score and sound effects</summary><p>Sound generated the original instrumental score. A pitch-preserving tempo edit stretches the orchestral ending to the last tunnel exit. The effects track combines filtered noise, oscillators and stereo movement for rain, relays, turbines and passing traffic.</p></details>
+<details><summary>Rebuilding the film</summary><p>The accompanying production directory holds the Python and GLSL sources. The Windows build uses Python 3.14, NumPy, SciPy, Pillow, ModernGL, glcontext, OpenGL 4.3 and FFmpeg with libx264 and Rubber Band. The texture generator uses Windows fonts. Run these commands from that directory with the original score WAV present.</p>
+<pre><code>python maps.py
+python finish.py
+python mix.py
+python plates.py --w 1216 --env 512
+python master.py
+python guide.py</code></pre><p>The queue saves one MP4 per shot and skips completed files on restart. The final encode retains the rendered video stream and adds stereo AAC audio. The smaller preview is encoded separately and embedded with the mesh and comparison stills in this file.</p></details>
+</section>
+<footer><p>Night Ascent &nbsp; / &nbsp; Future World<br>Inspired by <a href="https://x.com/soulseeler/status/2137843042216513833" rel="noreferrer" target="_blank">Zwwwwwy’s flying-car film</a>. All scenes, models and audio were made for this production.</p><a href="#top" class="label">Back to top ↑</a></footer>
+</div></main>
+<script>
+const movie=document.getElementById('movie'),screenArea=document.getElementById('screen'),chapters=Array.from(document.querySelectorAll('[data-time]'));
+function playAt(t){
+ if(!movie.getAttribute('src'))movie.src='data:video/mp4;base64,'+document.getElementById('encoded').textContent;
+ screenArea.classList.add('on');screenArea.scrollIntoView({block:'center',behavior:'instant'});
+ movie.currentTime=t;movie.play().catch(()=>movie.controls=true)
+}
+movie.ontimeupdate=()=>chapters.forEach((el,i)=>el.setAttribute('aria-current',String(movie.currentTime>=+el.dataset.time&&(!chapters[i+1]||movie.currentTime<+chapters[i+1].dataset.time))));
+const studies={24:['@clay24@','@light24@','00:24.15'],67:['@clay67@','@light67@','01:07.30']};
+const scenes=[...document.querySelectorAll('[data-scene]')];
+scenes.forEach(el=>el.onclick=()=>{
+ const [clay,light,time]=studies[el.dataset.scene];
+ document.getElementById('lit').src=light;document.getElementById('clay').src=clay;document.getElementById('plateTime').textContent=time;
+ scenes.forEach(e=>e.setAttribute('aria-pressed',String(e===el)));
+});scenes[0].click();
+</script>
+<script id="shell" type="application/octet-stream">@shell@</script><script>@viewer@</script>
+<script id="encoded" type="application/octet-stream">@video@</script></body></html>

@@ -40,3 +40,4 @@ Assets/20260912[[:space:]]camry-campaign/final_8k.png filter=lfs diff=lfs merge=
 20261229[[:space:]]singularity[[:space:]](Astra[[:space:]]6.3[[:space:]]High)/Singularity.mp4 filter=lfs diff=lfs merge=lfs -text
 20261229[[:space:]]ice[[:space:]]cream[[:space:]](Opus[[:space:]]5.6[[:space:]]High)/Ice[[:space:]]Cream.mp4 filter=lfs diff=lfs merge=lfs -text
 20261230[[:space:]]future[[:space:]]world[[:space:]](Opus[[:space:]]5.6[[:space:]]High)/Above[[:space:]]the[[:space:]]Rain.mp4 filter=lfs diff=lfs merge=lfs -text
+20261230[[:space:]]future[[:space:]]world[[:space:]](Astra[[:space:]]6.3[[:space:]]High)/Night[[:space:]]Ascent.mp4 filter=lfs diff=lfs merge=lfs -text
