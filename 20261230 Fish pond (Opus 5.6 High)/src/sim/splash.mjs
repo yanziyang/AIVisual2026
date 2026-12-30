@@ -3,7 +3,7 @@
 // Writes WORKDIR/sim/splash-out-NNN.bin (surface meshes, one per 1/480 s) and the loose droplets.
 import fs from 'node:fs'; import path from 'node:path'; import { spine, X0, AIR, Zp } from './leapfish.mjs';
 const [work, which, hs] = process.argv.slice(2), h = Number(hs) || .3, OUT = which === 'out', g = 981, FPS = 480;
-const cx = OUT ? -X0 + .5 : X0 + 1.5, W = OUT ? 25 : 27, DEP = 9.3, TOP = OUT ? 15 : 14, T0 = OUT ? -.085 : AIR - .045, T1 = OUT ? .26 : AIR + .30;
+const cx = OUT ? -X0 + .5 : X0 + 1.5, W = OUT ? 25 : 27, DEP = 9.3, TOP = OUT ? 22 : 17, T0 = OUT ? -.085 : AIR - .045, T1 = OUT ? .40 : AIR + .32;
 const o = [cx - W / 2, -DEP, Zp - W / 2 + 1], nx = Math.round(W / h), ny = Math.round((DEP + TOP) / h), nz = Math.round((W - 2) / h), sx = nx + 1, sy = ny + 1, sz = nz + 1, N = sx * sy * sz, J = sx, K = sx * sy, id = (i, j, k) => i + j * J + k * K;
 const F = () => new Float32Array(N), u = F(), v = F(), w = F(), u0 = F(), v0 = F(), w0 = F(), mu = F(), mv = F(), mw = F(), type = new Uint8Array(N), solid = F(), su = F(), sv = F(), sw = F();   // type: 0 air 1 water 2 solid
 let seed = 7; const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -49,6 +49,7 @@ function move(dt) {
     const xm = x + .5 * dt * un, ym = y + .5 * dt * vn, zm = z + .5 * dt * wn; if (xm > 0 && ym > 0 && zm > 0 && xm < nx && ym < ny - 1 && zm < nz) { x += dt * tri(u, xm, ym - .5, zm - .5); y += dt * tri(v, xm - .5, ym, zm - .5); z += dt * tri(w, xm - .5, ym - .5, zm); }
     if (!(x > eps)) { x = eps; pu[p] = 0; } if (!(y > eps)) { y = eps; pv[p] = 0; } if (!(z > eps)) { z = eps; pw[p] = 0; } if (x > nx - eps) { x = nx - eps; pu[p] = 0; } if (z > nz - eps) { z = nz - eps; pw[p] = 0; } if (y > ny - 1.1) { y = ny - 1.1; pv[p] = Math.min(0, pv[p]); }
     const c = id(x | 0, y | 0, z | 0); if (solid[c] < h) { let wx = o[0] + x * h, wy = o[1] + y * h, wz = o[2] + z * h; const d = sdf(wx, wy, wz); if (d < .05) { const e = .05, ax = sdf(wx + e, wy, wz) - d, ay = sdf(wx, wy + e, wz) - d, az = sdf(wx, wy, wz + e) - d, l = Math.hypot(ax, ay, az) || 1; x += ax / l * (.05 - d) / h; y += ay / l * (.05 - d) / h; z += az / l * (.05 - d) / h; x = Math.max(eps, Math.min(nx - eps, x)); y = Math.max(eps, Math.min(ny - 1.1, y)); z = Math.max(eps, Math.min(nz - eps, z)); } }
+    if (y > wl + 1.5 && (x < 2 || z < 2 || x > nx - 2 || z > nz - 2 || y > ny - 3)) { n--; px[p] = px[n]; py[p] = py[n]; pz[p] = pz[n]; pu[p] = pu[n]; pv[p] = pv[n]; pw[p] = pw[n]; p--; continue; }      // spray that leaves the box is gone
     px[p] = x; py[p] = y; pz[p] = z;
   }
 }
@@ -57,7 +58,7 @@ const RF = 1.5, hx = Math.round(nx * RF), hy = Math.round(ny * RF), hz = Math.ro
 function surface(no, t) {
   den.fill(0); cnt.fill(0); for (let p = 0; p < n; p++) cnt[id(px[p] | 0, py[p] | 0, pz[p] | 0)]++; const drops = [];
   for (let p = 0; p < n; p++) {
-    const ci = px[p] | 0, cj = py[p] | 0, ck = pz[p] | 0; if (cj > wl + 1) { let s = 0; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) { const i = ci + a, j = cj + b, k = ck + c; if (i >= 0 && k >= 0 && i < nx && k < nz && j < ny) s += cnt[id(i, j, k)]; } if (s < 7) { drops.push(o[0] + px[p] * h, o[1] + py[p] * h, o[2] + pz[p] * h, h * (.16 + .13 * rnd() + .02 * s)); continue; } }
+    const ci = px[p] | 0, cj = py[p] | 0, ck = pz[p] | 0; if (cj > wl + 1) { let s = 0; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) { const i = ci + a, j = cj + b, k = ck + c; if (i >= 0 && k >= 0 && i < nx && k < nz && j < ny) s += cnt[id(i, j, k)]; } if (s < 7) { drops.push(o[0] + px[p] * h, o[1] + py[p] * h, o[2] + pz[p] * h, h * (.07 + .20 * rnd() ** 2 + .015 * s)); continue; } }
     if (cj > wl + 2 && solid[id(ci, cj, ck)] < .42) { if (rnd() < .02) drops.push(o[0] + px[p] * h, o[1] + py[p] * h, o[2] + pz[p] * h, h * .2); continue; }
     const x = px[p] * RF, y = py[p] * RF, z = pz[p] * RF, R = 1.55; const i0 = Math.max(0, Math.ceil(x - R)), i1 = Math.min(hx, Math.floor(x + R)), j0 = Math.max(0, Math.ceil(y - R)), j1 = Math.min(hy, Math.floor(y + R)), k0 = Math.max(0, Math.ceil(z - R)), k1 = Math.min(hz, Math.floor(z + R));
     for (let k = k0; k <= k1; k++) for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = ((x - i) ** 2 + (y - j) ** 2 + (z - k) ** 2) / (R * R); if (d < 1) den[i + j * HJ + k * HK] += (1 - d) * (1 - d) * (1 - d); }

@@ -1,0 +1,1 @@
+in vec4 vC;in float vD;uniform sampler2D uZ;uniform vec2 uRes;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;float z=texture(uZ,gl_FragCoord.xy/uRes).w;if(z>0.&&z<vD)discard;o=vec4(vC.rgb*(1.-r)*2.,0.);}

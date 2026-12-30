@@ -1,0 +1,2 @@
+layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;uniform mat4 uVP;uniform sampler2D uWave;uniform float uMesh;uniform vec4 uHole;out vec3 vP,vN;
+void main(){vec3 p=aP;vN=aN;if(uMesh<.5){p.y+=textureLod(uWave,vec2(p.x/65.+.5,p.z/47.+.5),0.).x;}else if(uHole.z>0.){float k=smoothstep(uHole.z,uHole.w,length(p.xz-uHole.xy));p.y=mix(p.y,textureLod(uWave,vec2(p.x/65.+.5,p.z/47.+.5),0.).x,k);}vP=p;gl_Position=uVP*vec4(p,1.);}

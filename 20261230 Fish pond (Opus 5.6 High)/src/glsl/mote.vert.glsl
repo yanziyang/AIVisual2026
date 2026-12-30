@@ -1,0 +1,2 @@
+layout(location=0) in vec4 aP;layout(location=1) in vec4 aC;uniform mat4 uVP;uniform vec3 uEye;uniform float uPx,uUnder;uniform vec2 uLens;out vec4 vC;out float vD;
+void main(){gl_Position=uVP*vec4(aP.xyz,1.);float d=length(uEye-aP.xyz);vD=d;float s=max(aP.w*uPx/gl_Position.w,.0)*2.+uLens.x*abs(d-uLens.y)/d*2.;float px=clamp(s,1.6,90.);gl_PointSize=px;float a=aP.w*uPx/gl_Position.w*2.;vec3 c=aC.rgb;if(aC.a>0.){vec3 e=uUnder>.5?entry(aP.xyz):aP.xyz;float g=gobo(e)*(uUnder>.5?caustic(e,-aP.y):1.);c=c*(uSunCol*g*.35+.25);}vC=vec4(c*min(a*a/(px*px),1.),1.);}

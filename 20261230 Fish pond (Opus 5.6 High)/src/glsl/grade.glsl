@@ -1,0 +1,5 @@
+in vec2 uv;out vec4 o;uniform sampler2D uT,uB,uTitle;uniform float uExp,uBloom,uSat,uCon,uFade,uFrame,uTitleK,uVig;uniform vec3 uTintLo,uTintHi;uniform vec2 uRes;
+vec3 film(vec3 x){mat3 a=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),b=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);x=a*x;x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.4329510)+.238081);return clamp(b*x,0.,1.);}
+void main(){vec2 q=uv-.5;float r2=dot(q,q);vec3 c;for(int i=0;i<3;i++){float k=1.+(float(i)-1.)*.0011*r2*2.;c[i]=texture(uT,q*k+.5)[i];}c=mix(c,texture(uB,uv).rgb,uBloom);c*=uExp*mix(1.,1.-smoothstep(.10,.62,r2)*.75,uVig);c=film(c);c=pow(c,vec3(1./2.2));
+  c=mix(c,c*c*(3.-2.*c),uCon);float l=gray(c);c=mix(vec3(l),c,uSat+.12*(1.-l));c+=uTintLo*(1.-smoothstep(0.,.55,l))+uTintHi*smoothstep(.45,1.,l);
+  vec4 t=texture(uTitle,uv);c=mix(c,t.rgb,t.a*uTitleK);c*=uFade;seed(gl_FragCoord.xy,uFrame);float n=rnd()+rnd()-1.,m=rnd()+rnd()-1.;c+=n*.020*(1.-.6*l)+m/255.;o=vec4(clamp(c,0.,1.),1.);}
