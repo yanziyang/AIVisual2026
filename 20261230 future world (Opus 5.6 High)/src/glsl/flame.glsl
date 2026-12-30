@@ -1,0 +1,2 @@
+in vec3 vP,vO,vN,vNo,vRo;in vec4 vE;in vec3 vC;in vec2 vT;flat in vec4 vS;flat in int vM;out vec4 o;uniform vec3 uEye;uniform float uTime;
+void main(){float t=clamp(-vO.z,0.,1.);float nv=abs(dot(normalize(vN),normalize(uEye-vP)));float c=pow(nv,1.6);float d=.5+.5*sin(t*38.-uTime*90.);vec3 col=mix(vec3(.75,.92,1.),vec3(.10,.34,1.),smoothstep(0.,.55,t));o=vec4(col*c*pow(1.-t,1.8)*(1.+.8*d*(1.-t))*vS.y*1.7,0.);}

@@ -1,0 +1,3 @@
+// each drop is a thin quad as long as the way it falls during one sub-frame, seen from the moving camera
+uniform mat4 uVP;uniform vec3 uEye,uVel,uR,uU;uniform float uTime,uLen,uBox;out float vA;out vec2 vQ;
+void main(){int id=gl_InstanceID;vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);vec3 h=h33(vec3(float(id)*.37+1.,float(id)*.11+7.,3.));vec3 fall=vec3(.9,-13.+h.x*3.,.5);vec3 p=h*uBox+fall*uTime;p=mod(p-uEye+uBox*.5,uBox)-uBox*.5+uEye;vec3 v=(fall-uVel)*uLen;vec3 d=p-uEye;float D=length(d);vec3 s=normalize(cross(v,d)+1e-5);float w=max(.0016,D*.00055);p+=v*(q.y-.5)+s*(q.x-.5)*w*2.;vA=smoothstep(uBox*.5,uBox*.2,D)*smoothstep(.25,1.4,D)*min(1.,.0016/w+.25);vQ=q;gl_Position=uVP*vec4(p,1.);}

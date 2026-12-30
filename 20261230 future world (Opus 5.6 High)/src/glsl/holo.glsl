@@ -1,0 +1,14 @@
+// the pilot cat made of light: colour regions and face are drawn from the position on its body
+in vec3 vO,vN,vP;flat in vec4 vS;out vec4 o;uniform vec3 uEye;uniform float uTime,uK,uBlink,uHappy;uniform vec2 uLook;
+float seg(vec2 p,vec2 a,vec2 b){vec2 q=p-a,d=b-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.));}
+void main(){vec3 V=normalize(uEye-vP),N=normalize(vN);float nv=abs(dot(N,V));vec3 white=vec3(1.,.80,.62),gin=vec3(1.,.40,.12),blk=vec3(.10,.16,.30),pink=vec3(1.,.36,.40),c=white;float ink=0.;vec2 p=vO.xy;
+if(vS.y<.5){if(vO.y>7.6){float d1=length((p-vec2(-5.6,18.))*vec2(.9,1.))-5.6+sin(vO.z*.9)*.4,d2=length((p-vec2(5.9,18.6))*vec2(.9,1.))-5.8+sin(vO.z*.8+1.)*.4;if(d1<0.)c=gin;if(d2<0.)c=blk;if(vO.z<-1.5)c=vO.x<0.?gin:blk;
+ if(vO.y>17.2&&vO.z>.5&&abs(vO.x)>3.4){vec2 q=vec2(abs(vO.x)-5.2,vO.y-19.6);if(abs(q.x*.92-q.y*.38)<1.25-.3*q.y*.6&&q.y<2.6)c=pink;}
+ if(vO.z>1.){vec2 e=vec2(abs(p.x)-3.35,p.y-13.);vec2 er=e/vec2(1.25,1.65);float L=length(er);float op=1.-uBlink;if(op>.35&&uHappy<.5){if(L<1.&&abs(er.y)<op){ink=1.;c=vec3(.05,.04,.10);vec2 hl=e-vec2(-.3*sign(p.x)+uLook.x*.35,.55+uLook.y*.3);if(length(hl)<.42||length(e-vec2(.35*sign(p.x)+uLook.x*.35,-.5))<.2){c=vec3(2.2);ink=0.;}else if(er.y<-.25)c=vec3(.10,.40,.65);}}else{float a=abs(length(vec2(e.x,e.y+.9))-1.35);if(a<.17&&e.y>-.75){ink=1.;c=vec3(.05,.04,.08);}}
+  vec2 m=p-vec2(0.,10.55);if(length(m*vec2(1.,1.4)-vec2(0.,.55))<.42){c=pink*1.2;ink=1.;}vec2 mm=vec2(abs(m.x)-.72,m.y+.05);if(abs(length(mm)-.72)<.12&&mm.y<0.){c=vec3(.05,.03,.06);ink=1.;}if(length((p-vec2(sign(p.x)*5.6,10.9))*vec2(.8,1.3))<.95)c=mix(c,pink,.75);
+  for(int i=0;i<3;i++){float y0=11.3-float(i)*.75;if(seg(vec2(abs(p.x),p.y),vec2(5.9,y0),vec2(8.6,y0+.5-float(i)*.45))<.07){c=vec3(2.);}}}
+ {vec3 g=vec3(abs(vO.x)-2.75,vO.y-18.35,vO.z-4.35);float r=length(g);if(r<2.5&&r>1.45&&vO.z>3.){c=vec3(1.,.62,.18);}else if(r<=1.45&&vO.z>3.4)c=vec3(.35,1.,1.);float st=abs((vO.z-4.35)*.57-(vO.y-18.35)*.82);if(abs(vO.y-17.2-vO.z*.28)<.45&&r>2.2)c=vec3(.42,.20,.10);}}
+ else{float d=length((p-vec2(4.,5.))*vec2(1.,.8))-3.;if(d<0.)c=gin;if(vO.x>5.3)c=fract(vO.y*.45)<.5?gin:blk;if(length(vec2(abs(p.x)-3.2,p.y-.9))<.8&&vO.z>4.8)c=pink;}
+ if(abs(vO.y-7.3)<.75&&length(vO.xz)<6.4)c=vec3(1.,.12,.10);}
+else{if(vO.y>8.4||vO.y<3.)c=white;else c=white;if(vO.z>1.6){if(length((p-vec2(0.,7.1))*vec2(.85,1.))<1.05)c=pink;for(int i=0;i<4;i++){vec2 q=i==0?vec2(-1.5,8.9):i==1?vec2(-.52,9.5):i==2?vec2(.52,9.5):vec2(1.5,8.9);if(length(p-q)<.42)c=pink;}}if(vO.y<2.6)c=gin;}
+float ln=.62+.38*sin(vP.y*15.);float coarse=.86+.14*sin(vP.y*1.1-uTime*5.);float rim=pow(1.-nv,2.2);float fl=.95+.05*h11(floor(uTime*24.));vec3 col=c*c*(.36+.55*nv)*ln+c*rim*.85+vec3(.2,.7,.9)*rim*.25;if(ink>.5)col=c*.35;float scan=smoothstep(.25,0.,abs(fract(vP.y*.035-uTime*.35)-.5)*2.-.0);o=vec4(col*coarse*fl*uK*(1.+.35*scan),mix(.55,.92,max(ink,1.-nv*.35)));}
