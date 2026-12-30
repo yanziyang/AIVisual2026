@@ -27,8 +27,9 @@ try {
  await page.screenshot({path:'book/mobile.jpg',quality:89})
  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))errors.push('Mobile overflow')
  if (stat.duration>52){
+  await page.evaluate(()=>{const v=document.querySelector('video'); v.addEventListener('playing',()=>{v.requestVideoFrameCallback(()=>{window.proof=v.currentTime;v.pause()})},{once:true})})
   await page.locator('.cut').last().click()
-  await page.waitForFunction(()=>document.querySelector('video').currentTime>51.04)
+  await page.waitForFunction(()=>window.proof>=51 && window.proof<53);console.log('First decoded frame after seek',await page.evaluate(()=>window.proof))
   await page.locator('video').evaluate(v=>v.pause())
   await page.evaluate(()=>window.scrollTo(0,0))
   await page.screenshot({path:'book/seek.jpg',quality:87})
@@ -36,4 +37,3 @@ try {
  }
  if(errors.length)throw new Error(errors.join(','))
 }finally{await browser.close()}
-
