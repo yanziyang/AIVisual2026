@@ -1,0 +1,17 @@
+// Turns the drone's formulas into triangle meshes and into the coarse 3D distance field that rays are traced against.
+//   node src/models.mjs WORKDIR
+import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import { mesh, pack, clamp } from './sdf.mjs'; import { PARTS } from './drone.mjs';
+const [dir, one, slab] = process.argv.slice(2), out = path.join(dir, 'models'); fs.mkdirSync(out, { recursive: true });
+export const VOL = { n: [96, 56, 64], body: [.36, .25, .25], duct: [.21, .08, .19] };
+const COL = [[.80, .16, .02], [.03, .03, .03], [.35, .35, .35], [.004, .004, .005], [.9, .08, .03], [.1, .8, .9], [.02, .02, .02], [.7, .68, .62]];
+const SLABS = { body: 7, duct: 1, rotor: 1, vol: 1 }, here = path.dirname(fileURLToPath(import.meta.url));
+const run = (...a) => new Promise((r, j) => spawn(process.execPath, [fileURLToPath(import.meta.url), dir, ...a], { stdio: 'inherit' }).on('close', c => c ? j(Error(a.join(' '))) : r()));
+if (!one) {       // every part in its own process, the body in four slices; a part is skipped while its formula is unchanged
+  const hash = crypto.createHash('md5'); for (const f of ['drone.mjs', 'sdf.mjs', 'models.mjs']) hash.update(fs.readFileSync(path.join(here, f))); const h = hash.digest('hex'), tag = path.join(out, 'hash');
+  if (fs.existsSync(tag) && fs.readFileSync(tag, 'utf8') === h) { console.log('models unchanged'); process.exit(0); }
+  await Promise.all(Object.entries(SLABS).flatMap(([n, k]) => Array.from({ length: k }, (_, i) => run(n, i + '/' + k))));
+  for (const [n, k] of Object.entries(SLABS)) if (k > 1) { const B = Array.from({ length: k }, (_, i) => fs.readFileSync(path.join(out, `${n}-${i}.bin`))), nv = B.map(b => b.readUInt32LE(0)), ni = B.map(b => b.readUInt32LE(4)), head = Buffer.alloc(8), sum = a => a.reduce((x, y) => x + y, 0); head.writeUInt32LE(sum(nv), 0); head.writeUInt32LE(sum(ni), 4); let base = 0; const idx = B.map((b, i) => { const s = Buffer.from(b.subarray(8 + nv[i] * 24)); for (let q = 0; q < s.length; q += 4) s.writeUInt32LE(s.readUInt32LE(q) + base, q); base += nv[i]; return s; }); fs.writeFileSync(path.join(out, n + '.bin'), Buffer.concat([head, ...B.map((b, i) => b.subarray(8, 8 + nv[i] * 24)), ...idx])); for (let i = 0; i < k; i++) fs.unlinkSync(path.join(out, `${n}-${i}.bin`)); }
+  fs.writeFileSync(tag, h);
+}
+else if (one === 'vol') { const [nx, ny, nz] = VOL.n, b = Buffer.alloc(nx * ny * nz * 2 * 4); let q = 0; for (const p of ['body', 'duct']) { const H = VOL[p], P = PARTS[p].P; for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++, q += 4) { const x = ((i + .5) / nx * 2 - 1) * H[0], y = ((j + .5) / ny * 2 - 1) * H[1], z = ((k + .5) / nz * 2 - 1) * H[2]; let d = 9, m = 0; for (const s of P(x, y, z)) if (s[0] < d) { d = s[0]; m = s[1]; } for (let c = 0; c < 3; c++) b[q + c] = Math.sqrt(COL[m][c]) * 255; b[q + 3] = clamp(d / .12 + .25) * 255; } } fs.writeFileSync(path.join(out, 'vol.bin'), b); console.log('volume', b.length); }
+else { const [i, k] = slab.split('/').map(Number), t = Date.now(), p = PARTS[one], m = mesh(p.f, p.lo, p.hi, p.h, p.a, false, [i, k]); fs.writeFileSync(path.join(out, one + (k > 1 ? '-' + i : '') + '.bin'), pack(m)); console.log(one, m.pos.length / 3, 'vertices', m.idx.length / 3, 'triangles', ((Date.now() - t) / 1000).toFixed(1), 's'); }

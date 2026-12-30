@@ -1,0 +1,1 @@
+in vec2 uv;out vec4 o;uniform sampler2D uC;uniform vec2 uPx;void main(){vec3 s=vec3(0);float w=0.;for(int i=-12;i<=12;i++){float k=exp(-abs(float(i))*.22);s+=textureLod(uC,uv+vec2(float(i)*uPx.x,0.),0.).rgb*k;w+=k;}o=vec4(s/w,1.);}

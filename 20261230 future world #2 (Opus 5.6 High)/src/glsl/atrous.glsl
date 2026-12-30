@@ -1,0 +1,5 @@
+in vec2 uv;layout(location=0) out vec4 oD;layout(location=1) out vec4 oS;uniform sampler2D uTD,uTS,uG1,uG3;uniform int uStep,uScl;uniform ivec2 uOff;uniform float uSp;
+// edge-aware blur in widening steps: neighbours count only if they lie on the same surface
+void main(){ivec2 p=ivec2(gl_FragCoord.xy),sz=textureSize(uTD,0);vec4 n=texelFetch(uG1,p*uScl+uOff,0);float z=texelFetch(uG3,p*uScl+uOff,0).z;vec4 d0=texelFetch(uTD,p,0),s0=texelFetch(uTS,p,0);vec3 d=vec3(0),s=vec3(0);float wd=0.,ws=0.,wa=0.;float rs=smoothstep(.06,.5,n.w)*uSp;float l0=lum(s0.rgb);
+ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ivec2 q=clamp(p+ivec2(x,y)*uStep,ivec2(0),sz-1);float k=(x==0?1.:.6)*(y==0?1.:.6);vec4 m=texelFetch(uG1,q*uScl+uOff,0);float zz=texelFetch(uG3,q*uScl+uOff,0).z;float g=k*pow(sat(dot(n.xyz,m.xyz)),32.)*exp(-abs(z-zz)/(z*.012*float(uStep)+.004));vec4 a=texelFetch(uTD,q,0),b=texelFetch(uTS,q,0);d+=a.rgb*g*a.a;wd+=g*a.a;float h=(x==0&&y==0)?1.:g*rs*exp(-abs(m.w-n.w)*12.);s+=b.rgb*h/(1.+lum(b.rgb)*.15);ws+=h/(1.+lum(b.rgb)*.15);}
+ oD=wd>0.?vec4(d/wd,d0.a):d0;oS=vec4(s/max(ws,1e-5),s0.a);}

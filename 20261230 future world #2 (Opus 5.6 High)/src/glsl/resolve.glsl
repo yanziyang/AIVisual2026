@@ -1,0 +1,11 @@
+in vec2 uv;out vec4 o;uniform sampler2D uG0,uG1,uG2,uG3,uZ,uTD,uTS,uV,uSky;uniform mat4 uInv;uniform vec3 uEye,uSunD;uniform int uScl,uDbg;uniform ivec2 uOff;uniform float uSkyK,uAir,uNight;uniform vec4 uFog;
+vec3 envF(vec3 F0,float r,float nv){vec4 c0=vec4(-1.,-.0275,-.572,.022),c1=vec4(1.,.0425,1.04,-.04),q=r*c0+c1;float a=min(q.x*q.x,exp2(-9.28*nv))*q.x+q.y;vec2 AB=vec2(-1.04,1.04)*a+q.zw;return F0*AB.x+AB.y;}
+void main(){ivec2 P=ivec2(gl_FragCoord.xy);vec2 q=(vec2(P)+.5)/vec2(textureSize(uZ,0));float z=texelFetch(uZ,P,0).r;vec4 w=uInv*vec4(q*2.-1.,1.,1.);vec3 rd=normalize(w.xyz/w.w-uEye);vec3 v=textureLod(uV,q,0.).rgb;if(uDbg>0)v=vec3(0);
+ if(z>=1.){vec3 s=textureLod(uSky,sphUV(rd),0.).rgb*uSkyK;if(uNight>.4&&rd.y>.02){vec2 g=rd.xz/(rd.y+.55)*95.,i=floor(g),h=h22(i);float r=length(g-i-.15-.7*h);s+=vec3(.75,.85,1.)*smoothstep(.055,.0,r)*step(.80,h.x)*(.10+.9*pow(h.y,6.))*smoothstep(.4,1.,uNight)*smoothstep(.04,.35,rd.y)*smoothstep(.11,.03,lum(s))*1.6;}o=vec4(s*(uDbg>0?0.:1.)+v,1.);return;}
+ vec4 g0=texelFetch(uG0,P,0),g1=texelFetch(uG1,P,0),g2=texelFetch(uG2,P,0);float D=texelFetch(uG3,P,0).z;vec3 al=g0.rgb*g0.rgb,N=normalize(g1.xyz),V=-rd;float me=g0.a,ro=g1.w;
+ // bring the half-size light up to full size, only from texels on the same surface
+ vec2 h=(vec2(P)-vec2(uOff))/float(uScl);ivec2 b=ivec2(floor(h)),sz=textureSize(uTD,0);vec2 f=fract(h);vec3 d=vec3(0),s=vec3(0);float wd=1e-5,ws=1e-5;for(int y=0;y<2;y++)for(int x=0;x<2;x++){ivec2 t=clamp(b+ivec2(x,y),ivec2(0),sz-1),T=t*uScl+uOff;float k=(x==0?1.-f.x:f.x)*(y==0?1.-f.y:f.y)+.01;vec4 n=texelFetch(uG1,T,0);float zz=texelFetch(uG3,T,0).z;k*=pow(sat(dot(n.xyz,N)),16.)*exp(-abs(zz-D)/(D*.01+.003))+1e-4;vec4 a=texelFetch(uTD,t,0);d+=a.rgb*k*a.a;wd+=k*a.a;s+=texelFetch(uTS,t,0).rgb*k;ws+=k;}d/=wd;s/=ws;
+ vec3 F=envF(mix(vec3(.04),al,me),ro,sat(abs(dot(N,V))));vec3 c=g2.rgb+al*(1.-me)*d+s*F*g2.a;if(uDbg==1)c=d*.5;if(uDbg==2)c=s*.5;if(uDbg==3)c=al;if(uDbg==4)c=N*.5+.5;
+ if(uDbg==0){ // distance: air takes the colour of the sky behind it
+  vec3 p=uEye+rd*D;float dens=uAir*exp(-max(p.y+60.,0.)*.004),k=(1.-exp(-D*dens-pow(D/2700.,3.)))*(1.-ins(p));float fr=smoothstep(700.,3200.,D);vec3 hz=textureLod(uSky,sphUV(normalize(vec3(rd.x,mix(max(rd.y,.02)+.03,max(rd.y,.004),fr),rd.z))),mix(4.,2.,fr)).rgb*uSkyK;c=mix(c,hz*mix(.72,1.,fr),k);c+=v;}
+ o=vec4(min(max(c,0.),vec3(2e4)),1.);}
