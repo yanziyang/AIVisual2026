@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><title>Evenfall · Inside the ThreeRT short</title>
+<style>
+:root{--paper:#eae7da;--muted:#b2b9b6;--gold:#f3b66e;--ink:#0e171b;--edge:#364045;--mono:'Cascadia Mono',Consolas,monospace;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+body{background:var(--ink);color:var(--paper);font:16px/1.65 'Segoe UI',sans-serif;margin:0;-webkit-font-smoothing:antialiased}
+button,a,input,summary{touch-action:manipulation}
+a{color:inherit;text-decoration-color:#7a827d;text-underline-offset:.27em}
+a:hover,summary:hover{color:var(--gold)}
+button{background:none;border:none;color:inherit;font:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+header,section,footer{width:min(90%,1400px);margin:auto}
+header,.row,nav,.buttonRow{display:flex;align-items:center;justify-content:space-between;gap:20px}
+header{padding:22px 0;border-bottom:1px solid var(--edge)}
+nav a{text-decoration:none;text-transform:none;letter-spacing:.015em;font:14px 'Segoe UI',sans-serif;color:var(--muted)}
+.tag,small,figcaption,.num,.select,.time{font:12px/1.45 var(--mono);text-transform:uppercase;letter-spacing:.13em}
+.tag,.num,.time{color:var(--gold)}
+.brand{display:flex;align-items:center;gap:13px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.08}
+h1{font-size:clamp(64px,8vw,128px);line-height:.97;letter-spacing:-.052em}
+h2{font-size:clamp(38px,4.5vw,76px);letter-spacing:-.035em;max-width:900px}
+h3{font-size:clamp(24px,2.3vw,36px);letter-spacing:-.023em}
+p{color:var(--muted);max-width:68ch}
+.lead{margin:clamp(24px,3vw,50px) 0 33px;align-items:end}
+.lead p{font-size:clamp(16px,1.4vw,21px);max-width:40ch;line-height:1.5}
+.player{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,23%);column-gap:clamp(24px,3vw,60px)}
+.screen{background:#06090b;align-self:start}
+video{width:100%;aspect-ratio:16/9;display:block;object-fit:contain}
+.cuts{display:flex;flex-direction:column}
+.cuts>small{display:flex;justify-content:space-between;color:var(--muted);padding-bottom:15px}
+.cut{flex:1;display:flex;align-items:center;gap:clamp(12px,1.5vw,25px);text-align:left;padding:11px 0;border-top:1px solid var(--edge);min-height:42px;transition:color .15s}
+.cut .time{font-size:12px;letter-spacing:.015em;color:#91a1a3}
+.cut[aria-current=true] .time,.cut[aria-current=true],.cut:hover{color:var(--gold)}
+.cut[aria-current=true]::after{margin-left:auto;content:"";border:5px solid transparent;border-left:7px solid var(--gold)}
+.cut:last-child{border-bottom:1px solid var(--edge)}
+.note{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,23%);gap:3vw;margin-top:22px;font-size:15px}
+.note small{text-align:right;color:#9ba6a5;letter-spacing:.035em}
+section+section{padding:clamp(44px,6.2vw,94px) 0 0;margin-top:clamp(50px,6.4vw,110px);border-top:1px solid var(--edge)}
+.num{margin-bottom:22px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,6vw,100px);align-items:start}
+.two p{margin-top:18px}
+article p{font-size:clamp(16px,1.17vw,19px)}
+strong{color:var(--paper);font-weight:550}
+.buttonRow{justify-content:start;margin:34px 0 15px;gap:12px}
+.select{border:1px solid #627275;border-radius:18px;color:var(--paper);padding:9px 20px;font-size:11px;letter-spacing:.065em}
+.select[aria-pressed=true]{color:var(--ink);background:var(--gold);border-color:var(--gold)}
+.compare{position:relative;overflow:hidden;--x:48%;aspect-ratio:16/9;isolation:isolate;background:#121919}
+img{width:100%;display:block}
+.compare img,.compare input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+.compare input{z-index:5;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.compare:focus-within{outline:2px solid var(--gold);outline-offset:4px}
+#left{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+.wipe{position:absolute;left:var(--x);background:#fff;height:100%;width:1px;box-shadow:0 0 10px #0007}
+.wipe span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;width:44px;height:44px;background:var(--paper);color:var(--ink);display:grid;place-items:center;font-size:23px}
+.badge{position:absolute;bottom:18px;background:#0b1014cc;color:white;padding:6px 13px;font:12px var(--mono)}
+.badge.l{left:18px}.badge.r{right:18px}
+figcaption{color:var(--muted);margin:16px 0 0;letter-spacing:.025em;text-transform:none;font-size:13px}
+.still{margin-top:40px}
+.still img{aspect-ratio:16/9;object-fit:cover}
+.still h3{margin-top:26px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--edge);border-bottom:1px solid var(--edge);margin:44px 0;gap:16px;padding:29px 0 32px}
+.metrics b{display:block;font:clamp(30px,4.25vw,73px) var(--serif);letter-spacing:-.043em;color:var(--gold)}
+.metrics small{letter-spacing:.07em;color:var(--muted)}
+details{border-top:1px solid var(--edge)}
+details:last-child{border-bottom:1px solid var(--edge)}
+summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:17px 0;font:16px var(--mono)}
+summary:after{content:"+";color:var(--gold);font-size:20px}
+details[open] summary:after{content:"−"}
+pre{overflow:auto;background:#091114;padding:24px;max-height:490px;font:13px/1.75 var(--mono);color:#dfd5bc;tab-size:2}
+code{font: .9em var(--mono);color:var(--paper)}
+.files{margin-top:40px}
+footer{padding:50px 0 70px;color:var(--muted);margin-top:66px;border-top:1px solid var(--edge)}
+footer p{font-size:14px;max-width:95ch;margin-top:14px}
+@media(max-width:940px){
+ .player,.note,.two{grid-template-columns:1fr;gap:20px}.cuts{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.cuts>small{grid-column:1/-1;padding-bottom:10px}.note small{text-align:left}.lead{align-items:start;flex-direction:column}.lead p{max-width:60ch}.two .still+.still{margin-top:15px}.cut{font-size:14px}
+}
+@media(max-width:600px){
+ header{gap:7px}.brand{gap:7px}.brand span{font-size:10px;letter-spacing:0;white-space:nowrap}.brand svg{width:31px} @media(max-width:365px){.brand span{white-space:normal}.brand svg{display:none}}nav{gap:12px}nav a{font-size:13px}nav a:first-child{display:none}
+ .metrics{grid-template-columns:1fr 1fr}.metrics small{font-size:10px}.cuts{grid-template-columns:1fr;gap:0}.cut{padding:7px 0}.badge{font-size:10px;bottom:9px;padding:4px 9px}.badge.l{left:9px}.badge.r{right:9px}.wipe span{height:33px;width:33px;font-size:18px}.select{padding:9px 13px}
+}
+</style>
+<header>
+ <div class="brand">
+ <svg width="40" height="32" viewBox="0 0 44 34" role="img" aria-label="A mountain beneath the setting sun"><circle cx="25.2" cy="12.1" r="8.1" fill="#efb368"/><path d="m1 27 13-17 6 8 7-5 15 14" fill="#0e171b" stroke="#ede7d5" stroke-width="1.6"/><path d="M7 27h29M15 31h14M17 21l4-4" stroke="#ede7d5" stroke-width="1.4"/></svg>
+ <span class="tag">ThreeRT / Field notes</span></div>
+ <nav><a href="#screen">Film</a><a href="#light">Lighting</a><a href="#build">Scene</a><a href="#source">Code</a></nav>
+</header>
+<main>
+<section id="screen">
+ <div class="row lead"><h1>Evenfall</h1><p>Follow a creek to a mountain lake as the last sunlight leaves the meadow and a flock crosses the moon.</p></div>
+ <div class="player">
+  <div class="screen"><video id="film" controls playsinline preload="metadata" poster="@@poster@@" aria-label="Evenfall, a one-minute 3D film with instrumental score and nature sounds" src="@@film@@"></video></div>
+  <div class="cuts"><small><span>Shot index</span><span>01:00</span></small>@@shots@@</div>
+ </div>
+ <div class="note"><p id="notice" aria-live="polite">@@start@@</p><small>Offline preview · 720p / 30<br>MP4 master · 1080p / 60</small></div>
+</section>
+<section id="light">
+ <div class="num">01 &nbsp; / &nbsp; Light study</div>
+ <div class="two"><h2>Look through the water.</h2><article><p style="margin-top:0">Drag across the frame to reveal the reflected canopy. Switch to the meadow to see the long shadows between the blades of grass. Both views use the same camera, geometry and time.</p></article></div>
+ <div class="buttonRow"><button class="select" aria-pressed="true" id="creek">Creek · 00:08</button><button class="select" aria-pressed="false" id="gold">Meadow · 00:33</button></div>
+ <figure><div id="compare" class="compare">
+  <img id="right" alt="Finished lighting"><img id="left" alt="Direct shadows and reflected scene disabled">
+  <span class="badge l">Reduced lighting</span><span class="badge r">Final lighting</span>
+  <div class="wipe"><span>↔</span></div>
+  <input type="range" min="0" max="100" value="48" aria-label="Width of reduced lighting view" id="slider">
+ </div>
+ <figcaption>The left view disables the direct shadow test and reflected scene contribution. Sky occlusion, atmosphere, water highlights and grading remain in both versions.</figcaption></figure>
+ <div class="two">
+ <article class="still"><h3>What makes the creek glint?</h3><p>The renderer draws a second view from below the waterline. Two moving ripple maps distort this view. The shallower the viewing angle, the more strongly the water reflects the trees. Look down and the stones beneath the current come into focus.</p></article>
+ <article class="still"><h3>What casts the shadows?</h3><p>A 3,072-pixel square map records depth from the light’s point of view. Eight nearby tests soften each shadow edge. In the opening shot, another 18 tests along each viewing ray pick out shafts of sunlight between the trees.</p></article>
+ </div>
+</section><section id="build">
+ <div class="num">02 &nbsp; / &nbsp; Scene construction</div>
+ <h2>One valley, seven camera moves</h2>
+ <div class="metrics">
+  <div><b>1,694,016</b><small>Scene triangles</small></div>
+  <div><b>222</b><small>Forest trees</small></div>
+  <div><b>3,600</b><small>Master frames</small></div>
+ </div>
+ <div class="two">
+  <article><h3>Where ThreeRT runs</h3><p>The film uses <code>HybridRenderer</code> from ThreeRT with Three.js r188. A Node.js host supplies a WebGPU device through Dawn on Direct3D 12. ThreeRT’s WebGPU fallback draws the scene on Intel Iris Xe graphics. Hardware ray queries were unavailable on this machine.</p><p>ThreeRT’s CPU ray tracer builds a bounding volume hierarchy over trunks, rocks and the lodge. At each of 35,344 ground positions it casts 20 rays into the sky. The terrain and grass share the resulting shade, so both darken near a trunk or wall.</p></article>
+  <article><h3>How the valley holds together</h3><p>One height function places the ground, the creek bed, the banks and the meadow. Each pine bough carries a texture made from branching strokes and individual needles. Wind moves the tips while roots and branches stay attached.</p><p>Four ridges rise behind the water. Haze increases with distance and shifts from warm amber to cool blue. A fixed random seed keeps the same trees, stones and grass in all seven shots.</p></article>
+ </div>
+ <div class="two">
+  <article class="still"><img alt="The stag in the meadow at sunset" loading="lazy" src="@@deer@@"><h3>The stag</h3><p>Overlapping volumes define the chest, neck, muzzle and legs. Marching cubes turns the blended surface into a mesh. Each antler tine follows a tapered curve. A weighted rotation lifts the head without detaching the neck, while a slower wave expands the chest.</p></article>
+  <article class="still"><img alt="Windows illuminate the timber lodge and tall grass" loading="lazy" src="@@cabin@@"><h3>The lodge</h3><p>The walls, overlapping roof courses, porch railings, window frames and shutters are separate pieces of geometry. As the sky dims, warm window materials brighten and five local light contributions reach the boards and the grass.</p></article>
+ </div>
+ <figure class="still"><img alt="Wild geese in formation passing the moon" loading="lazy" src="@@flock@@"><figcaption>00:55 &nbsp; / &nbsp; Seven birds cross the lake. Each wing bends from the shoulder to the trailing feathers at a slightly different phase.</figcaption></figure>
+</section>
+<section id="source">
+ <div class="num">03 &nbsp; / &nbsp; Implementation</div>
+ <div class="two"><h2>From scene to screen</h2>
+ <article><p style="margin-top:0">The camera samples 12 moments within each frame, with small offsets across the pixel. The renderer accumulates the results in a half-float buffer. The film uses 43,200 time samples, four-sample multisampling in the main view and a 960 × 540 reflection pass.</p><p>The final passes apply distance-dependent focus, bloom, a filmic tone curve and grain. FFmpeg encodes the master as H.264 in BT.709 with 48 kHz stereo AAC. The embedded viewing copy is smaller for offline playback.</p><p>The Sound-generated orchestral cue, creek recording and forest ambience were mixed separately. Listen for the stream as the camera drops, then the return of the piano after the windows light up.</p></article></div>
+ <div class="files">@@files@@</div>
+</section>
+</main>
+<footer>
+ <small class="tag">Evenfall &nbsp; / &nbsp; Production credits</small>
+ <p>Original 3D scene, camera animation and shaders. The <a href="https://x.com/ThreeRT3D/status/2137837322817417228">ThreeRT demonstration</a> inspired the route from stream to cabin. All frames were rendered for this film.</p>
+ <p><a href="https://github.com/meshy-dev/ThreeRT/tree/51b5774f6fdd13ba4e8dce3ad0242e70220b1e13">ThreeRT · 51b5774</a> &nbsp; / &nbsp; <a href="https://threejs.org/">Three.js</a> &nbsp; / &nbsp; <a href="https://dawn.googlesource.com/dawn/">Dawn</a> &nbsp; / &nbsp; <a href="https://ffmpeg.org/">FFmpeg</a></p>
+ <p>CC0 textures from Poly Haven include @@credits@@.</p>
+ <p>All film, image and code content is embedded in this page. The external links open the original project and asset pages.</p>
+</footer>
+<script>
+const video=document.querySelector('video'),buttons=[...document.querySelectorAll('.cut')],notice=document.getElementById('notice'),labels=@@notes@@
+const frames=@@frames@@
+let last=0
+function mark(i){
+ if(i!==last){
+  buttons[last].removeAttribute('aria-current')
+  buttons[i].setAttribute('aria-current','true')
+  notice.textContent=labels[i]
+  last=i
+ }
+}
+buttons.forEach((b,i)=>b.addEventListener('click',()=>{
+ video.currentTime=+b.dataset.time
+ mark(i)
+ video.play().catch(()=>{})
+}))
+function update(){let i=0;while(i+1<buttons.length&&+buttons[i+1].dataset.time<=video.currentTime)i++;mark(i)}
+video.addEventListener('timeupdate',update)
+video.addEventListener('seeked',update)
+const slider=document.getElementById('slider'), compare=document.getElementById('compare')
+slider.oninput=()=>compare.style.setProperty('--x',slider.value+'%')
+const creek=document.getElementById('creek'),gold=document.getElementById('gold')
+function view(i){
+ creek.setAttribute('aria-pressed',i===0);gold.setAttribute('aria-pressed',i===1)
+ document.getElementById('left').src=frames[2*i]
+ document.getElementById('right').src=frames[2*i+1]
+}
+creek.onclick=()=>view(0)
+gold.onclick=()=>view(1)
+view(0)
+</script>
+</html>
