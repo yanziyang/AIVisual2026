@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,"><title>Rail Run — PIP 07 / Inside the film</title>
+<style>
+:root{--ink:#0b0e11;--bright:#f3f1eb;--dim:#acb4b9;--rule:#2b3136;--orange:#ff8143;--cyan:#7ddbeb;--panel:#11161b}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--ink);color:var(--bright);font:16px/1.6 "Segoe UI Variable Text","Segoe UI",sans-serif}
+main,header,footer{width:min(92%,1450px);margin:auto}header,footer,.row,nav,.tools,#tools,.sig{display:flex;align-items:center;justify-content:space-between;gap:18px}
+a{color:inherit;text-decoration:none}a:hover,button:hover{color:var(--orange)}
+header{border-bottom:1px solid var(--rule);height:68px}.sig,.mono,.cap,button,nav,footer,.time,output{font:600 12px/1.45 Consolas,"Courier New",monospace;text-transform:uppercase;letter-spacing:1.4px}.sig{font-size:14px;letter-spacing:2px}.sig svg{width:32px;height:25px}
+.cap,nav,footer,.mono{color:var(--dim)}nav{gap:30px}strong{color:var(--bright);font-weight:600}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:"Bahnschrift","Segoe UI",sans-serif;line-height:1.04;letter-spacing:-.036em}h1{font-size:clamp(52px,6.6vw,112px);font-weight:700;letter-spacing:-.057em}h2{font-size:clamp(31px,3.4vw,54px);font-weight:600}h3{font-size:23px;font-weight:600;margin-bottom:13px}
+h1 em{font-style:normal;color:var(--orange)}.headline{display:flex;justify-content:space-between;align-items:end;margin:36px 0 26px;gap:10px}.headline .cap{text-align:right;line-height:1.75;padding-bottom:5px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,24%);gap:18px}
+video{display:block;aspect-ratio:16/9;width:100%;background:#080808;object-fit:contain}
+.panel{padding:20px;background:var(--panel);display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.tag{color:var(--orange)}.cool{color:var(--cyan)}
+#map{width:100%;display:block;max-height:310px;min-height:140px;flex:1;height:0}
+#topline{border-bottom:1px solid var(--rule);padding-bottom:12px}
+.readout{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}.readout output{text-transform:none;font-size:clamp(17px,1.6vw,24px);font-weight:400;letter-spacing:-1px;display:block;color:var(--bright)}.readout .cap{font-size:10px}
+.tools{margin-top:10px;flex-wrap:wrap}.tools .row{gap:6px}
+button{border:1px solid #363d43;cursor:pointer;padding:8px 12px;background:none;border-radius:3px;color:var(--bright);letter-spacing:1px}
+button:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+button.active{color:var(--ink);background:var(--bright);border-color:var(--bright)}
+.time{font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:1px}
+.sequence{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:26px 0 0}
+.jump{position:relative;border:0;border-radius:0;text-align:left;padding:0;overflow:hidden;color:var(--dim);text-transform:none;letter-spacing:.3px}
+.jump img{width:100%;aspect-ratio:16/9;display:block;opacity:.65;object-fit:cover;border-bottom:3px solid #363d43;margin-bottom:7px}
+.jump[aria-pressed=true] img,.jump:hover img{opacity:1;border-color:var(--orange)}
+.jump[aria-pressed=true]{color:var(--bright)}.jump small{color:white;background:#070c11db;position:absolute;left:6px;top:6px;padding:2px 5px;font-size:11px}
+section{margin-top:62px;padding:29px 0 0;border-top:1px solid #46505a}
+section .cap{margin-bottom:17px}
+.parts{display:grid;grid-template-columns:1.57fr 1fr;gap:clamp(24px,5vw,82px);align-items:center;margin:30px 0}
+p{color:#c0c6ca;line-height:1.66;max-width:71ch}p+p{margin-top:14px}
+#assembly{position:relative;aspect-ratio:1.6;background:radial-gradient(ellipse at 50% 43%,#283540,#131a20 72%,#10161a);overflow:hidden}
+#assembly img,#model{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+#assembly.ready img{display:none}#assembly:not(.ready) canvas{display:none}
+#model{cursor:grab;touch-action:none}#model:active{cursor:grabbing}
+#instruction{position:absolute;left:16px;top:14px;font-size:10px;pointer-events:none;letter-spacing:1px}
+#tools{padding:12px 0;flex-wrap:wrap;gap:12px}
+#tools[hidden]{display:none}
+#tools label{display:flex;align-items:center;gap:12px;flex:1}input{flex:1;min-width:72px;max-width:210px;accent-color:var(--orange)}
+.num{font:600 13px Consolas,monospace;display:block;color:var(--orange);margin-bottom:12px;letter-spacing:2px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:33px}.facts article{padding-top:19px;border-top:1px solid var(--rule)}
+#speed{text-transform:none}#timegraph{width:100%;height:128px;cursor:crosshair;display:block;touch-action:pan-y}.plot{margin-top:29px;background:var(--panel);padding:20px}
+.plot .cap{margin:0;letter-spacing:.8px;font-size:11px}
+summary{cursor:pointer;color:var(--bright);padding:14px 0}details{margin:18px 0;border-block:1px solid var(--rule)}
+pre{background:#141a1f;padding:18px;color:#99dae3;font:13px/1.65 Consolas,monospace;overflow:auto;margin:0 0 16px}
+figcaption{font-size:14px;color:var(--dim);line-height:1.55;margin-top:8px}figure{margin:0}figure img{display:block;width:100%}
+#sources{display:grid;grid-template-columns:1fr 1fr;gap:35px;margin:34px 0}.ref{color:var(--cyan);text-decoration:underline;text-underline-offset:4px}
+code{color:#e9e6de;font-family:Consolas,monospace}
+footer{border-top:1px solid var(--rule);padding:26px 0 42px;margin-top:66px}
+@media(max-width:1050px){.layout{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:1fr 1.1fr 1.8fr;padding:10px 18px;gap:24px;align-items:center}#map{height:127px;min-height:0}#topline{display:block;border:0;padding:0}#topline span{display:block}.parts{grid-template-columns:1fr 1fr}.facts{gap:24px}.time{font-size:13px}}
+@media(max-width:760px){header{height:58px}.sig{gap:9px}.headline{margin:26px 0 18px;align-items:start;flex-direction:column}.headline .cap{text-align:left;display:flex;gap:8px;flex-wrap:wrap}.headline br{display:none}nav{gap:13px}nav,.sig,footer,.cap{font-size:11px;letter-spacing:1px}.layout{gap:16px}.sequence{grid-template-columns:repeat(3,1fr);gap:18px 9px}.facts,.parts,#sources{grid-template-columns:1fr}.parts{gap:14px}#topline{grid-column:1/-1;display:flex;padding-bottom:8px;border-bottom:1px solid var(--rule)}.panel{grid-template-columns:1fr 1.3fr;gap:12px;padding:14px}.readout{gap:11px}.tools{gap:8px}.tools button{padding:6px 8px}.tools .time{width:100%;order:3}.tools .row{gap:4px}#tools{gap:7px}#tools label{flex-basis:100%}.plot .cap{font-size:10px}.plot{padding:14px}.plot .row{gap:8px}section{margin-top:43px}.jump{font-size:11px}.jump small{font-size:10px;left:2px;top:2px}#assembly{aspect-ratio:1.35}#instruction{top:9px;left:10px}footer{flex-wrap:wrap}}
+@media(max-width:420px){nav a:last-child{display:none}.readout .cap{letter-spacing:.5px}.readout output{text-transform:none;font-size:15px}h1{font-size:48px}.tools button{font-size:10px;padding:6px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body id="start">
+<header><div class="sig"><svg aria-hidden="true" viewBox="0 0 48 30" fill="#ff8143"><path d="M0 30 14 0h9L9 30zm14 0L28 0h9L23 30zm14 0L42 0h6L34 30z"/></svg> Future World &nbsp;/&nbsp; 02</div><nav><a href="#modeling">Model</a><a href="#timing">Motion</a><a href="#render">Render</a></nav></header>
+<main>
+<div class="headline"><h1>RAIL RUN <em>/ 07</em></h1><div class="cap">A continuous 3D short<br>1920 × 1080 &nbsp; • &nbsp; 24 fps &nbsp; • &nbsp; 24 s</div></div>
+<div class="layout">
+<div>
+<video controls playsinline preload="metadata" aria-label="Rail Run. An orange courier drone darts between two trains, escapes a shower of sparks and lands on a charging pad." poster="@@POSTER@@" id="film" src="data:video/mp4;base64,@@MOVIE@@"></video>
+<div class="tools">
+<div class="row"><button id="prev" aria-label="Previous frame">−1 fr</button><button id="next" aria-label="Next frame">+1 fr</button></div>
+<div class="time"><span id="tc">00.00</span> s &nbsp; <span class="cap" id="fc">001 / 576</span></div>
+<div class="row"><button class="rate" data-rate=".25">¼×</button><button class="rate" data-rate=".5">½×</button><button class="rate active" data-rate="1">1×</button></div>
+</div>
+</div>
+<aside class="panel">
+<div class="row" id="topline"><span class="mono">Track view</span><span class="tag mono">PIP 07</span></div>
+<canvas id="map" aria-label="Plan view of the camera, drone and the two moving trains"></canvas>
+<div class="readout">
+<div><span class="cap">Travel</span><output id="travel">0 m</output></div>
+<div><span class="cap">Height</span><output id="height"></output></div>
+<div><span class="cap">Bank</span><output id="bank"></output></div>
+<div><span class="cap">Vertical FOV</span><output id="fov"></output></div>
+</div>
+<div class="row mono" style="font-size:10px;letter-spacing:.6px;grid-column:1/-1"><span class="cool">◆ Camera</span><span>▰ Train</span><span class="tag">● Drone</span></div>
+</aside>
+</div>
+<div class="sequence">@@CHAPTERS@@</div>
+<section id="modeling">
+<div class="cap tag">01 &nbsp;/&nbsp; Character design</div><h2>A face for the return trip</h2>
+<div class="parts">
+<div>
+<div id="assembly"><img loading="lazy" src="@@FACE@@" alt="Close-up of PIP’s optics and orange housing"><canvas id="model" tabindex="0" aria-label="Interactive PIP model. Drag or use arrow keys to orbit."></canvas><span id="instruction" class="mono">Drag to orbit &nbsp; / &nbsp; Arrow keys</span></div>
+<div id="tools" hidden><label class="mono">Explode <input id="spread" type="range" min="0" max="100" value="0"></label><button id="reverse">Turn 180°</button><button id="reset">Reset</button></div>
+</div>
+<article><h3>Two ways to recognize PIP</h3>
+<p>The first view is all tail lamps and a large painted 07. As the camera slips around the left fan, the front glass reveals two lens barrels and a narrow strip of light. The strip curls into a smile once the feet touch down.</p>
+<p>The fan centers sit 512 mm from the body axis. Each guard wraps around a nine-blade rotor. A thin antenna, flexible cables, small fasteners and chips in the enamel give the moving highlights something to catch.</p>
+<p>The inspection view uses the film’s mesh data with simplified studio lights. It needs WebGL 2 and gzip support in the browser. Separate the assemblies to find the two rotors inside the guards.</p></article>
+</div>
+</section>
+<section id="timing">
+<div class="cap tag">02 &nbsp;/&nbsp; Choreography</div><h2>Six beats in a single take</h2>
+<div class="plot"><div class="row"><span class="cap"><span class="tag">●</span> Distance per screen second</span><span class="cap cool" id="speed">22.0 m/s</span></div><canvas id="timegraph" aria-label="Forward speed along the track over twenty-four seconds. Select a time to seek."></canvas><div class="row"><div class="cap">0 s</div><div class="cap">6 s</div><div class="cap">12 s</div><div class="cap">18 s</div><div class="cap">24 s</div></div></div>
+<div class="facts">
+<article><div class="num">04.35 s</div><h3>Meet the express</h3><p>The oncoming train and PIP close at 67 m/s in world time. A brief slowdown lets the cab fill the frame. The camera arcs through the vacant lane before the second train arrives.</p></article>
+<article><div class="num">07.50 s</div><h3>Thread the gap</h3><p>The second train travels at 52 m/s, overtaking PIP by 30 m/s. A shared clock slows to 11% of normal speed, while the camera keeps orbiting. PIP banks 55° on the planned curve as the sparks scatter.</p></article>
+<article><div class="num">21.29 s</div><h3>Settle on the pad</h3><p>The camera drops toward the deck. The struts compress 18 mm and rebound. The circular pad lights turn green, the fans coast to a stop and PIP glances up.</p></article>
+</div>
+<details><summary>How the motion curves work</summary>
+<p>One set of cubic curves controls lateral position, height and body angles. Another controls the camera’s azimuth, range, elevation, roll, framing and field of view. The graph uses the derivative of the forward position with respect to screen time. Scrub the film to follow the camera marker.</p>
+<pre><code>@@CLOCK@@</code></pre></details>
+</section>
+<section id="render">
+<div class="cap tag">03 &nbsp;/&nbsp; Image formation</div><h2>Light in a moving corridor</h2>
+<div class="parts">
+<figure><img loading="lazy" src="@@SPARK@@" alt="PIP banks between trains as hot particles streak along the corridor"><figcaption>Frame 253. Near sparks open into soft discs while the lens stays focused on the courier.</figcaption></figure>
+<div><h3>160 exposures make one frame</h3>
+<p>For each sample the renderer shifts the lens position, advances time within the exposure and offsets the sample within the pixel. Every frame integrates 18.3 milliseconds of screen time. The result combines depth of field, motion blur and antialiasing in one pass through the sample sequence.</p>
+<p>At each sample, a depth map from a different overhead direction shades the drone. A screen-space pass darkens the small recesses between panels. The final grade adds multiscale bloom, horizontal glare and fine grain.</p></div>
+</div>
+<div class="facts">
+<article><h3>Reflections</h3><p>Eight times per frame, a six-sided camera at the drone records the surroundings. The visor samples sharp reflections. Rougher metal samples softer versions. A second, mirrored camera supplies the wet deck.</p></article>
+<article><h3>Hot metal</h3><p>The rails emit short-lived particles with different launch velocities. Gravity bends each path, and a simple bounce redirects sparks that reach the deck. The renderer samples their positions throughout the exposure.</p></article>
+<article><h3>Sound</h3><p>An original instrumental score generated with Sound carries the chase. Synthesized traction noise, filtered wind and rotor harmonics follow the action. The score fades before docking, leaving a spring impact and a short electronic reply.</p></article>
+</div>
+</section>
+<section id="making">
+<div class="cap tag">04 &nbsp;/&nbsp; Production notes</div><h2>Inside the build</h2>
+<div id="sources"><article><h3>Rebuilding the shot</h3>
+<p>Python and NumPy construct the meshes. ModernGL submits them to OpenGL 4.3 and GLSL shaders on an Intel Iris Xe GPU. FFmpeg encodes the 576 full-resolution frames with H.264 video and 48 kHz AAC stereo.</p>
+<p>The companion <code>production</code> folder contains the build files. This page embeds its own movie, illustrations and inspection mesh.</p></article>
+<article><h3>Reference and direction</h3>
+<p>The premise and 24-second format come from <a class="ref" href="https://x.com/soulseeler/status/2137926407376535619" rel="noreferrer" target="_blank">Zwwwwwy’s Needle Gap on X</a>. Rail Run has its own courier, station, train geometry, camera path and sound design. All images in the film were rendered from the 3D scene.</p>
+<p>The track view shows a moving local window around PIP. Train lengths extend beyond its edges. The height reading follows the body origin above the guideway.</p></article></div>
+<details><summary>Source files and render commands</summary>
+<p><code>pip7.py</code> and <code>rail.py</code> define the objects. <code>flight.py</code> sets their transforms and the lens path. <code>shoot.py</code> runs the render passes. <code>mix.py</code> uses the supplied WAV to assemble the soundtrack. Run the following from <code>production</code> with Python 3.12, NumPy, Pillow, ModernGL, glcontext, Windows fonts and FFmpeg available.</p>
+<pre><code>python maps.py
+python clearance.py
+python shoot.py --w 1920 --spp 160 --aperture 0.0115 --shutter 0.44 --probe 384 --probes 8 --reflections 16 --out frames --resume --frames 0 576
+python mix.py
+python finish.py
+python guide.py</code></pre></details>
+</section>
+</main>
+<footer><span>RAIL RUN &nbsp; / &nbsp; PIP 07</span><a href="#start">Back to film ↑</a></footer>
+<script type="application/octet-stream" id="geometry">@@GEO@@</script>
+<script>const samples=@@DATA@@;
+@@PLAYER@@
+@@MODEL@@
+</script></body></html>
