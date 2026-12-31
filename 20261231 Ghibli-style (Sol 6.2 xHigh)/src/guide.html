@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>The Last Sunseed · Production Notes</title>
+<style>
+:root{--ink:#202b2b;--muted:#52615d;--paper:#f5eee0;--wash:#e8dfcd;--night:#202a30;--honey:#f4c17b;--line:#c9bdab;--serif:Georgia,"Times New Roman",serif;--sans:system-ui,Segoe UI,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.57 var(--sans)}
+a{color:inherit}
+button,input,select{font:inherit}
+button,select,input[type=checkbox]{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #a45736;outline-offset:4px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{font-family:var(--serif);font-weight:400}
+.shell{width:min(1160px,calc(100% - 6rem));margin-inline:auto}
+.topline{position:absolute;top:0;left:0;right:0;z-index:1;color:#fff2d7}
+.topline .shell{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:1.35rem;border-bottom:1px solid #fff2d736}
+.topline a{text-decoration:none}
+.mastmark{display:flex;gap:.77rem;align-items:center;font-size:.78rem;font-weight:650;letter-spacing:.105em;text-transform:uppercase}
+.seedmark{display:block;width:11px;height:18px;background:var(--honey);border:1px solid #f7d298;border-radius:60% 42% 58% 38%;transform:rotate(35deg);box-shadow:0 0 15px #f3be6f74}
+nav{display:flex;gap:1.55rem;font-size:.83rem}
+nav a:hover,.mastmark:hover{color:var(--honey)}
+.cover{position:relative;display:flex;align-items:end;min-height:590px;max-height:860px;height:80vh;color:#fff0d6;background:#434145;isolation:isolate}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 50%;z-index:-3}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(30,34,43,.91),rgba(30,34,43,.66) 31%,rgba(30,34,43,.38) 51%,transparent 83%),linear-gradient(0deg,rgba(30,32,39,.63),transparent 44%,rgba(28,30,36,.16) 80%,rgba(28,30,36,.52));z-index:-2}
+.cover .shell{padding-bottom:4.6rem;padding-top:7rem}
+.cover h1{font-size:clamp(4rem,8.2vw,8.2rem);letter-spacing:-.065em;line-height:.88;max-width:9ch;text-wrap:balance}
+.cover .dek{max-width:480px;margin-top:1.45rem;font-size:clamp(1rem,1.9vw,1.23rem);color:#f9ead5}
+.coverlinks{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.8rem}
+.action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.63rem 1.05rem;background:#f1c27e;color:#2d2926;font-weight:650;border:1px solid transparent;border-radius:4px;text-decoration:none;font-size:.87rem}
+.action:hover{background:#ffdb9d}
+.secondary{background:#252e34b3;color:#fff1d6;border-color:#e2c69e6e}
+.secondary:hover{background:#38464a}
+.metrics{border-bottom:1px solid var(--line);background:#ebe2d1}
+.metrics .shell{display:grid;grid-template-columns:repeat(4,1fr)}
+.metric{padding:1.05rem 1.55rem;border-left:1px solid var(--line)}
+.metric:first-child{padding-left:0;border-left:none}
+.metric strong{display:block;font:1.74rem/1.13 var(--serif)}
+.metric span{color:var(--muted);font-size:.81rem}
+.block{padding-block:clamp(3.3rem,7.2vw,6.5rem)}
+.intro{display:flex;align-items:end;justify-content:space-between;gap:1.7rem;margin-bottom:2rem}
+.intro p{max-width:410px;color:var(--muted)}
+.eyebrow{display:block;font-size:.72rem;letter-spacing:.13em;font-weight:700;text-transform:uppercase;color:#80553e;margin-bottom:.5rem}
+h2{font-size:clamp(2.5rem,5vw,4rem);line-height:1;letter-spacing:-.04em}
+.screen-section{background:var(--night);color:#f3e8d5}
+.screen-section .eyebrow{color:#e7b984}
+.screen-section .intro p{color:#c8cfc5}
+.inspector{border:1px solid #77847d86;background:#151e26;border-radius:7px;overflow:hidden}
+.stage{aspect-ratio:16/9;position:relative;background:#101920;overflow:hidden}
+.stage canvas,.stage img,.stage video{width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+.stage canvas{touch-action:none}
+.stage canvas.orbit{cursor:grab}
+.stage canvas.orbit:active{cursor:grabbing}
+.stage .placeholder{display:grid;position:absolute;inset:0;place-items:center;background:linear-gradient(0deg,#131a2a6e,#121b2320)}
+.stage .placeholder[hidden],.stage [hidden]{display:none}
+.stage-msg{position:absolute;inset:auto 1rem 1rem auto;background:#1b252bd8;padding:.3rem .68rem;color:#fbe9c7;font-size:.78rem;border-radius:3px}
+.stage-msg:empty{display:none}
+.toolbar{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:1rem;padding:.9rem 1rem;background:#253139}
+.toolbar .action{min-width:89px}
+.toolbar input[type=range]{width:100%;accent-color:#f2c17e}
+.toolbar output{font:600 .82rem/1.1 ui-monospace,Consolas,monospace;white-space:nowrap}
+.toolbar select{min-width:167px;padding:.4rem;background:#202a30;border:1px solid #758078;border-radius:3px;color:#eee4d3}
+.toolbar button:disabled,.toolbar select:disabled,.toolbar input:disabled{opacity:.49;cursor:default}
+.detailsbar{display:flex;flex-wrap:wrap;gap:.7rem 1.7rem;padding:.82rem 1rem 1rem;color:#d2d6cb;font-size:.86rem}
+.detailsbar label{display:flex;align-items:center;gap:.45rem;color:#e5d9c8}
+.detailsbar input{accent-color:#f2c17e}
+.detailsbar .livehint{margin-left:auto;min-height:1.4rem}
+.note{font-size:.85rem;color:#c2c7bf;margin-top:.95rem}
+.reel{margin-top:1.75rem;max-width:730px}
+.reel summary{cursor:pointer;padding-bottom:.55rem;color:#f0cc9b}
+.reel video{display:block;width:100%;aspect-ratio:16/9;background:#101820;border-radius:4px}
+.shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.05rem}
+.shot{display:block;text-align:left;color:var(--ink);border:1px solid #c9bdab;background:#f7f0e3;padding:0 0 .82rem;border-radius:4px;overflow:hidden;transition:border-color .18s,box-shadow .18s,transform .18s}
+.shot:hover{transform:translateY(-3px);border-color:#8c5c45;box-shadow:0 5px 10px #51403216}
+.shot[aria-pressed=true]{outline:2px solid #a55b38;outline-offset:1px;background:#f0dfc5}
+.shot img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#55636b}
+.shot .shot-time{display:block;margin:.65rem .72rem .09rem;color:#7a5141;font:700 .71rem/1.1 ui-monospace,Consolas,monospace;letter-spacing:.05em}
+.shot strong{display:block;margin:0 .72rem;font:1.18rem/1.24 var(--serif)}
+.pipeline{background:#e9e0cf;border-block:1px solid var(--line)}
+.pipeline .split{display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);gap:clamp(1.4rem,5.5vw,5rem);align-items:start}
+.pipeline ul{list-style:none;margin:0;padding:0}
+.pipeline li{padding:1rem 0 1.04rem;border-top:1px solid var(--line);display:grid;gap:.31rem}
+.pipeline li:last-child{border-bottom:1px solid var(--line)}
+.pipeline h3{font-size:1.48rem;line-height:1.16}
+.pipeline p{font-size:.95rem;color:#3c4c46}
+.production-frame img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px}
+.production-frame figcaption{font-size:.85rem;color:var(--muted);margin-top:.76rem}
+.color-strip{height:13px;margin-top:1.55rem;border-radius:3px;overflow:hidden;display:flex}
+.color-strip span{flex:1}
+.color-strip span:nth-child(1){background:#9cad67}
+.color-strip span:nth-child(2){background:#62a7ad}
+.color-strip span:nth-child(3){background:#4a637e}
+.color-strip span:nth-child(4){background:#cf9d81}
+.color-strip span:nth-child(5){background:#74769c}
+.build-grid{display:grid;grid-template-columns:1.08fr 1fr;gap:clamp(1.65rem,6vw,5rem)}
+.build-grid h3{font-size:1.67rem;margin-bottom:.55rem}
+.build-grid p+p{margin-top:.85rem}
+.build-grid p{color:#42514c}
+pre{margin:1rem 0;padding:.95rem 1rem;background:#263738;color:#f4e8d1;border-radius:4px;overflow:auto}
+code{font: .85rem/1.53 ui-monospace,Consolas,monospace}
+.files{list-style:none;margin:.73rem 0 0;padding:0;border-top:1px solid var(--line)}
+.files li{border-bottom:1px solid var(--line);padding:.63rem 0;font-size:.88rem}
+.files code{display:block;color:#83472f;font-weight:650}
+.footer{padding:2rem 0;color:#e4d9c4;background:#273334;font-size:.86rem}
+.footer .shell{display:flex;justify-content:space-between;align-items:start;gap:1.8rem}
+.footer p{max-width:650px}
+@media(max-width:910px){
+  .shell{width:calc(100% - 3.2rem)}
+  .cover{height:72vh}
+  .shots{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pipeline .split{gap:2.2rem}
+}
+@media(max-width:650px){
+  .shell{width:calc(100% - 2rem)}
+  .cover{height:72vh;min-height:550px}
+  .cover img{object-position:68% 50%}
+  .cover .shell{padding-bottom:2.8rem}
+  .cover h1{font-size:clamp(3.5rem,12.5vw,5rem)}
+  .metrics .shell{grid-template-columns:repeat(2,1fr)}
+  .metric:nth-child(3){border:0;padding-left:0}
+  .metric:nth-child(n+3){border-top:1px solid var(--line)}
+  .intro{align-items:start;flex-direction:column;gap:.8rem}
+  .toolbar{grid-template-columns:auto 1fr auto;gap:.65rem}
+  .toolbar select{grid-column:1/-1;width:100%}
+  .detailsbar .livehint{flex-basis:100%;margin-left:0}
+  .shots{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+  .pipeline .split,.build-grid{grid-template-columns:1fr}
+  .pipeline .split{gap:1.5rem}
+  .footer .shell{flex-direction:column}
+  nav{gap:.75rem;font-size:.76rem}
+  .mastmark{font-size:.64rem}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.shot{transition:none}}
+</style>
+</head>
+<body id="top">
+<header class="topline">
+  <div class="shell">
+    <a class="mastmark" href="#top"><i class="seedmark" aria-hidden="true"></i>Production notes</a>
+    <nav aria-label="On this page"><a href="#inspect">3D viewer</a><a href="#shots">Shots</a><a href="#build">Build</a></nav>
+  </div>
+</header>
+<section class="cover" aria-labelledby="film-title">
+  <img src="@@COVER@@" alt="" width="1280" height="720">
+  <div class="shell">
+    <h1 id="film-title">The Last Sunseed</h1>
+    <p class="dek">A fox courier carries the last warm seed across a stormy coast to a wind tower on a distant island.</p>
+    <div class="coverlinks">
+      <a class="action" href="#inspect">Inspect the 3D scene</a>
+      <a class="action secondary" href="The%20Last%20Sunseed.mp4">Open the full film</a>
+    </div>
+  </div>
+</section>
+<section class="metrics" aria-label="Film specifications">
+  <div class="shell">
+    <div class="metric"><strong>54 s</strong><span>Running time</span></div>
+    <div class="metric"><strong>11</strong><span>Camera setups</span></div>
+    <div class="metric"><strong>1920 × 1080</strong><span>Full HD frame</span></div>
+    <div class="metric"><strong>24 fps</strong><span>1,296 frames</span></div>
+  </div>
+</section>
+<main>
+  <section class="screen-section block" id="inspect">
+    <div class="shell">
+      <div class="intro">
+        <div><span class="eyebrow">Live WebGL 2</span><h2>Inspect the scene</h2></div>
+        <p>Scrub to a moment in the film, switch to the orbit camera, or toggle the shadow map. The viewer rebuilds the same models and lighting used by the render.</p>
+      </div>
+      <div class="inspector">
+        <div class="stage" id="stage">
+          <img id="poster" src="@@POSTER@@" alt="The courier banks above the sea on the approach to the wind tower." width="768" height="432">
+          <canvas id="viewport" width="864" height="486" tabindex="0" aria-label="Interactive 3D film scene" hidden></canvas>
+          <div class="placeholder" id="placeholder"><button class="action" id="enable" type="button">Load the 3D scene</button></div>
+          <div class="stage-msg" id="stage-msg" role="status"></div>
+        </div>
+        <div class="toolbar" aria-label="Playback controls">
+          <button class="action" id="play" type="button" aria-pressed="false" disabled>Play</button>
+          <input id="time" type="range" min="0" max="53.99" value="37.55" step=".01" aria-label="Time in film" disabled>
+          <output id="position" for="time">00:37.55</output>
+          <select id="cut" aria-label="Camera setup" disabled>@@OPTIONS@@</select>
+        </div>
+        <div class="detailsbar">
+          <label><input id="orbit" type="checkbox" disabled> Orbit camera</label>
+          <label><input id="shadow" type="checkbox" checked disabled> Cast shadows</label>
+          <span class="livehint" id="hint"></span>
+        </div>
+      </div>
+      <p class="note" id="shot-note">The wind tower appears. The glider approaches the island and touches down.</p>
+      <details class="reel">
+        <summary>Play an excerpt from the finished film</summary>
+        <video controls preload="none" playsinline poster="@@POSTER@@" aria-label="Film excerpt from the storm to the island" src="@@REEL@@"></video>
+      </details>
+    </div>
+  </section>
+  <section id="shots" class="block shell">
+    <div class="intro">
+      <div><span class="eyebrow">Edit</span><h2>Eleven shots</h2></div>
+      <p>Select a rendered frame to open that camera setup in the inspector.</p>
+    </div>
+    <div class="shots" id="shot-list">@@SHOTLIST@@</div>
+  </section>
+  <section class="pipeline block" id="pipeline">
+    <div class="shell">
+      <div class="intro">
+        <div><span class="eyebrow">Image construction</span><h2>From mesh to frame</h2></div>
+        <p>A continuous flight path ties the cuts together. Lighting and camera choices follow the courier from a close-up in the meadow to a wide view over the island.</p>
+      </div>
+      <div class="split">
+        <figure class="production-frame">
+          <img src="@@BLOOM@@" alt="Glowing seeds spread through the island meadow beside the wind tower." width="768" height="432">
+          <figcaption>Flower buds open as the wave reaches their world position. The lantern room lights as the trailing particles reach the tower.</figcaption>
+          <div class="color-strip" role="img" aria-label="Palette from meadow green through coastal teal, storm blue, sunset peach and dusk violet"><span></span><span></span><span></span><span></span><span></span></div>
+        </figure>
+        <ul>
+          <li><h3>Modeling and surfaces</h3><p>Parametric patches form the glider’s bowed canvas, curved hull, cliffs and sea swells. Instanced meshes supply grass, flowers and roof tiles. World-space noise adds pigment variation, stone layers and wind-driven ripples.</p></li>
+          <li><h3>Performance and camera</h3><p>A cubic spline steers the glider, with bank angles timed to the turns. The fox uses separate transforms for its eyelids, goggles, paws, tail and scarf. The seed follows the paws until it settles into the plinth, and gusts bend the meadow grass.</p></li>
+          <li><h3>Light and lens</h3><p>Each setup places a directional shadow map around the action. The depth buffer softens focus and darkens contact points. A downsampled, two-pass blur spreads bright highlights. Distance fog unifies the sky, water and cliffs.</p></li>
+          <li><h3>Motion and sound</h3><p>Four spatial samples and two shutter-time samples smooth edges and movement. The stereo effects track times wind gusts, wheel contact, rain, thunder and seed impacts to the edit.</p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="block shell" id="build">
+    <div class="intro">
+      <div><span class="eyebrow">Reproduction</span><h2>Render the film</h2></div>
+      <p>Run these commands from the project folder with Node.js 22 or newer, Chrome or Edge, FFmpeg, and Python 3.</p>
+    </div>
+    <div class="build-grid">
+      <div>
+        <h3>Render and encode</h3>
+        <pre><code>node src/render.mjs film
+python src/sound.py
+node src/render.mjs final
+node src/build-guide.mjs</code></pre>
+        <p>The renderer can resume from completed two-second segments in <code>.work/parts</code>. Source changes generate a new cache key. The final command assembles the offline guide from the finished MP4 and source.</p>
+        <p>The MP4 uses H.264 High Profile with Rec. 709 color and a 48 kHz stereo AAC mix. The effects are synthesized from noise, filters, envelope curves and short resonators.</p>
+      </div>
+      <div>
+        <h3>Source map</h3>
+        <ul class="files">
+          <li><code>01-engine.js</code> WebGL 2 passes, instancing, shadow map, focus and bloom</li>
+          <li><code>02-art.js</code> Courier, goggle and wing geometry, and seed model</li>
+          <li><code>03-world.js</code> Terrain, foliage, architecture and coastline</li>
+          <li><code>04-film.js</code> Flight path, time cues, camera edit and weather effects</li>
+          <li><code>render.mjs · sound.py · build-guide.mjs</code> Frame capture, stereo effects, muxing and guide export</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="footer">
+  <div class="shell">
+    <p>An original 3D short inspired by the airborne delivery premise of <a href="https://x.com/askKlaus/status/2138261673022804210">the X reference</a>. The story, models, shots and sound effects were created for this film.</p>
+    <a href="#top">Back to top ↑</a>
+  </div>
+</footer>
+<script>
+@@ENGINE@@
+@@VIEWER@@
+</script>
+</body>
+</html>
