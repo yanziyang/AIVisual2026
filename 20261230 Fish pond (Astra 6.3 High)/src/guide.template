@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Garden in a Drop · Making the film</title>
+<style>
+:root{color-scheme:dark;--ink:#f3f0e5;--mute:#b0bbb4;--gold:#f0bb74;--line:#31413d;--deep:#0c1615;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.65 "Segoe UI",sans-serif}
+p{max-width:65ch;color:var(--mute);margin:0 0 1.2em}
+button,select,a{font:inherit;color:inherit;cursor:pointer}
+button,select{background:none;border:0;padding:0;text-align:left}
+a{text-decoration:none}
+button:hover,a:hover{color:var(--gold)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:5px}
+.wrap{width:min(88%,1240px);margin:auto}
+h1,h2,h3,em{font:400 1em/1.07 var(--serif);letter-spacing:-.036em;margin:0}
+h1{font-size:clamp(57px,7.5vw,123px);text-shadow:0 3px 35px #0006}
+h1 em{font-style:italic;color:#ffe2ab}
+h2{font-size:clamp(38px,4.2vw,72px);margin:.24em 0 .5em}
+h3{font-size:clamp(25px,2.15vw,36px);margin:.6em 0 .45em}
+.label,.num,footer,small,output,nav{font:12px/1.5 Consolas,"Courier New",monospace;letter-spacing:.105em;text-transform:uppercase}
+.label,.num,output{color:var(--gold)}
+.hero{min-height:min(90vh,880px);position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.hero>img,.hero:before{position:absolute;width:100%;height:100%;object-fit:cover;z-index:-2}
+.hero:before{content:"";background:linear-gradient(90deg,#061210d6,transparent 79%),linear-gradient(#04110e88,transparent 27%,transparent 55%,var(--deep));z-index:-1}
+nav,nav>div,.row,.chapterbar,.tools,footer{display:flex;align-items:center;justify-content:space-between;gap:1.5em}
+nav.wrap{padding:29px 0;margin:0 auto}
+.stamp{display:flex;gap:12px;align-items:center}
+.mark{width:37px;height:22px;display:inline-grid;place-items:center;border:1px solid var(--gold);border-radius:50%}
+.mark:before{content:"";width:60%;height:55%;border:1px solid var(--gold);border-radius:50%}
+.heroText{padding:9vh 0 8vh}
+.heroText .label{display:block;margin-bottom:1.6em}
+.play{display:flex;align-items:center;gap:15px;margin-top:32px;font-weight:600}
+.play span{width:55px;height:55px;display:grid;place-items:center;background:var(--ink);color:#192a25;border-radius:50%;font-size:18px;padding-left:3px}
+.play:hover span{background:var(--gold)}
+.play small{letter-spacing:.04em;color:var(--mute);font-size:13px}
+.chapterbar{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;margin-top:16px}
+.chapterbar button{font-size:14px;line-height:1.3;align-self:start}
+.chapterbar img{aspect-ratio:16/10;object-fit:cover;filter:brightness(.89);transition:filter .2s}
+.chapterbar button:hover img{filter:brightness(1.24)}
+.chapterbar small{color:var(--gold);display:block;margin:8px 0 3px;font-size:11px}
+img,video{width:100%;display:block}
+section{border-top:1px solid var(--line);padding:80px 0}
+#shots{padding:25px 0 68px;border:0}
+.split{display:grid;grid-template-columns:1fr 1.85fr;gap:6%;align-items:center}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:start}
+.pair img{margin:0 0 25px}
+figure{margin:0}
+.cap{color:var(--mute);font-size:14px;line-height:1.48;margin:.85em 0 0}
+.tools{justify-content:flex-start;gap:1.4rem;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tools button{padding:10px 0;border-bottom:2px solid transparent}
+.tools button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.layer{margin-top:15px}
+.layer img,#splash{aspect-ratio:16/9;object-fit:cover}
+input{width:100%;accent-color:var(--gold);margin:17px 0 7px;cursor:ew-resize}
+.meter{display:flex;gap:1em;justify-content:space-between;align-items:center}
+.meter button{font-size:14px}
+output{letter-spacing:.01em;text-transform:none}
+code,pre{font:14px/1.65 Consolas,monospace}
+code{color:#f1d1a3}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;margin:1.6em 0 2.2em}
+th,td{border-bottom:1px solid var(--line);padding:.82em .4em;text-align:right}
+th{color:var(--gold);font-weight:500}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td:last-child{white-space:nowrap}
+@media(max-width:560px){table{font-size:12px}th,td{padding:.8em .28em}}
+pre{background:#07100f;padding:25px;max-height:460px;overflow:auto;border:1px solid #253531;tab-size:4;color:#c2d6ce}
+select{padding:8px 16px;background:#182825;border:1px solid var(--line);font:15px Consolas,monospace}
+details{margin-top:2em;border-block:1px solid var(--line);padding:18px 0}
+summary{cursor:pointer;color:var(--gold)}
+details p{margin-top:1em}
+footer{border-top:1px solid var(--line);color:var(--mute);padding:28px 0 46px;font-size:11px}
+dialog{width:min(94vw,1360px);border:0;padding:0;background:#07110f}
+dialog::backdrop{background:#030706ed}
+dialog .row{padding:12px 18px}
+dialog button{font-size:16px}
+video{max-height:78vh;background:#000}
+@media(max-width:840px){nav>div{gap:1em}nav.wrap{font-size:11px}.split,.pair{display:block}.pair article+article{margin-top:54px}.chapterbar{grid-template-columns:repeat(3,1fr);gap:15px 7px}section{padding:54px 0}.hero{min-height:640px}.heroText{padding-top:70px}figure{margin-top:25px}.row{flex-wrap:wrap}}
+@media(max-width:560px){.hero{min-height:82svh}.stamp{font-size:0;gap:0}nav>div{gap:11px}nav.wrap{font-size:10px}.heroText .label{font-size:10px}.chapterbar button{font-size:12px}.tools{font-size:13px;gap:12px}footer{flex-wrap:wrap}.meter{gap:7px}.meter button,output{font-size:12px}.cap{font-size:13px}.wrap{width:90%}pre{padding:13px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body id="top">
+<header class="hero">
+<img alt="" src="@@HERO@@">
+<nav class="wrap"><a class="stamp" href="#top"><span class="mark"></span>Production notes</a><div><a href="#shots">Film</a><a href="#water">Water</a><a href="#layers">Layers</a><a href="#source">Source</a></div></nav>
+<div class="wrap heroText">
+<span class="label">3D short film &nbsp; / &nbsp; 48 seconds</span>
+<h1>A Garden<br><em>in a Drop</em></h1>
+<button class="play" onclick="watch(0)"><span aria-hidden="true">▶</span>Play the film <small>00:48</small></button>
+</div>
+</header>
+<main class="wrap">
+<section id="shots"><div class="row"><span class="label">Nine shots</span><small>1920 × 1080 &nbsp;·&nbsp; 24 fps</small></div>
+<div class="chapterbar" id="chapters"></div>
+<p class="cap">Select a shot to play from that moment. This page includes a 720p viewing copy with stereo sound. The separate MP4 is the Full HD master.</p>
+</section>
+<section id="water" class="split">
+<div><span class="num">01 &nbsp; / &nbsp; Slow motion</span>
+<h2>The life of<br>a ripple</h2>
+<p>At thirteen seconds, a drop lands in the basin. The surface dips, its rim breaks into points, and the depression collapses into a narrow column. A smaller bead lifts away.</p>
+<p>Drag through the impact. About 0.30 seconds of motion occupy 4.5 seconds of screen time. The camera gradually returns to a faster pace as the rings spread.</p></div>
+<figure><img id="splash" alt="A water drop hitting the pond">
+<input id="range" aria-label="Scrub the impact sequence" type="range" step="1" min="0" max="35" value="7">
+<div class="meter"><button onclick="jump(6)">Crown</button><button onclick="jump(15)">Rebound</button><button onclick="jump(31)">Ripples</button><output id="stamp"></output></div>
+<figcaption class="cap">Every third frame from the final render. The two clocks show screen time and simulated time after contact.</figcaption>
+</figure>
+</section>
+<section class="pair">
+<article><img src="@@GLASS@@" alt="The garden refracted through a suspended drop">
+<span class="label">Optics</span><h3>Inside the bead</h3>
+<p>Six views from near the spout form a cube map. The shader bends a ray at the front and back of the drop and looks up the garden in the resulting direction. The image turns upside down like the view through a tiny lens.</p>
+<p>The drop stretches as it releases. Its optical calculation assumes a sphere, and the six views stay fixed during the fall. Look closely and you can see the small difference between the silhouette and the reflected scene.</p></article>
+<article><img src="@@SURFACE@@" alt="Rings spreading away from the impact">
+<span class="label">Surface</span><h3>Two families of waves</h3>
+<p>A radial mesh puts its smallest triangles near the impact. Two damped wave packets move out at different speeds. A short-lived depression, a scalloped rim and a central peak shape the splash. The smaller droplets follow ballistic arcs.</p>
+<p>This is an animated height field. It can form sharp peaks, but it cannot fold back over itself. The secondary beads are separate meshes.</p></article>
+</section>
+<section class="split">
+<div><span class="label">02 &nbsp; / &nbsp; Underwater</span><h2>At eye level</h2>
+<p>At 17.5 seconds the camera slips below the surface. Focus passes from the gold koi to the red-and-white fish behind it. The fish above its back is a reflection on the underside of the ripples.</p>
+<p>A second camera supplies that reflection. For the shafts of light, the shader takes 18 samples along each viewing ray. It also reduces red light faster than green or blue as the distance through the water increases.</p></div>
+<figure><img alt="A red and white koi beside reeds, reflected in the surface above" src="@@DIVE@@"><figcaption class="cap">At this distance the gill covers, barbels and individual fin rays become visible.</figcaption></figure></section>
+<section id="layers"><span class="label">03 &nbsp; / &nbsp; Rendering</span>
+<h2>Below the surface</h2>
+<p>The same moment at four stages. Switch views to see how much of the finished frame comes from the geometry beneath the water.</p>
+<div class="tools" id="tools"></div><figure class="layer"><img alt="Pond rendering layer" id="pass"><figcaption class="cap" id="passnote" aria-live="polite"></figcaption></figure>
+</section>
+<section class="pair">
+<article><img src="@@FISH@@" alt="Koi with white fins and vermilion markings"><span class="label">Movement</span><h3>Four koi, four rhythms</h3>
+<p>Each fish follows a curved path with its own depth and speed. A wave travels down its spine, growing toward the tail. The paired fins sweep separately, while the dorsal fin bends with the back.</p>
+<p>The skin uses coordinates fixed to the body. The orange and black patches stay on the same scales as the fish turns. A second pattern adds a faint edge to each scale.</p></article>
+<article><img src="@@WINGS@@" alt="Blue dragonfly hovering beside a red maple leaf"><span class="label">Detail</span><h3>A pause above the leaf</h3>
+<p>The dragonfly has ten abdominal sections, six jointed legs and two pairs of wings. The front and back wings beat out of phase. Their membranes pick up the scene behind them, then add veins and a shifting iridescent tint.</p>
+<p>The camera moves closer as the insect slows. The dragonfly and the leaf come into focus together while the fish continue beneath them.</p></article>
+</section>
+<section class="split">
+<div><span class="label">04 &nbsp; / &nbsp; Light and sound</span><h2>Late light</h2>
+<p>The sun moves across the pond in the closing shots. A noise pattern breaks up the light as if branches were moving overhead. A shadow map places the bamboo, fish and leaves in that light.</p>
+<p>The Sound plugin generated the instrumental score, garden ambience and underwater effects. The mix adds short synthesized bubble tones and bursts of filtered noise timed to the drops. In slow motion, the splash sounds lower and rings out longer.</p></div>
+<figure><img src="@@DUSK@@" alt="Warm sunlight falling across the basin"><figcaption class="cap">The opening and closing views use the same garden. The camera pulls back as the light warms.</figcaption></figure>
+</section>
+<section id="source">
+<span class="label">05 &nbsp; / &nbsp; Implementation</span><h2>From code to film</h2>
+<p>Python and NumPy construct the meshes. ModernGL draws them with GLSL shaders on Intel Iris Xe graphics. Each of the 1,152 frames combines samples across the lens aperture, each pixel and a short interval of motion. The splash gets the most samples to keep its fine spray and sharp highlights clear.</p>
+<table aria-label="Render settings by shot">
+<thead><tr><th scope="col">Shots</th><th scope="col">Samples per frame</th><th scope="col">Render size</th></tr></thead>
+<tbody><tr><td>Opening and dusk</td><td>40</td><td>2560 × 1440</td></tr>
+<tr><td>Bamboo and free fall</td><td>56</td><td>2560 × 1440</td></tr>
+<tr><td>Impact</td><td>64</td><td>2560 × 1440</td></tr>
+<tr><td>Underwater and maple leaf</td><td>48</td><td>2560 × 1440</td></tr>
+<tr><td>Overhead koi and dragonfly</td><td>28</td><td>1920 × 1080</td></tr></tbody>
+</table>
+<p>The larger frames are downsampled to 1920 × 1080. FFmpeg assembles the nine shots and encodes the film as H.264 video with stereo AAC audio.</p>
+<p>Water reflection uses a second camera mirrored across the surface. Refraction below the waterline uses an apparent-depth adjustment and a screen-space offset. The bright patterns on the stones are procedural caustics. These approximations keep the render practical on integrated graphics.</p>
+<div class="row"><label for="file">Browse the production code</label><select id="file"></select></div>
+<pre id="code" tabindex="0"></pre>
+<details><summary>Rebuilding from the project files</summary>
+<p>Use Python 3.12 with the packages listed in <code>src/requirements.txt</code>, an OpenGL 3.3 context, FFmpeg and FFprobe. Keep the three original WAV files in <code>src</code>. Run the following commands from the film folder. The base pass writes the overhead koi and dragonfly sequences. Each insert has its own script. The renderer reuses frames already present in its output folders. Use empty frames, macro, splash, leaf, dive and rim folders for a fresh render after edits.</p>
+<pre>python -m pip install -r src/requirements.txt
+python src/garden.py
+python src/film.py
+python src/macro.py --final
+python src/splash.py --final
+python src/autumn.py --final
+python src/dive.py --final
+python src/rim.py --final
+python src/mix.py
+python src/studies.py
+python src/encode.py
+python src/guide.py</pre>
+<p>The standalone page embeds its own video, images and code for inspection. The full project folder supplies the audio and build scripts for a new render.</p>
+</details>
+<p class="cap">Visual reference &nbsp; <a href="https://x.com/VincentWei93/status/2137571834002555243" target="_blank" rel="noopener">VincentWei93’s bamboo and stone basin ↗</a>. All pictures in this film were rendered from the original 3D scene.</p>
+</section>
+<footer><span>A Garden in a Drop &nbsp;·&nbsp; Making the film</span><a href="#top">Back to top ↑</a></footer>
+</main>
+<dialog id="player" aria-label="Film player"><div class="row"><span>A Garden in a Drop</span><button id="close">Close &nbsp;×</button></div><video id="movie" controls playsinline preload="metadata" aria-label="A Garden in a Drop, 48 seconds, instrumental soundtrack" src="@@VIDEO@@"></video></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const shots=@@CHAPTERS@@, splash=@@SPLASH@@, passes=@@PASSES@@, files=@@CODE@@;
+const v=$('movie'),player=$('player');
+function watch(t){
+ player.showModal();
+ v.currentTime=t;
+ v.play().catch(()=>{});
+}
+$('close').onclick=()=>player.close();
+player.onclose=()=>v.pause();
+for(const [name,start,pic] of shots){
+ const b=document.createElement('button');
+ b.innerHTML='<img alt=""><small></small><span></span>';
+ b.firstChild.src=pic;
+ b.children[1].textContent='00:'+String(Math.floor(start)).padStart(2,'0')+(start%1?'.5':'');
+ b.lastChild.textContent=name;
+ b.onclick=()=>watch(start);
+ $('chapters').appendChild(b);
+}
+function jump(j){
+ $('range').value=j;
+ $('splash').src=splash[j][0];
+ $('stamp').value=splash[j][1];
+}
+$('range').oninput=e=>jump(+e.target.value);
+jump(7);
+function pass(i){
+ const [title,src,text]=passes[i];
+ $('pass').src=src;
+ $('pass').alt=title+' view of the koi';
+ $('passnote').textContent=text;
+ [...$('tools').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+}
+passes.forEach(([title],i)=>{
+ const b=document.createElement('button');
+ b.textContent=title;
+ b.onclick=()=>pass(i);
+ $('tools').appendChild(b);
+});
+pass(0);
+for(const name of Object.keys(files))$('file').add(new Option(name,name));
+$('file').onchange=()=>{$('code').textContent=files[$('file').value];$('code').scrollTop=0};
+$('file').onchange();
+</script></body></html>
