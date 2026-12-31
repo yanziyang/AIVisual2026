@@ -1,0 +1,4 @@
+layout(location=0)in vec4 aC;layout(location=1)in vec4 aO;layout(location=2)in vec4 aE;uniform mat4 uVP;uniform float uAge;uniform vec4 uAt;out vec3 vP,vN;out vec4 vW;out float vG;
+vec3 place(vec3 p){float c=cos(uAt.w),s=sin(uAt.w);return vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s)+uAt.xyz;}
+void main(){float g=uAge-aC.w,k=g<=0.?0.:pow(min(g/max(1.02-aC.w,.02),1.),1.12);k*=1.-smoothstep(aE.z,aE.z+.05,uAge);if(aE.z<9.&&aE.z<1.&&uAge>aE.z+.05)k=0.;float R=aE.w*k;if(g>0.)R=max(R,min(aE.w,.0007+.05*min(g,.02)));if(k<=0.)R=0.;if(uHook.x>0.&&uHook.w>0.){float u=clamp((uHook.w-aC.y)/.0085,0.,1.);R+=.0024*min(1.,uHook.x)*sqrt(max(4.*u*(1.-u),0.))*(1.-.35*u);}float fl=length(aO.xyz)/max(aE.w,1e-5);vec3 n=normalize(aO.xyz);
+ vec3 p=aC.xyz+n*R*mix(1.,fl,smoothstep(.12,.6,uAge));p=sway(p,aE.y);n=hookV(n,hookA(aC.y));vP=place(p);vN=place(n)-uAt.xyz;vW=vec4(aO.w,aE.x,R,aE.w);vG=g;gl_Position=uAge>aE.z+.05||g<-.12?vec4(2.,2.,2.,1.):uVP*vec4(vP,1.);}

@@ -1,0 +1,1 @@
+in vec2 uv;out vec4 o;uniform mat3 uRay;uniform int uN;uniform vec2 uJ;void main(){vec3 d=normalize(uRay*vec3(uv*2.-1.,1.));o=vec4(min(skyAll(d,uN,fract(ign(gl_FragCoord.xy+uJ.y*37.)+uJ.x)),vec3(40.)),1.)*.25;}

@@ -1,0 +1,5 @@
+// Adds one picture to the frame, smeared a little along its own motion and lens blur so that few pictures look like many
+in vec2 uv;out vec4 o;uniform sampler2D tL;uniform mat4 uNext;uniform mat3 uRay;uniform vec3 uCam;uniform float uW,uSeed;uniform vec3 uLens;
+void main(){vec4 c=texelFetch(tL,ivec2(gl_FragCoord.xy),0);vec3 r=uRay*vec3(uv*2.-1.,1.);vec4 q=uNext*vec4(uCam+r*c.a,1.);vec2 m=q.w>.0005?q.xy/q.w*.5+.5-uv:vec2(0.);m=clamp(m,-.06,.06);float ml=length(m*vec2(1920.,1080.)),co=min(abs(1./uLens.x-1./c.a)*uLens.y,uLens.z),j=fract(ign(gl_FragCoord.xy)+uSeed*.618);
+ if(ml>.7||co>.6){vec3 s=vec3(0.);float w=0.;for(int i=0;i<10;i++){float f=(float(i)+j)/10.,a=6.2831853*(j*5.3+float(i)*.381966);vec2 y=uv+m*(f-.5)+vec2(cos(a),sin(a))*sqrt(fract(f*3.7+j))*co/vec2(1920.,1080.);vec4 t=textureLod(tL,y,0.);float ct=min(abs(1./uLens.x-1./t.a)*uLens.y,uLens.z),b=ct<co*.45&&t.a<c.a?.06:1.;s+=min(t.rgb,vec3(30.))*b;w+=b;}c.rgb=s/w;}
+ if(any(isnan(c.rgb))||any(isinf(c.rgb)))c.rgb=vec3(0.);o=vec4(clamp(c.rgb,0.,40.)*uW,uW);}

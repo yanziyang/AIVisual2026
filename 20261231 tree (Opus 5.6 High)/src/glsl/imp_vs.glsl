@@ -1,0 +1,3 @@
+// Trees far away: pictures of the film's own tree, lit again in place. i0: x, z, size, random
+layout(location=0)in vec3 aL;layout(location=8)in vec4 i0;uniform mat4 uVP;uniform vec3 uEye;uniform vec4 uWind;uniform vec4 uImp;out vec3 vP;out vec3 vU;out vec3 vR;out float vRn;
+void main(){vec3 b=vec3(i0.x,landH(i0.xy)-.15,i0.y);vec2 f=normalize(uEye.xz-b.xz);vec3 r=vec3(f.y,0.,-f.x);float s=i0.z*uImp.x,fl=fract(i0.w*13.)<.5?-1.:1.;vec2 q=aL.xy;vP=b+r*(q.x-.5)*s*fl+vec3(0.,q.y*s*(.85+.3*fract(i0.w*5.)),0.);vP.xz+=uWind.xy*q.y*q.y*.05*sin(uWind.z*1.4+i0.w*40.);vU=vec3(q,(fract(i0.w*3.7)<uImp.w?uImp.z:uImp.y)+floor(fract(i0.w*7.)*2.));vR=r*fl;vRn=i0.w;gl_Position=uVP*vec4(vP,1.);}

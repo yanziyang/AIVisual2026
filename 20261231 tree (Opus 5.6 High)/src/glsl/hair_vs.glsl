@@ -1,0 +1,3 @@
+// The fuzz of a leaf: thousands of single hairs, each a curved ribbon that faces the camera
+layout(location=0)in vec2 aL;layout(location=8)in vec4 i0;layout(location=9)in vec4 i1;uniform mat4 uVP,uLM;uniform vec3 uCam;out vec3 vP,vT;out vec2 vH;
+void main(){vec3 z=(uLM*vec4(0.,0.,0.,1.)).xyz,b=(uLM*vec4(i0.xyz,1.)).xyz,d=(uLM*vec4(i1.xyz,1.)).xyz-z;float sc=length((uLM*vec4(1.,0.,0.,1.)).xyz-z);d=normalize(d);vec3 g=normalize(cross(d,vec3(.3,.8,.5)));float t=aL.y,L=i0.w*sc;vec3 p=b+d*L*t+g*L*.32*t*t*sin(i1.w*40.),T=normalize(d+g*.64*t*sin(i1.w*40.)),s=normalize(cross(T,uCam-p));p+=s*aL.x*.0000095*(1.-.75*t)*(1.+i1.w);vP=p;vT=T;vH=vec2(t,i1.w);gl_Position=uVP*vec4(p,1.);}
