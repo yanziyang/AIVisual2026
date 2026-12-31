@@ -1,0 +1,72 @@
+// One film frame = N complete pictures added up. Each has its own moment in the shutter time, its own point on the lens, its own point on the Sun's disc
+// and its own three directions of soft light, so motion blur, focus, penumbras and the glow of the Earth all come from the same sum.
+const TX = {}, R = {}, FPS_ = 24, HW = W >> 1, HH = H >> 1;
+function initView() {
+  R.C = target(W, H, gl.RGBA16F, true, { filter: gl.LINEAR }); R.A = target(W, H, gl.RGBA32F); R.O = target(W, H, gl.RGBA8); R.Au = target(HW, HH, gl.RGBA16F, false, { filter: gl.LINEAR }); R.S = [shadowMap(3072), shadowMap(1280), shadowMap(1280), shadowMap(1280)];
+  R.B = []; R.U = []; for (let i = 0, w = W >> 1, h = H >> 1; i < 7; i++, w = max(2, w >> 1), h = max(2, h >> 1)) { R.B.push(target(w, h, gl.RGBA16F)); R.U.push(target(w, h, gl.RGBA16F)); }
+  for (const [n, v, f] of [['obj', V_OBJ, F_OBJ], ['dep', V_DEP, F_DEP], ['add', FSQ, F_ADD], ['plume', V_PLUME, F_PLUME2], ['speck', V_SPECK, F_SPECK], ['aur', FSQ, F_AURORA], ['down', FSQ, F_DOWN], ['up', FSQ, F_UP], ['fin', FSQ, F_FINAL]]) R[n] = program(v, f);
+  const inst = n => { const v = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, 32 * n, gl.DYNAMIC_DRAW); for (let l = 0; l < 2; l++) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 32, l * 16); gl.vertexAttribDivisor(l, 1); } gl.bindVertexArray(null); return { v, b, n, a: new Float32Array(8 * n) }; }; R.iP = inst(64); R.iK = inst(6000);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; R.cv = cv; R.txt = tex2(W, H, gl.RGBA8); R.px = new Uint8Array(W * H * 4);
+}
+// camera: { p, to, roll, fov (across, degrees), ap (lens radius, metres), fd (focus distance) }
+function camBasis(c) { const f = nrm(sub(c.to, c.p)), up = c.up || [0, 1, 0], r0 = nrm(cross(f, up)), u0 = cross(r0, f), a = c.roll || 0; return [add(mul(r0, cos(a)), u0, sin(a)), add(mul(u0, cos(a)), r0, -sin(a)), f]; }
+function camMat(c, jx, jy, lx = 0, ly = 0) {
+  const [r, u, f] = camBasis(c), t = tan(c.fov * PI / 360), k = t * H / W, n = c.near || .06, F = 900, fd = c.fd || 1e4, p = add(add(c.p, r, lx), u, ly), sx = -lx / fd + jx * 2 * t / W, sy = -ly / fd + jy * 2 * k / H;      // the picture plane stays on the focus plane while the eye moves over the lens
+  const P = M4.frustum((-t + sx) * n, (t + sx) * n, (-k + sy) * n, (k + sy) * n, n, F), ff = add(add(f, r, sx), u, sy); return { p, r, u, f, t, k, vp: M4.mul(P, M4.view(p, r, u, f)), ray: new Float32Array([r[0] * t, r[1] * t, r[2] * t, u[0] * k, u[1] * k, u[2] * k, ff[0], ff[1], ff[2]]) };
+}
+const seen = (g, M, s, V) => { const c = M4.pt(M, g.c), d = sub(c, V.p), z = dot(d, V.f), r = g.r * s; if (z < -r) return -1; const q = 1.15; return abs(dot(d, V.r)) - r * sqrt(1 + V.t * V.t) > V.t * q * max(z, 0) + .5 || abs(dot(d, V.u)) - r * sqrt(1 + V.k * V.k) > V.k * q * max(z, 0) + .5 ? -1 : max(z - r, 0); };
+const scaleOf = M => max(hypot(M[0], M[1], M[2]), hypot(M[4], M[5], M[6]), hypot(M[8], M[9], M[10]));
+function lightMap(i, d, foc, objs, U) {
+  const S = R.S[i], r = foc.r * (i ? 1.0 : 1), f = mul(d, -1), [x, y] = basis(f), D = 90, m = M4.mul(M4.ortho(r, r, 0, 2 * D), M4.view(add(foc.c, d, D), x, y, f)); U.uS.set(m, i * 16); U.uSd.set([d[0], d[1], d[2], 2 * r / S.size], i * 4);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, S.fb); gl.viewport(0, 0, S.size, S.size); gl.clear(gl.DEPTH_BUFFER_BIT); use(R.dep, { uVP: m }); const small = r < (i ? 4.5 : 16), u = R.dep.u.uM[0];
+  for (const [g, M] of objs) { const c = sub(M4.pt(M, g.c), foc.c), gr = g.r * scaleOf(M); if (abs(dot(c, x)) > r + gr || abs(dot(c, y)) > r + gr) continue; if (gr < 2 * r / S.size) continue; gl.uniformMatrix4fv(u, false, M); g.draw(small); }
+}
+const TL = Math.cos(LIMB), softDir = (q, k, sky) => { const c = sky ? lerp(TL, -1, q) : lerp(1, TL, q), s = sqrt(max(0, 1 - c * c)), a = k * 2.39996; return [s * cos(a), -c, s * sin(a)]; };
+function skyMaps(s, seed = .5) {
+  const sun = nrm(s.sun), E = s.sunE ?? 10, G = { tOD: TX.od, tAir: TX.airT.tex, tVT: TX.vt, tLand: TX.land, tCloud: TX.cloud, tNse: TX.nse, uSunDir: sun, uSunE: [E, 0, 2600], uSunC: sunColour(sun), uGround: s.ground || [0, 0, 0, 0], uEopt: [s.city ?? 1, s.moon || 0, s.star ?? .15, seed] };
+  gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); bindT(TX.airT); use(TX.pAir, { tOD: TX.od, uSunE: [E, sun[1], 0], uGlow: s.glow || 0, uSz: [256, 512] }); fsq(); bindT(TX.envT); use(TX.pEnv, G); fsq(); edit(TX.envT.tex); gl.generateMipmap(gl.TEXTURE_2D); return G;
+}
+const ORDER = n => { const a = []; const st = max(1, floor(n * .618)); let g = st; const gcd = (a, b) => b ? gcd(b, a % b) : a; while (gcd(g, n) > 1) g++; for (let i = 0; i < n; i++) a.push(i * g % n); return a; };
+function drawFrame(S, fr, N) {
+  const shut = S.shutter ?? .5, tAt = k => (fr + (k / N - .5) * shut) / FPS_, mid = S.at(max(0, fr / FPS_)); stat.tris = stat.calls = 0; gl.disable(gl.CULL_FACE); const G = skyMaps(mid), aur = mid.aurora || 0;
+  if (aur) { const m = camMat(mid.cam, 0, 0); bindT(R.Au); use(R.aur, { uRay: m.ray, tNse: TX.nse, uT: mid.aurT || 0, uK: aur }); fsq(); }
+  bindT(R.A); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); const ord = ORDER(N), ord2 = ORDER(2 * N), sunD = nrm(mid.key?.d || mid.sun), sc = sunColour(nrm(mid.sun)), keyE = mid.key ? mid.key.e : mul(sc, mid.sunE ?? 10), [sx, sy] = basis(sunD), bl = mid.bounce ?? 1, bounce = add(mul(keyE, .040 * bl), [.02, .028, .04], bl * (mid.sunE ?? 10) * .1 * max(0, sin(Math.asin(sunD[1])) + .2) * (mid.key ? 0 : 1));
+  for (let k = 0; k < N; k++) {
+    const t = max(0, tAt(k + .5)), s = N === 1 ? mid : S.at(t), c = s.cam, q = N === 1 ? 0 : sqrt((ord[k] + .5) / N) * (c.ap || 0), qa = ord[k] * 2.39996, V = camMat(c, N === 1 ? 0 : halton(k + 1, 2) - .5, N === 1 ? 0 : halton(k + 1, 3) - .5, q * cos(qa), q * sin(qa)), objs = s.objs, foc = s.foc;
+    const U = { uS: new Float32Array(64), uSd: new Float32Array(16) }, sr = .00465 * sqrt((k + .5) / N) * (N > 1), sa = k * 2.39996 + 1, sd = nrm(add(add(sunD, sx, sr * cos(sa)), sy, sr * sin(sa)));
+    gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.2, 2);
+    lightMap(0, sd, foc, objs, U); lightMap(1, softDir((ord2[2 * k] + .5) / (2 * N), ord2[2 * k]), foc, objs, U); lightMap(2, softDir((ord2[2 * k + 1] + .5) / (2 * N), ord2[2 * k + 1]), foc, objs, U); lightMap(3, softDir((ord[k] + .5) / N, ord[k], true), foc, objs, U); gl.disable(gl.POLYGON_OFFSET_FILL);
+    bindT(R.C); gl.clearColor(0, 0, 0, 1e5); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); const Lp = new Float32Array(16), Ld = new Float32Array(16), Lc = new Float32Array(12); (s.lamps || []).slice(0, 4).forEach((l, i) => { Lp.set([...l.p, l.i], i * 4); Ld.set([...nrm(l.d || [0, 0, -1]), l.cos ?? -1], i * 4); Lc.set(l.c || [1, 1, 1], i * 3); });
+    use(R.obj, { uCam: V.p, uVP: V.vp, uKeyDir: sd, uKeyE: keyE, uBounce: bounce, tNse: TX.nse, tEnv: TX.envT, tHull: TX.hull, tHullB: TX.hullB, tS0: R.S[0].tex, tS1: R.S[1].tex, tS2: R.S[2].tex, tS3: R.S[3].tex, uLp: Lp, uLd: Ld, uLc: Lc, uEmit: s.emit ?? 6, uWin: s.win ?? 2 }, U);
+    const L = []; for (const o of objs) { const d = seen(o[0], o[1], scaleOf(o[1]), V); if (d >= 0) L.push([d, o]); } L.sort((a, b) => a[0] - b[0]); const u = R.obj.u.uM[0]; for (const [d, [g, M]] of L) { gl.uniformMatrix4fv(u, false, M); g.draw(d < 90 / c.fov * 60); }
+    if (s.sky !== false) { gl.depthFunc(gl.LEQUAL); gl.depthMask(false); use(TX.pSky, G, { uRay: V.ray, uCam: V.p, uPx: 2 * V.t / W, uEopt: [G.uEopt[0], G.uEopt[1], G.uEopt[2], halton(k + 1, 5)], uGround: s.ground || G.uGround }); fsq(); gl.depthMask(true); } gl.disable(gl.DEPTH_TEST);
+    bindT(R.A); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); use(R.add, { tC: R.C, tAu: R.Au, uAu: aur ? 1 : 0, uW: 1 / N, uDof: c.ap && N > 1 ? [c.ap / (c.fd || 1) / (2 * V.t) * W / sqrt(N) * .9, c.fd] : [0, 1], uSeed: k }); fsq();
+    if (s.plumes?.length) { const n = min(64, s.plumes.length), a = R.iP.a; s.plumes.slice(0, n).forEach((p, i) => a.set([...p.p, p.L, ...nrm(p.d), p.k], i * 8)); gl.bindVertexArray(R.iP.v); gl.bindBuffer(gl.ARRAY_BUFFER, R.iP.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, a, 0, n * 8); use(R.plume, { uVP: V.vp, uCam: V.p, tC: R.C, tNse: TX.nse, uKeyE: keyE, uW: 1 / N, uT: t }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); }
+    if (s.specks?.length) { const n = min(6000, s.specks.length), a = R.iK.a; for (let i = 0; i < n; i++) a.set(s.specks[i], i * 8); gl.bindVertexArray(R.iK.v); gl.bindBuffer(gl.ARRAY_BUFFER, R.iK.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, a, 0, n * 8); use(R.speck, { uVP: V.vp, uCam: V.p, tC: R.C, uW: 1 / N, uPix: [1 / V.k, H / W] }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); } gl.disable(gl.BLEND); gl.flush();
+  }
+  finish(S, mid, fr);
+}
+function finish(S, mid, fr) {
+  let p = R.A; R.B.forEach((b, i) => { bindT(b); use(R.down, { tC: p, uE: [1 / p.w, 1 / p.h], uFirst: i ? 0 : 1 }); fsq(); p = b; }); p = R.B[6]; for (let i = 5; i >= 0; i--) { bindT(R.U[i]); use(R.up, { tC: p, tB: R.B[i], uE: [1 / p.w, 1 / p.h], uK: 1.05 }); fsq(); p = R.U[i]; }
+  const V = camMat(mid.cam, 0, 0), scr = q => { const v = V.vp, w = v[3] * q[0] + v[7] * q[1] + v[11] * q[2] + v[15]; return [(v[0] * q[0] + v[4] * q[1] + v[8] * q[2] + v[12]) / w * .5 + .5, (v[1] * q[0] + v[5] * q[1] + v[9] * q[2] + v[13]) / w * .5 + .5, w]; }, [sx, sy, w] = scr(add(mid.cam.p, nrm(mid.sun), 500)); let fl = 0;
+  if (w > 0 && sx > -.05 && sx < 1.05 && sy > -.05 && sy < 1.05) { bindT(R.B[3]); const b = new Float32Array(36), T = R.B[3], px = clamp(floor(sx * T.w) - 1, 0, T.w - 3), py = clamp(floor(sy * T.h) - 1, 0, T.h - 3); gl.readPixels(px, py, 3, 3, gl.RGBA, gl.FLOAT, b); let q = 0; for (let i = 0; i < 9; i++) q += b[i * 4] / 9; fl = clamp((q - 3) / 25); }
+  const g = mid.look || {}; let txt = 0; if (S.hud) { const x = R.cv.getContext('2d'); x.reset(); x.setTransform(RS, 0, 0, RS, 0, 0); if (S.hud(x, fr / FPS_, mid, scr) !== false) { gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); edit(R.txt); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, R.cv); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); txt = 1; } }
+  bindT(R.O); use(R.fin, { tC: R.A, tB: R.U[0], tTx: R.txt, uExp: g.exp ?? .74, uTint: g.tint || [1, 1, 1], uFrame: (S.f0 || 0) + fr, uFade: g.fade ?? 1, uWhite: g.white || 0, uTxt: txt, uBloom: g.bloom ?? .10, uCA: g.ca ?? .008, uDesat: g.desat || 0, uFlare: fl * (g.flare ?? 1), uSunP: [sx, sy], uVig: g.vig ?? 1, uSat: g.sat ?? 1.18, uMono: g.mono || 0 }); fsq();
+}
+const readFrame = () => { gl.bindFramebuffer(gl.FRAMEBUFFER, R.O.fb); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, R.px); return R.px; };
+// adds one picture to the sum; out-of-focus points are widened a little so that the separate pictures melt together
+const F_ADD = `in vec2 uv;layout(location=0)out vec4 o;uniform sampler2D tC,tAu;uniform float uAu,uW,uSeed;uniform vec2 uDof;void main(){vec4 c=texelFetch(tC,ivec2(gl_FragCoord.xy),0);
+ if(uDof.x>0.){float r=uDof.x*abs(uDof.y/min(c.a,1e4)-1.);r=min(r,26.);if(r>.6){float j=fract(52.98*fract(dot(gl_FragCoord.xy+uSeed*7.,vec2(.0671,.00584))))*6.283;vec3 s=c.rgb;float w=1.;for(int i=0;i<8;i++){float a=j+float(i)*2.39996,q=sqrt((float(i)+.7)/8.);vec4 e=textureLod(tC,uv+vec2(cos(a),sin(a))*r*q/vec2(${W}.,${H}.),0.);float re=uDof.x*abs(uDof.y/min(e.a,1e4)-1.),k=e.a<c.a*.97?smoothstep(.2,.9,re/r):1.;s+=e.rgb*k;w+=k;}c.rgb=s/w;}}
+ if(uAu>0.&&c.a>5e4)c.rgb+=texture(tAu,uv).rgb;o=vec4(c.rgb*uW,uW);}`;
+const F_DOWN = `in vec2 uv;out vec4 o;uniform sampler2D tC;uniform vec2 uE;uniform float uFirst;void main(){vec3 s=vec3(0);float w=0.;for(int y=-1;y<3;y++)for(int x=-1;x<3;x++){vec3 c=texture(tC,uv+(vec2(x,y)-.5)*uE).rgb;float k=(x==0||x==1?3.:1.)*(y==0||y==1?3.:1.);if(uFirst>.5){c=min(c,vec3(260.));k/=1.+max(c.r,max(c.g,c.b))*.12;}s+=c*k;w+=k;}o=vec4(s/w,1.);}`;
+const F_UP = `in vec2 uv;out vec4 o;uniform sampler2D tC,tB;uniform vec2 uE;uniform float uK;void main(){vec3 s=vec3(0);for(int y=-1;y<2;y++)for(int x=-1;x<2;x++)s+=texture(tC,uv+vec2(x,y)*uE).rgb*(x==0?2.:1.)*(y==0?2.:1.);o=vec4(texture(tB,uv).rgb+s/16.*uK,1.);}`;
+const F_FINAL = `in vec2 uv;out vec4 o;uniform sampler2D tC,tB,tTx;uniform float uExp,uFrame,uFade,uWhite,uTxt,uBloom,uCA,uDesat,uFlare,uVig,uSat,uMono;uniform vec2 uSunP;uniform vec3 uTint;
+float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+vec3 tone(vec3 x){const mat3 A=mat3(.842,.0423,.0424,.0784,.8780,.0784,.0792,.0792,.8791),B=mat3(1.1969,-.0529,-.0529,-.0980,1.1519,-.0980,-.0990,-.0990,1.1510);x=A*max(x,1e-6);x=clamp((log2(x)+12.47393)/16.5,0.,1.);vec3 a=x*x,b=a*a;x=15.5*b*a-40.14*b*x+31.96*b-6.868*a*x+.4298*a+.1191*x-.00232;
+ x=pow(max(x,0.),vec3(1.55));x=mix(vec3(dot(x,vec3(.2126,.7152,.0722))),x,uSat*1.12);return clamp(B*x,0.,1.);}
+void main(){vec2 u=uv,c=u-.5;float r2=dot(c*vec2(1.,.5625),c*vec2(1.,.5625));vec2 ca=c*r2*uCA;vec3 x=vec3(texture(tC,u+ca).r,texture(tC,u).g,texture(tC,u-ca).b),bl=texture(tB,u).rgb;x=mix(x,bl*.30,uBloom);
+ if(uFlare>0.){vec2 s=uSunP-.5;vec3 fl=vec3(0);for(int i=0;i<6;i++){float k=float(i)*.37-.62;vec2 q=(uv-.5)-s*-k;q.x*=1.7778;float R=.018+.030*h2(vec2(float(i),3.)),d=length(q);fl+=mix(vec3(1.,.55,.25),vec3(.3,.75,1.),h2(vec2(float(i),9.)))*(smoothstep(R,R*.80,d)*.22+smoothstep(R*1.03,R*.96,d)*smoothstep(R*.86,R*.96,d)*.35);}
+  vec2 q=(uv-uSunP)*vec2(1.7778,1.);fl*=.10;fl+=vec3(.45,.68,1.)*(exp(-abs(q.y)*340.)*exp(-abs(q.x)*1.9)*.75);float a=atan(q.y,q.x);fl+=vec3(1.,.86,.66)*pow(abs(cos(a*4.+.4)),70.)*exp(-length(q)*13.)*.8;x+=fl*uFlare*.9;}
+ x*=uExp*uTint;x*=1.-uVig*(4.6*r2*r2+.42*r2);x=tone(x);float l=dot(x,vec3(.2126,.7152,.0722));x=mix(x,x*vec3(.82,1.0,1.15),smoothstep(.45,.0,l)*.6);x=mix(x,x*vec3(1.02,1.0,.97),smoothstep(.40,.95,l));x=mix(x,vec3(l),uDesat);x=x*x*(3.-2.*x)*.45+x*.55;
+ if(uMono>0.){float s=.93+.07*sin(uv.y*1080.*1.5708);x=mix(x,vec3(l)*vec3(.86,1.,1.04)*s,uMono);}
+ x=mix(x,vec3(1.,.97,.92),uWhite);float g=h2(gl_FragCoord.xy+fract(uFrame*.317)*917.)+h2(gl_FragCoord.yx+fract(uFrame*.731)*613.)-1.;x+=g*.018*(1.-.6*l)*(1.+uMono);x*=uFade;if(uTxt>0.){vec4 t=texture(tTx,uv);x=x*(1.-t.a*uTxt)+t.rgb*uTxt;}o=vec4(clamp(x,0.,1.),1.);}`;
