@@ -1,0 +1,4 @@
+in vec2 vU;in vec3 vP;in float vA;flat in float vK,vR;uniform sampler2D tL;out vec4 o;
+void main(){float D=length(vP-uCam);if(texelFetch(tL,ivec2(gl_FragCoord.xy),0).a<D)discard;float g=1.-dot(vU,vU);if(g<0.)discard;vec3 V=normalize(vP-uCam);float c=max(dot(V,uSun),0.),sh=shade1(vP);vec3 am=ambient0(vP),l;
+ if(vK==2.)l=vec3(1.,.93,.70)*(uSunC*sh*(.10+1.6*pow(c,5.))+am*.25);else l=uSunC*sh*(.22+.35*pow(1.-c,2.)+2.6*pow(c,9.)+3.*pow(g,9.))+am*(.7+.8*g);
+ if(vK!=2.&&vR>2.5){float k=smoothstep(2.5,7.,vR);vec3 q=am*(.35+.9*smoothstep(.2,-.8,vU.y))+uSunC*sh*(2.2*smoothstep(.32,.12,length(vU-vec2(-.30,.42)))+.25*smoothstep(.55,.1,g)*smoothstep(.1,-.8,vU.y));l=mix(l,q,k);}float a=sat(g*1.6)*vA*mix(1.,.72,smoothstep(2.5,7.,vR));vec4 f=fogAt(gl_FragCoord.xy/vec2(1920.,1080.),D);o=vec4((l*f.a+f.rgb*0.)*a,a*.8*f.a);}

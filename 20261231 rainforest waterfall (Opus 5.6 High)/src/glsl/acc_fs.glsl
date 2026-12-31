@@ -1,0 +1,6 @@
+// Adds one picture to the frame, smeared a little along the way to the next one so that few pictures look like many
+in vec2 uv;out vec4 o;uniform sampler2D tL;uniform mat4 uNext;uniform mat3 uRay;uniform vec3 uCam;uniform float uW,uSeed;uniform vec3 uLens;uniform sampler2D tG2;uniform vec3 uVel[16];   // uLens: focus distance, blur in pixels, 0
+float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
+void main(){vec4 c=texelFetch(tL,ivec2(gl_FragCoord.xy),0);vec3 rd=normalize(uRay*vec3(uv*2.-1.,1.));float id=texelFetch(tG2,ivec2(gl_FragCoord.xy),0).a;int n=int(id*255.+.5);vec3 mv=n<17&&n>0?uVel[n-1]:vec3(0.);vec4 q=uNext*vec4(uCam+rd*c.a+mv,1.);if(n>200&&n<206)q.w=0.;vec2 m=q.w>.05?q.xy/q.w*.5+.5-uv:vec2(0.);m=clamp(m,-.08,.08);float ml=length(m*vec2(1920.,1080.)),co=min(abs(1./uLens.x-1./c.a)*uLens.y,26.),j=fract(ign(gl_FragCoord.xy)+uSeed*.618);
+ if(ml>.7||co>.6){vec3 s=vec3(0.);float w=0.;for(int i=0;i<8;i++){float f=(float(i)+j)/8.,a=6.2831853*fract(j*5.3+float(i)*.381966);vec2 y=uv+m*f+vec2(cos(a),sin(a))*sqrt(fract(f*3.7+j))*co/vec2(1920.,1080.);vec4 t=textureLod(tL,y,0.);float b=t.a<c.a*.93&&co<1.5?.25:1.;if(abs(textureLod(tG2,y,0.).a-id)>.001&&co<6.)b=.02;s+=min(t.rgb,vec3(40.))*b;w+=b;}c.rgb=s/w;}
+ if(any(isnan(c.rgb))||any(isinf(c.rgb)))c.rgb=vec3(0.);o=vec4(clamp(c.rgb,0.,60.)*uW,uW);}

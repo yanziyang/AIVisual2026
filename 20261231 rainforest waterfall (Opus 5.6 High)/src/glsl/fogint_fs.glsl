@@ -1,0 +1,2 @@
+in vec2 uv;out vec4 o;uniform sampler3D tSc;uniform mat3 uRay;uniform vec2 uFogZ;uniform float uSlice,uSlices;
+void main(){float l=length(uRay*vec3(uv*2.-1.,1.)),T=1.;vec3 s=vec3(0.);ivec2 q=ivec2(gl_FragCoord.xy);float z0=0.;for(int i=0;i<=int(uSlice);i++){float z1=uFogZ.x*pow(uFogZ.y/uFogZ.x,(float(i)+1.)/uSlices);vec4 m=texelFetch(tSc,ivec3(q,i),0);float a=exp(-m.a*(z1-z0)*l);s+=T*(1.-a)*m.rgb/max(m.a,1e-6);T*=a;z0=z1;}o=vec4(s,T);}

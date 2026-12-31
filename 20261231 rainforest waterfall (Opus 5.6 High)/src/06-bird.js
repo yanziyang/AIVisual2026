@@ -1,0 +1,61 @@
+// The scarlet macaw: body, bill and about 230 separate feathers on a jointed wing. Every pose of the wing beat is worked out
+// once and stored as a row of a texture; the graphics chip blends between rows. Forward is +z, up +y, right +x, metres.
+const BIRD = { flap: 40, extra: 4 };
+function birdMesh(pose) {                                              // pose: { phi, flap, tuck, fan }
+  const P = [], N = [], C = [], I = [];                                // C: r g b, kind; plus feather coordinates in Q
+  const Q = [], vert = (p, n, c, kind, u = 0, v = 0) => { P.push(...p); N.push(...n); C.push(...c, kind); Q.push(u, v); return P.length / 3 - 1; };
+  const RED = [.52, .010, .007], DEEP = [.36, .006, .007], YEL = [.86, .46, .015], BLUE = [.012, .085, .42], SKY = [.05, .28, .62], GREEN = [.03, .20, .05], CREAM = [.80, .74, .62], BLACK = [.012, .011, .010], SKIN = [.78, .70, .62];
+  const bob = pose.flap * .012 * sin(pose.phi);
+  // body and head: rings along z
+  const ring = [[-.215, .010, .008, .004], [-.19, .022, .018, .004], [-.14, .038, .034, .002], [-.08, .052, .050, -.002], [-.02, .062, .062, -.006], [.04, .064, .066, -.006], [.09, .058, .062, 0], [.13, .049, .054, .010], [.165, .045, .050, .020], [.20, .046, .050, .028], [.23, .043, .046, .030], [.255, .034, .037, .028], [.272, .020, .024, .024], [.280, .004, .005, .021]];
+  const fine = []; for (let i = 0; i < ring.length - 1; i++) for (let j = 0; j < 4; j++) { const g = q => ring[clamp(q, 0, ring.length - 1)], t = j / 4; fine.push(ring[0].map((_, k) => { const a = g(i - 1)[k], b = g(i)[k], c = g(i + 1)[k], d = g(i + 2)[k]; return b + .5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a))); })); } fine.push(ring[ring.length - 1]); for (const q of fine) { q[1] = max(q[1], .003); q[2] = max(q[2], .004); } ring.length = 0; ring.push(...fine);
+  const m = 36, rows = ring.map(([z, rx, ry, y], i) => { const out = []; for (let j = 0; j <= m; j++) { const a = j / m * 2 * PI, x = cos(a), s = sin(a), a0 = ring[max(0, i - 1)], a1 = ring[min(ring.length - 1, i + 1)], slope = ((a1[1] + a1[2]) - (a0[1] + a0[2])) / 2 / (a1[0] - a0[0]); let c = RED; if (z < -.06 && s > .1) c = mix3(RED, SKY, smooth(-.07, -.15, z) * smooth(.1, .5, s)); out.push(vert([x * rx, y + bob + s * ry, z], nrm([x / rx * ry, s, -slope]), c, z > .19 ? 1 : 2, z, a / 2 / PI)); } return out; });
+  for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < m; j++) { const a = rows[i][j], b = rows[i][j + 1], c = rows[i + 1][j], d = rows[i + 1][j + 1]; I.push(a, b, c, b, d, c); }
+  // bill: a big pale hook over a short dark lower half
+  const bill = (path, col, k2) => { const r = path.map(([z, y, w, h], i) => { const o = [], p0 = path[max(0, i - 1)], p1 = path[min(path.length - 1, i + 1)], d = nrm([0, p1[1] - p0[1], p1[0] - p0[0]]), up = [0, d[2], -d[1]]; for (let j = 0; j <= 12; j++) { const a = j / 12 * 2 * PI, n = nrm(add([cos(a), 0, 0], up, sin(a))); o.push(vert(add([cos(a) * w, y + bob, z], up, sin(a) * h), n, col(i / (path.length - 1), sin(a)), k2)); } return o; }); for (let i = 0; i < r.length - 1; i++) for (let j = 0; j < 12; j++) I.push(r[i][j], r[i][j + 1], r[i + 1][j], r[i][j + 1], r[i + 1][j + 1], r[i + 1][j]); };
+  bill([[.245, .036, .020, .026], [.268, .038, .019, .026], [.290, .032, .016, .022], [.308, .017, .012, .017], [.316, -.003, .007, .011], [.313, -.022, .002, .004]], (t, s) => t > .72 || s < -.75 ? BLACK : CREAM, 3); bill([[.250, .012, .015, .015], [.272, .004, .014, .014], [.288, -.004, .010, .010], [.294, -.004, .002, .003]], () => BLACK, 3);
+  for (const s of [-1, 1]) { const c = [s * .0405, .040 + bob, .232], o = nrm([s, .12, .25]), [x, y] = basis(o); for (const [r, col, h, k] of [[.0092, [.70, .55, .16], .0030, 3], [.0064, BLACK, .0046, 5]]) { const id = vert(add(c, o, h + r * .25), o, col, k), e = []; for (let j = 0; j <= 14; j++) { const a = j / 14 * 2 * PI; e.push(vert(add(add(add(c, x, cos(a) * r * (k === 4 ? 1.25 : 1)), y, sin(a) * r), o, h - (k === 4 ? .006 : 0)), nrm(add(o, add(mul(x, cos(a)), y, sin(a)), .7)), col, k)); } for (let j = 0; j < 14; j++) I.push(id, e[j], e[j + 1]); } }
+  // one feather: from p along d, `side` across, slightly cupped; colours top and tip
+  const feather = (p, d, side, len, wid, c0, c1, kind, bend = .12) => { d = nrm(d); let s = nrm(sub(side, mul(d, dot(side, d)))), n = cross(s, d); if (n[1] < 0) n = mul(n, -1); const rowsF = [], k = 5; for (let i = 0; i <= k; i++) { const t = i / k, q = add(add(p, d, len * t), n, -bend * len * t * t), w = wid * .5 * (.55 + .45 * min(1, t * 3)), nn = nrm(add(n, d, bend * 2 * t)), c = mix3(c0, c1, smooth(.35, .8, t)); rowsF.push([vert(add(add(q, s, -w), n, -w * .16), nrm(add(nn, s, -.3)), c, kind, 0, t), vert(q, nn, c, kind, .5, t), vert(add(add(q, s, w), n, -w * .16), nrm(add(nn, s, .3)), c, kind, 1, t)]); } for (let i = 0; i < k; i++) for (const q of [0, 1]) { const [a, b, c, e] = [rowsF[i][q], rowsF[i][q + 1], rowsF[i + 1][q], rowsF[i + 1][q + 1]]; I.push(a, b, c, b, e, c); } };
+  // tail: long pointed feathers, the middle pair longest
+  for (let i = 0; i < 12; i++) { const s = i & 1 ? 1 : -1, r = (i >> 1) / 5, a = s * (.015 + r * (.10 + .34 * pose.fan)); feather([s * .010 * (1 + r), .010 - r * .004 + bob, -.185], [sin(a), -.05 - .08 * pose.flap * sin(pose.phi - 1.2), -cos(a)], [1, 0, 0], lerp(.50, .20, pow(r, .8)), .034, RED, r > .5 ? BLUE : DEEP, 6, .06); }
+  for (let i = 0; i < 9; i++) { const x = (i - 4) / 4; feather([x * .024, .024 - abs(x) * .012 + bob, -.15], [x * .22, -.02, -1], [1, 0, 0], .12, .034, SKY, BLUE, 7, .05); }
+  // wings
+  const { phi, flap, tuck } = pose, up = max(0, -sin(phi)) * flap, e1 = lerp(.10, .16 + .72 * cos(phi), flap) - .25 * tuck, e2 = lerp(.02, .10 + .92 * cos(phi - .55), flap) - .10 * tuck, f1 = .10 + .55 * up + .75 * tuck, f2 = .10 + .85 * up + 1.15 * tuck, tw = -.42 * sin(phi) * flap + .06;
+  for (const s of [-1, 1]) {
+    const X = v => [v[0] * s, v[1], v[2]], S = [.040, .030 + bob, .085], dir = (e, back) => [cos(e) * cos(back), sin(e) * cos(back) * 1., -sin(back)];
+    const d1 = nrm(dir(e1, .55 * f1 + .16)), el = add(S, d1, .115), d2 = nrm(dir(lerp(e1, e2, .45), -.40 + f1 * 1.15)), wr = add(el, d2, .165), d3 = nrm(dir(e2, .10 + f2 * 1.05)), tip = add(wr, d3, .100);
+    const at = u => u < .3 ? mix3(S, el, u / .3) : u < .75 ? mix3(el, wr, (u - .3) / .45) : mix3(wr, tip, (u - .75) / .25), along = u => nrm(u < .3 ? d1 : u < .75 ? d2 : d3), back = u => { const a = along(u), t = tw * (.35 + u), b = nrm([0, sin(t), -cos(t)]); return nrm(sub(b, mul(a, dot(a, b) * .85))); };
+    const row = (n, u0, u1, f) => { for (let i = 0; i < n; i++) { const u = lerp(u0, u1, i / (n - 1)); f(u, i / (n - 1), at(u), along(u), back(u)); } };
+    const put = (p, d, side, len, wid, c0, c1, k, bend) => feather(X(p), X(d), X(side), len, wid, c0, c1, k, bend), lift = (p, a, b, h) => add(p, nrm(cross(b, a)), -h * 1);
+    row(11, .77, 1, (u, t, p, a, b) => put(p, add(mul(b, cos(t * 1.42)), a, sin(t * 1.42) * 1.05), a, lerp(.235, .335, sin(t * 2.2)) * (1 - .12 * t), .042, BLUE, [.008, .05, .30], 8, .10 * (1 + 2 * flap * max(0, sin(phi)) * -1)));
+    row(14, .10, .76, (u, t, p, a, b) => put(p, add(b, a, .10 + .12 * t), a, lerp(.190, .225, t), .044, BLUE, BLUE, 8, .10));
+    row(20, .10, .985, (u, t, p, a, b) => put(lift(p, a, b, .006), add(b, a, .12 + smooth(.75, 1, u) * 1.0), a, lerp(.118, .128, t), .036, lerp3(GREEN, BLUE, smooth(.7, .9, t)), SKY, 7, .12));
+    row(20, .08, .98, (u, t, p, a, b) => put(lift(p, a, b, .010), add(b, a, .12 + smooth(.75, 1, u) * .8), a, .084, .034, YEL, t > .84 ? BLUE : lerp3(YEL, GREEN, .7), 7, .14));
+    row(19, .06, .96, (u, t, p, a, b) => put(lift(add(p, b, -.006), a, b, .013), add(b, a, .14), a, .060, .034, RED, YEL, 7, .16));
+    row(18, .04, .94, (u, t, p, a, b) => put(lift(add(p, b, -.018), a, b, .014), add(b, a, .14), a, .046, .034, RED, RED, 7, .2));
+    row(18, .06, .96, (u, t, p, a, b) => put(lift(p, a, b, -.011), add(b, a, .14 + smooth(.75, 1, u) * .9), a, .125, .036, RED, DEEP, 7, .13));
+    { const pts = [S, mix3(S, el, .5), el, mix3(el, wr, .5), wr, mix3(wr, tip, .5), tip], r = [.024, .021, .017, .014, .012, .009, .004], o = pts.map((p, i) => { const d = nrm(sub(pts[min(6, i + 1)], pts[max(0, i - 1)])), b = [0, 0, 1], u = nrm(cross(b, d)), v = cross(d, u), q = []; for (let j = 0; j <= 8; j++) { const a = j / 8 * 2 * PI, n = add(mul(u, cos(a)), v, sin(a)); q.push(vert(X(add(p, n, r[i])), X(n), RED, 2, i * .03, j / 8)); } return q; }); for (let i = 0; i < 6; i++) for (let j = 0; j < 8; j++) I.push(o[i][j], o[i][j + 1], o[i + 1][j], o[i][j + 1], o[i + 1][j + 1], o[i + 1][j]); }
+  }
+  return { P, N, C, Q, I };
+}
+function buildBird() {
+  const rows = BIRD.flap + BIRD.extra, poses = [...Array(BIRD.flap)].map((_, i) => ({ phi: i / BIRD.flap * 2 * PI, flap: 1, tuck: 0, fan: .25 })).concat([{ phi: 0, flap: 0, tuck: 0, fan: .45 }, { phi: 0, flap: 0, tuck: .55, fan: .1 }, { phi: 0, flap: 0, tuck: 1, fan: 0 }, { phi: 0, flap: .25, tuck: 0, fan: 1 }]);
+  let base = null, pos, nor; poses.forEach((q, r) => { const b = birdMesh(q); if (!base) { base = b; BIRD.nv = b.P.length / 3; pos = new Float32Array(BIRD.nv * rows * 4); nor = new Float32Array(BIRD.nv * rows * 4); } for (let i = 0; i < BIRD.nv; i++) for (let k = 0; k < 3; k++) { pos[(r * BIRD.nv + i) * 4 + k] = b.P[i * 3 + k]; nor[(r * BIRD.nv + i) * 4 + k] = b.N[i * 3 + k]; } });
+  BIRD.pos = tex(BIRD.nv, rows, 'RGBA32F', pos, { near: 1 }); BIRD.nor = tex(BIRD.nv, rows, 'RGBA32F', nor, { near: 1 }); BIRD.vao = gl.createVertexArray(); gl.bindVertexArray(BIRD.vao); buffer(new Float32Array(base.C)); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); buffer(new Float32Array(base.Q)); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 0, 0); buffer(new Uint32Array(base.I), gl.ELEMENT_ARRAY_BUFFER); gl.bindVertexArray(null); BIRD.n = base.I.length;
+}
+// a bird in the scene: { p, f (forward), roll, phase (wing beats), glide 0..1, tuck 0..1, s (size) }
+const birdMat = b => { const f = nrm(b.f), [r, u] = basis(f), c = cos(b.roll || 0), s = sin(b.roll || 0), R = add(mul(r, -c), u, s), U = add(mul(u, c), r, s), k = b.s || 1; return M4.basis(mul(R, k), mul(U, k), mul(f, k), b.p); };
+function drawBirds(list, U, shadow) {
+  const P = prog('bird_vs', shadow ? 'birddepth_fs' : 'noise gout bird_fs'); use(P, U, { tPose: BIRD.pos, tPoseN: BIRD.nor }); gl.bindVertexArray(BIRD.vao);
+  let id = 0; for (const b of list) { id++; const x = fract1(b.phase || 0) * BIRD.flap, g = clamp(b.glide || 0), t = clamp(b.tuck || 0) * 2, r0 = BIRD.flap + floor(min(t, 1.999)); use(P, { uId: id / 255, uM: birdMat(b), uRow: [floor(x) % BIRD.flap, (floor(x) + 1) % BIRD.flap, x - floor(x), 0], uRow2: [r0, r0 + 1, t - floor(min(t, 1.999)), g] }); gl.drawElements(gl.TRIANGLES, BIRD.n, gl.UNSIGNED_INT, 0); }
+}
+// round clear drops: each shows the picture behind it upside down
+function drawDrops(list, U) { const P = prog('drop_vs', 'noise sky shadow drop_fs'); gl.bindVertexArray(EMPTY); for (const d of list) { use(P, U, { uDrop: [...d.p, d.r], uLong: d.k || 1 }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
+function initActors() { buildBird(); prog('fly_vs', 'noise gout fly_fs'); }
+function drawActors(S, t, U, shadow) { const s = S.at(t); if (s.birds && s.birds.length) drawBirds(s.birds, U, shadow); if (s.flies && !shadow) { use(prog('fly_vs', 'noise gout fly_fs'), U, { uFly: [...s.flies.p, s.flies.r], uFly2: s.flies.d || [0, 0, 0, 0] }); gl.bindVertexArray(EMPTY); gl.drawArraysInstanced(gl.TRIANGLES, 0, 24, s.flies.n); } }
+// drops: 0 thrown up at the foot, 1 torn off the edges, 2 dust and pollen near the lens, 3 single splashes
+function drawSpray(S, s, t, L, U, N) {
+  const P = prog('spray_vs', 'noise sky shadow fog spray_fs'); gl.bindVertexArray(EMPTY); const go = (k, n, o = {}) => { if (n < 1) return; use(P, U, { uKind: k, uStretch: L.shutter / FPS / N * (s.rate ?? S.rate ?? 1), uBurst: [0, 0, 0, 0], uBurst2: [0, 0, 0, 0], uPx: U.uPx, ...o }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); };
+  const k = L.plume[0] / .17; go(0, floor(9000 * min(k, 1.5))); go(1, 9000); go(2, floor(1300 * L.motes)); for (const b of s.bursts || []) go(3, b.n || 700, { uBurst: [...b.p, b.t], uBurst2: [...b.v, b.w || 1] });
+}

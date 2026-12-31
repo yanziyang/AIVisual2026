@@ -1,0 +1,1 @@
+in vec2 uv;out vec4 o;uniform sampler2D tC,tB;uniform vec2 uE;void main(){vec3 s=vec3(0.);for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++)s+=texture(tC,uv+vec2(i,j)*uE).rgb*(i==0?2.:1.)*(j==0?2.:1.);o=vec4(texture(tB,uv).rgb+s/16.,1.);}
