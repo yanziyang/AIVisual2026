@@ -1,0 +1,19 @@
+#version 430
+layout(local_size_x=8,local_size_y=8,local_size_z=8) in;
+layout(rgba16f,binding=0) uniform image3D lattice;
+uniform vec3 direction;
+uniform int total,sampleID;
+uniform mat4 lightVP;
+uniform sampler2D depthMap;
+void main(){
+    ivec3 coord=ivec3(gl_GlobalInvocationID);
+    vec3 p=(vec3(coord)+.5)/vec3(imageSize(lattice))*vec3(28,26,46)-vec3(14,5,7);
+    vec3 q=(lightVP*vec4(p,1)).xyz*.5+.5;
+    float dep=(q.z-textureLod(depthMap,q.xy,0.).r)*70.;
+    float free=1.-smoothstep(.032,.19,dep);
+    float ao=max(free,1.-smoothstep(.14,1.3,dep));
+    float y=max(direction.y,0.);
+    vec4 a=sampleID==0?vec4(0.):imageLoad(lattice,coord);
+    vec4 add=vec4(free*4.*y,ao,free*2.*step(.0,direction.y),free);
+    imageStore(lattice,coord,a+add/float(total));
+}

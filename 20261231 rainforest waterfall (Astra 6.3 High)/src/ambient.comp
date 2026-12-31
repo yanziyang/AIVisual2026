@@ -1,0 +1,28 @@
+#version 430
+layout(local_size_x=8,local_size_y=8,local_size_z=4) in;
+layout(rgba16f,binding=0) uniform image3D lattice;
+layout(r32ui,binding=1) uniform readonly uimage3D solid;
+uniform int z0;
+void main(){
+    ivec3 cell=ivec3(gl_GlobalInvocationID)+ivec3(0,0,z0);
+    vec4 light=imageLoad(lattice,cell);
+    float rot=fract(dot(vec3(cell),vec3(.4318,.2477,.17621)))*6.283;
+    float opened=0.,lid=0.;
+    for(int i=0;i<28;i++){
+        float y=1.-(float(i)+.5)/14.;
+        float a=rot+float(i)*2.39996;
+        vec3 dir=vec3(cos(a)*sqrt(1.-y*y),y,sin(a)*sqrt(1.-y*y));
+        float T=1.,r=1.25;
+        for(int j=0;j<14;j++){
+            ivec3 xyz=ivec3(vec3(cell)+.5+dir*r);
+            T*=1.-float(imageLoad(solid,xyz).r)/255.;
+            opened+=T*(1.-float(j)/16.);
+            r+=1.+.13*float(j);
+            if(T<.01)break;
+        }
+        lid+=T*max(0.,y);
+    }
+    light.g=opened/(28.*8.3125);
+    light.a=lid/7.;
+    imageStore(lattice,cell,light);
+}
