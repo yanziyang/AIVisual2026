@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soft Capture — Crew Dragon at the ISS</title>
+<style>
+:root{color-scheme:dark;--bg:#060a10;--ink:#f3f6f9;--line:#293440;--dim:#9cabbc;--blue:#91d9ff;--orange:#ff8754;--mono:'Cascadia Mono',Consolas,monospace;--pad:max(5.8vw,(100vw - 1390px)/2)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:'Segoe UI',Arial,sans-serif;line-height:1.55;font-size:17px}a{color:inherit;text-decoration:none}a:hover{color:var(--blue)}.mono,.kicker,nav,.tools button,.rail button,.stamp,.small,.overline{font:500 12px/1.4 var(--mono);letter-spacing:.11em;text-transform:uppercase}button{color:inherit;background:none;border:0;font:inherit;cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--blue);outline-offset:4px}h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:500;line-height:1.02;letter-spacing:-.055em}
+header{position:relative;isolation:isolate;min-height:clamp(620px,58vw,1000px);background:linear-gradient(90deg,rgba(3,6,11,.82),rgba(4,7,11,.05) 57%,transparent),linear-gradient(0deg,var(--bg),transparent 33%),url('data:image/jpeg;base64,@@POSTER@@') center center/cover no-repeat}
+nav,.mark,nav div,.actions,.tools,.label,.railHead,.sourcebar,footer,.meta,.chapterhead{display:flex;align-items:center}
+nav{padding:26px var(--pad);justify-content:space-between;position:relative;z-index:2;font-size:11px;text-shadow:0 1px 10px #000}nav div{gap:32px}.mark{gap:14px;font-weight:bold;letter-spacing:.16em}.mark svg{width:42px;height:37px}.intro{padding:clamp(70px,7vw,134px) var(--pad) 70px}
+.overline,.kicker{color:var(--blue);display:flex;align-items:center;gap:12px}.overline:before,.kicker:before{content:"";display:block;width:31px;height:2px;background:var(--orange)}
+h1{font-size:clamp(98px,10.15vw,179px);letter-spacing:-.075em;line-height:.86;margin:28px 0 30px;font-weight:520}.intro p{font-size:clamp(18px,1.5vw,27px);max-width:21em;line-height:1.34;color:#e2eaf1;font-weight:400;text-shadow:0 2px 18px #030b15}
+.actions{gap:23px;margin-top:34px;flex-wrap:wrap}.play{display:inline-flex;align-items:center;gap:14px;min-height:54px;padding:0 24px;border-radius:40px;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px}.play:before,.linkPlay:before{content:'';display:inline-block;border-left:11px solid currentColor;border-top:7px solid transparent;border-bottom:7px solid transparent}.play:hover{background:var(--blue)}.play span,.linkPlay span{font:13px var(--mono);opacity:.72}.linkPlay{display:inline-flex;align-items:center;gap:10px;font-size:15px;padding:14px 0;text-shadow:0 2px 8px #081726}.linkPlay:hover{color:var(--blue)}.linkPlay:before{border-width:5px 0 5px 8px}
+main{margin:0 var(--pad)}section{padding:84px 0;border-top:1px solid var(--line)}.meta{justify-content:space-between;color:var(--dim);padding:22px 0 42px;gap:20px;flex-wrap:wrap}.meta strong{color:var(--ink);font-weight:normal;margin-right:8px}h2{font-size:clamp(45px,5.35vw,86px);margin:18px 0 22px}h3{font-size:clamp(26px,2.6vw,45px);letter-spacing:-.04em;line-height:1.1;margin:12px 0 19px}
+.lede{font-size:clamp(18px,1.6vw,23px);max-width:39em;color:#c1cdd9;line-height:1.48;letter-spacing:-.016em}.railHead{justify-content:space-between;align-items:flex-end;gap:10px}.rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:27px 14px;margin-top:40px}
+.rail button{text-align:left;display:block;min-width:0;padding:0;text-transform:none;letter-spacing:0}.rail img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .32s}.rail button:hover img{transform:scale(1.055)}.rail button:hover .label{color:var(--blue)}.thumb{position:relative;overflow:hidden}.stamp{position:absolute;bottom:9px;left:10px;font-size:11px;background:#050a11bd;padding:3px 7px;border-radius:3px;letter-spacing:.04em}.label{font:500 clamp(15px,1.26vw,20px) 'Segoe UI',sans-serif;letter-spacing:-.02em;justify-content:space-between;margin-top:10px}.label:after{content:'↗';font-size:18px;color:var(--blue);margin-right:5px}
+.viewer{position:relative;margin:40px 0 12px;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 45%,#172737,transparent 74%),linear-gradient(#111920,#080d13);overflow:hidden}
+.viewer:before{position:absolute;inset:0;content:'';background-image:linear-gradient(#9bdcff0b 1px,transparent 1px),linear-gradient(90deg,#9bdcff0b 1px,transparent 1px);background-size:48px 48px;pointer-events:none}
+#model,.backup{display:block;width:100%;height:clamp(340px,43vw,685px);position:relative;cursor:grab;touch-action:none}#model:active{cursor:grabbing}.backup{position:absolute;inset:0;object-fit:cover}.ready .backup{display:none}
+.tools{gap:8px;position:absolute;right:20px;top:20px}.tools button{border:1px solid #526373;background:#09121cba;cursor:pointer;border-radius:3px;padding:10px 13px;font-size:11px;min-height:38px}.tools button:hover,.tools [aria-pressed=true]{color:var(--blue);border-color:var(--blue)}.tools button.zoom{font:18px/1 var(--mono);padding:6px 12px}
+.controls{position:relative;display:flex;align-items:center;gap:22px;justify-content:center;padding:17px 25px;background:#050a11a6;border-top:1px solid var(--line)}[hidden]{display:none!important}input{accent-color:var(--orange);cursor:pointer;width:min(41vw,460px)}output{color:var(--orange);min-width:7em}.caption{color:var(--dim);font-size:14px;margin-top:12px}.split{display:grid;grid-template-columns:1fr 1fr;gap:7%;align-items:start}.split p,.build p,.notes{color:#abb9c6}.split img,.build img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}.build{margin-top:55px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%}.build:nth-child(odd) .copy{order:-1}.copy{padding:18px 0}.num{font:13px var(--mono);color:var(--orange);letter-spacing:.1em}.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:45px 0 0}.facts article{border-top:1px solid var(--line);padding-top:21px}.facts h3{font-size:24px;letter-spacing:-.025em}.facts p{color:var(--dim);font-size:16px}
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);margin:38px 0 0}.beat{position:relative;text-align:left;padding:22px 16px 10px 0;border-top:1px solid #506477}.beat:before{content:'';width:8px;height:8px;border-radius:50%;background:var(--orange);position:absolute;top:-5px;left:0}.beat:hover{color:var(--blue)}.beat b{font:14px var(--mono);color:var(--blue)}.beat span{display:block;margin-top:8px;font-size:16px}
+footer{justify-content:space-between;padding:28px var(--pad);gap:24px;border-top:1px solid var(--line);color:var(--dim)}.notes{font-size:15px;line-height:1.7}.notes a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}.notes p+p{margin-top:15px}dialog{padding:0;background:#060a10;border:1px solid #425368;color:white;width:min(94vw,151vh,1620px);max-height:96vh;overflow:auto}dialog::backdrop{background:rgba(0,3,7,.94)}.chapterhead{justify-content:space-between;padding:12px 18px}.chapterhead button{font-size:25px;line-height:1}.chapterhead button:hover{color:var(--blue)}video{display:block;width:100%;aspect-ratio:16/9;max-height:81vh;background:#000}
+@media(max-width:920px){.rail{grid-template-columns:repeat(2,minmax(0,1fr))}header{background-position:55% 50%}.intro{padding-top:120px}.actions{gap:18px}.build{gap:4%}.facts{grid-template-columns:1fr}.sourcebar{display:block}.split{gap:4%}nav div{gap:16px}.mono{font-size:11px}}
+@media(max-width:720px){nav{padding-top:19px;font-size:10px}.mark svg{width:30px}nav div a:first-child{display:none}header{min-height:auto;background-image:linear-gradient(0deg,var(--bg) 0%,#060a10fa 27%,transparent 64%),url('data:image/jpeg;base64,@@SMALLPOSTER@@');background-repeat:no-repeat;background-position:50% top,74% 15px;background-size:100% 100%,auto 64%}.intro{padding-top:clamp(215px,51vw,310px);padding-bottom:36px}h1{font-size:clamp(68px,16vw,105px);margin:17px 0 22px}.intro p{font-size:18px}.actions{margin-top:21px}.play{padding:0 17px;min-height:48px;font-size:14px}.linkPlay{font-size:14px}.play span,.linkPlay span{font-size:12px}.meta{padding:12px 0 25px;gap:10px 15px}.meta span{display:block}.kicker,.overline,.small{font-size:10px}.split,.build{grid-template-columns:1fr;gap:22px}.build:nth-child(odd) .copy{order:1}.build{margin-top:36px}.copy{padding:0}.tools{top:12px;right:12px}.tools button{font-size:10px}.controls{gap:9px;padding:15px 10px}.controls label,.controls output{font-size:10px;letter-spacing:.04em}.controls input{flex:1;min-width:0}section{padding:54px 0}.timeline{grid-template-columns:1fr 1fr;row-gap:25px}.beat span{font-size:14px}.label{font-size:14px}.label:after{display:none}.notes{font-size:14px}.rail{gap:19px 10px}.stamp{font-size:10px;bottom:5px;left:4px}.mark{gap:6px}.caption{font-size:13px}.facts{gap:18px}.viewer{margin-top:24px}footer{font-size:10px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rail img{transition:none}}
+</style>
+</head><body>
+<header id="top">
+<nav><a class="mark" href="#top"><svg viewBox="0 0 48 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="24" cy="20" r="16"/><ellipse cx="24" cy="20" rx="24" ry="6.8" transform="rotate(-30 24 20)"/><circle cx="39.4" cy="6.1" r="3.4" fill="#ff8754" stroke="none"/></svg>Orbital cinema</a><div><a href="#sequence">Sequence</a><a href="#geometry">3D model</a><a href="#process">Making of</a></div></nav>
+<div class="intro">
+<div class="overline">Crew Dragon &nbsp; / &nbsp; ISS</div>
+<h1>Soft<br>Capture</h1>
+<p>A spacecraft closes the last few metres to the International Space Station.</p>
+<div class="actions"><button class="play" data-play="0">Play film <span>00:48</span></button><button class="linkPlay" data-short>Short cut <span>00:14</span></button></div>
+</div></header>
+<main>
+<div class="meta mono"><span><strong>01</strong> 3D animation</span><span><strong>1920 × 1080</strong> Full HD</span><span><strong>24</strong> frames / s</span><span><strong>48 kHz</strong> stereo</span></div>
+<section id="sequence"><div class="kicker">01 &nbsp; / &nbsp; Flight sequence</div>
+<h2>From sunlight to contact</h2>
+<p class="lede">Eight camera moves follow the same approach. Select a shot to start the film at that point.</p>
+<div class="rail">@@CHAPTERS@@</div>
+</section>
+<section id="geometry"><div class="kicker">02 &nbsp; / &nbsp; Model inspection</div>
+<h2>Two rings, one axis</h2>
+<p class="lede">Dragon approaches from the right. Rotate the assembly to see how the three guide petals on each ring pass between their counterparts as the gap closes.</p>
+<div class="viewer">
+<img class="backup" alt="Dragon aligned with the station’s forward adapter" src="data:image/jpeg;base64,@@BACKUP@@">
+<canvas id="model" tabindex="0" aria-label="Interactive Dragon and station adapter. Drag or use arrow keys to rotate."></canvas>
+<div id="controls">
+<div class="tools"><button id="wire" aria-pressed="false">Wireframe</button><button id="farther" class="zoom" aria-label="Zoom out">−</button><button id="closer" class="zoom" aria-label="Zoom in">+</button><button id="reset">Reset</button></div>
+<div class="controls mono"><label for="gap">Ring gap</label><input id="gap" type="range" min="0" max="4" value="1.8" step=".01"><output for="gap" id="meters">1.80 m</output></div></div></div>
+<p id="hint" class="caption">Drag the model or use the arrow keys to rotate. The viewer isolates the docking adapter and Dragon, with simplified lighting for real-time use.</p>
+<div class="facts">
+<article><span class="num">A / 01</span><h3>The adapter</h3><p>The station mesh places the forward port on Harmony. A separate close-up model adds rails, cable runs, lights and an interlocking ring.</p></article>
+<article><span class="num">D / 02</span><h3>The capsule</h3><p>A curved profile revolves around the flight axis to form the pressure vessel’s outer shell. The windows, thruster housings, hinge and open nose cone sit on that surface.</p></article>
+<article><span class="num">T / 03</span><h3>The trunk</h3><p>Turn the model around to see the solar cells on one side and the radiator panels on the other. A view from the rear reveals the hollow structure and cable routing.</p></article>
+</div></section>
+<section id="process"><div class="kicker">03 &nbsp; / &nbsp; Making of</div><h2>Building the approach</h2>
+<p class="lede">Python generates the meshes and drives the cameras. A custom OpenGL renderer draws the spacecraft, station and Earth together for every exposure.</p>
+<div class="build"><img alt="Close view of Dragon’s open nose cone over Earth" src="data:image/jpeg;base64,@@FRONT@@"><div class="copy"><span class="num">01 / GEOMETRY</span><h3>From the truss to a bolt head</h3><p>NASA’s station model contributes 2,975,912 triangles. The renderer decodes its Draco geometry, preserves the material groups and skips batches outside the camera’s view. The custom Dragon, ring and adapter add 458,316 triangles. Bevels catch the light along the edges of small metal parts.</p></div></div>
+<div class="build"><img alt="Earth and the station against the black of space" src="data:image/jpeg;base64,@@WIDE@@"><div class="copy"><span class="num">02 / LIGHT</span><h3>A moving horizon</h3><p>The camera looks across a sphere from a virtual altitude of 410 km. Each viewing ray meets the cloud layer and the surface at different distances. Two 8K maps supply the large features. Procedural variation breaks up the clouds, while the blue atmospheric rim depends on how closely a ray grazes Earth.</p></div></div>
+<div class="build"><img alt="Rings approaching, with the alignment hardware in focus" src="data:image/jpeg;base64,@@RINGS@@"><div class="copy"><span class="num">03 / EXPOSURE</span><h3>Holding the last millimetres</h3><p>The camera moves in close as the gap narrows. The two mating faces stop together and the capsule advances another 10.7 cm around its capture assembly. The shot compresses the docking sequence for dramatic timing. The mechanism and travel are illustrative.</p></div></div>
+<div class="timeline"><button class="beat" data-play="28"><b>00:28.00</b><span>2.31 m to contact</span></button><button class="beat" data-play="32.83"><b>00:32.83</b><span>Close-up begins</span></button><button class="beat" data-play="35.06"><b>00:35.06</b><span>Soft capture</span></button><button class="beat" data-play="38.125"><b>00:38.13</b><span>Pullback begins</span></button></div>
+</section>
+<section class="split"><div><div class="kicker">04 &nbsp; / &nbsp; Finish</div><h2>Picture &amp; sound</h2><button class="linkPlay" data-short>Play the five-shot cut <span>00:14</span></button></div>
+<div class="notes"><p>@@RENDER@@ Each sample shifts the shutter time, subpixel position and direction of the simulated sunlight. Shadow maps cover the station, docking port and capsule separately. A depth pass softens out-of-focus details, then the renderer combines the exposures before applying bloom and tone mapping.</p>
+<p>FFmpeg downsamples the picture with a Lanczos filter and encodes H.264 in Rec. 709. Both MP4 masters carry 48 kHz AAC stereo. The offline players use smaller copies for portability.</p>
+<p>Sound generated an original orchestral score and a separate mechanical recording. The low impact and two latch clicks suggest vibrations heard through the hull. In the longer cut the orchestra pauses for contact, then returns as the camera pulls back.</p></div></section>
+<section class="split"><div><div class="kicker">05 &nbsp; / &nbsp; Credits</div><h2>Sources</h2></div>
+<div class="notes"><p>The <a href="https://x.com/MCharles55230/status/2137801560973517030/video/1">original comparison by @MCharles55230</a> inspired the five-shot version. This production uses new camera paths, models and sound. The longer film shows the opposite side of Dragon’s trunk from the short version.</p>
+<p>Station geometry and textures courtesy of <a href="https://science.nasa.gov/3d-resources/international-space-station-iss-d-igoal/">NASA/JSC, Integrated Graphics, Operations, and Analysis Laboratory</a>. <a href="https://www.nasa.gov/image-article/spacex-crew-dragon-as-it-approached-space-station/">NASA’s Demo-2 approach imagery</a> provided context for the open nose cone and port.</p>
+<p>Earth day and cloud textures adapted from <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The shader changes the lighting, surface colors, cloud detail and atmospheric effects.</p>
+<p>Independent visualization. The timing, orientation and hardware details are artistic approximations. No mission telemetry or flight footage is used.</p></div></section>
+</main>
+<footer class="small"><span>Soft Capture &nbsp; / &nbsp; 2026</span><a href="#top">Back to top ↑</a></footer>
+<dialog id="cinema" aria-labelledby="filmName"><div class="chapterhead mono"><span id="filmName">Soft Capture</span><button id="dismiss" aria-label="Close player">×</button></div><video id="film" controls playsinline preload="none" aria-label="Crew Dragon approaches and docks to the International Space Station. Instrumental score and docking sounds."></video></dialog>
+<script id="full" type="application/octet-stream">@@FULL@@</script><script id="short" type="application/octet-stream">@@SHORT@@</script><script id="mesh" type="application/octet-stream">@@MESH@@</script>
+<script>
+const cinema=document.getElementById('cinema'),film=document.getElementById('film'),title=document.getElementById('filmName');
+const sources={};
+function play(short,start){
+ const id=short?'short':'full';
+ if(!sources[id]){
+  const data=document.getElementById(id).textContent.trim(),chunks=[];
+  for(let offset=0;offset<data.length;offset+=262144){
+   const bin=atob(data.slice(offset,offset+262144));const bytes=new Uint8Array(bin.length);
+   for(let j=0;j<bin.length;j++)bytes[j]=bin.charCodeAt(j);
+   chunks.push(bytes);
+  }
+  sources[id]=URL.createObjectURL(new Blob(chunks,{type:'video/mp4'}));
+ }
+ if(film.src!==sources[id])film.src=sources[id];
+ title.textContent=short?'Soft Capture  /  14 seconds':'Soft Capture  /  48 seconds';
+ cinema.showModal();film.currentTime=start;film.play().catch(()=>{});
+}
+document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>play(false,+b.dataset.play));
+document.querySelectorAll('[data-short]').forEach(b=>b.onclick=()=>play(true,0));
+document.getElementById('dismiss').onclick=()=>cinema.close();
+cinema.onclose=()=>film.pause();cinema.onclick=e=>{if(e.target===cinema)cinema.close()};
+@@EXPLORER@@
+</script></body></html>

@@ -1,0 +1,15 @@
+/studio/lib/
+/studio/*.dat
+/studio/*.gz
+/studio/*.glb
+/studio/*.jpg
+/studio/*.png
+/studio/*.npz
+/studio/*.tga
+/studio/*.mp4
+/studio/*.mp3
+/studio/*-mix.wav
+/studio/*-verified.json
+/studio/sample.html
+/studio/orb.txt
+/studio/cine.txt

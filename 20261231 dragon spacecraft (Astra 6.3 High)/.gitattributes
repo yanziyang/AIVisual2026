@@ -1,0 +1,2 @@
+/Soft*.mp4 filter=lfs diff=lfs merge=lfs -text
+/Soft*.html filter=lfs diff=lfs merge=lfs -text
