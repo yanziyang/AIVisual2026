@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10161b">
+<title>Break North | F-15 Eagle Production Guide</title>
+<style>
+:root{color-scheme:dark;--ink:#edf0ed;--muted:#a5b2b8;--orange:#ffac71;--line:#3a484e;--bg:#10161b;--panel:#172127;--mono:Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:1rem/1.62 "Segoe UI",Arial,sans-serif}html{scroll-behavior:smooth}a{color:var(--orange);text-underline-offset:.22em}h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Bahnschrift,"Arial Narrow","Segoe UI",sans-serif;line-height:1.05}h1{font-size:clamp(3.4rem,9.7vw,9rem);font-weight:700;letter-spacing:-.072em}h2{font-size:clamp(2.15rem,4vw,4rem);letter-spacing:-.045em}h3{font-size:1.52rem;letter-spacing:-.027em}p{max-width:68ch}figure{margin:0}figure img{width:100%;height:auto;display:block}img{object-fit:cover}label{color:var(--muted)}button{background:#1c262c;color:var(--ink);border:1px solid var(--line);border-radius:0;font:inherit;cursor:pointer;padding:.56rem .82rem}button:hover,button[aria-pressed=true]{background:#e5eceb;color:#172026;border-color:#e5eceb}button:focus-visible,a:focus-visible,canvas:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+.wrap{width:min(1360px, calc(100% - 4.5rem));margin:0 auto}.mast{height:66px;display:flex;align-items:center;justify-content:space-between;gap:1.1rem}.mast a{text-decoration:none;color:var(--ink)}.mast a:hover{color:var(--orange)}.mast strong{font-family:var(--mono);letter-spacing:.06em;font-size:.86rem}.mast nav{display:flex;gap:clamp(.7rem,3vw,2.5rem);font-size:.88rem}
+.hero{isolation:isolate;position:relative;min-height:min(660px,77vh);display:flex;align-items:flex-end;overflow:hidden;border-block:1px solid var(--line);background:#506274}.hero img,.hero:after{position:absolute;inset:0;width:100%;height:100%;z-index:-2}.hero img{object-position:55% 42%}.hero:after{content:"";background:linear-gradient(0deg,#10161b 1%,#10161be7 13%,#10161b70 39%,transparent 65%),linear-gradient(90deg,#10161b7a,transparent 74%);z-index:-1}.hero .wrap{padding-bottom:2.85rem}.kicker,.badge,.metric dt,.eyebrow{font:700 .76rem/1.35 var(--mono);text-transform:uppercase;letter-spacing:.13em}.kicker{color:var(--orange);margin-bottom:.7rem}.sub{color:#dbe4e5;font-size:clamp(1.05rem,2vw,1.65rem);margin:.72rem 0 0}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);margin:0;padding:0;border-bottom:1px solid var(--line)}.metric{padding:1.2rem 1rem 1.25rem 0}.metric:not(:first-child){border-left:1px solid var(--line);padding-left:1.2rem}.metric dt{color:var(--muted)}.metric dd{margin:0;font:600 clamp(1rem,2.4vw,1.65rem)/1.2 Bahnschrift,sans-serif;margin-top:.35rem}
+section{padding-block:4.5rem;border-bottom:1px solid var(--line);scroll-margin-top:1rem}.section-head{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:2rem;margin-bottom:1.55rem}.section-head p{color:var(--muted)}.frame{width:100%;aspect-ratio:16/9;background:#080b0e;display:block;border:1px solid var(--line)}video{object-fit:contain}.track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin-top:1px;background:var(--line)}.track button{text-align:left;background:var(--panel);color:var(--ink);border:0;padding:1rem}.track button:hover{background:#22343d;color:#fff}.track time{display:block;font:.81rem var(--mono);color:var(--orange);margin-bottom:.3rem}
+.studio-grid{display:grid;grid-template-columns:minmax(0,2.75fr) minmax(230px,1fr);gap:1rem}.viewport{position:relative;width:100%;min-width:0;min-height:320px;aspect-ratio:1.8;background:radial-gradient(ellipse at 56% 38%,#334852,#172029 65%,#11191f);border:1px solid var(--line);overflow:hidden}.viewport img{width:100%;height:100%;position:absolute;inset:0}.viewport.ready img{display:none}.viewport canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}.viewport canvas:active{cursor:grabbing}.viewport .badge{position:absolute;pointer-events:none;left:1rem;bottom:1rem;text-shadow:0 2px 4px #000;color:#dde5eb}.controls{background:var(--panel);border:1px solid var(--line);padding:1.15rem;display:flex;flex-direction:column;gap:.72rem}.controls small{line-height:1.5;color:var(--muted);margin-top:auto}.buttons{display:flex;gap:.35rem;flex-wrap:wrap}.controls input{width:100%;accent-color:var(--orange);margin:0}.controls p{display:flex;justify-content:space-between;font-size:.9rem}.controls p strong{font-family:var(--mono);color:var(--orange)}
+.story{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem}.story img{aspect-ratio:16/9}.story figcaption{padding:.7rem .65rem;background:var(--panel);font-size:.91rem}.story time{color:var(--orange);font:.8rem var(--mono);display:block}.notes{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin-top:1rem}.notes article{padding:1.6rem;background:var(--panel)}article p{margin:.65rem 0 0;color:#c2cdd0}.file{font:.79rem var(--mono);color:var(--orange);word-break:break-word}details{margin-top:1.6rem;border:1px solid var(--line);background:#141d23}summary{padding:.85rem 1rem;cursor:pointer}details .scroll{overflow:auto;max-height:440px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.87rem}th,td{border-top:1px solid var(--line);text-align:left;padding:.43rem .9rem}th{color:#fff;background:#202d34;position:sticky;top:0}td{color:var(--muted)}td:first-child{color:var(--orange);font-family:var(--mono)}pre{margin:0;background:#0a1014;overflow:auto;padding:1.2rem;color:#dee6e6;font:.91rem/1.55 var(--mono)}.build{display:grid;grid-template-columns:1fr 1.3fr;gap:1rem}.build>*{min-width:0}.build p+p{margin-top:.85rem}.muted{color:var(--muted)}footer{padding:1.5rem 0 3rem;font-size:.9rem;color:var(--muted)}
+@media(max-width:850px){.wrap{width:calc(100% - 2rem)}.hero{min-height:490px}.section-head,.build{grid-template-columns:1fr;gap:.7rem}.studio-grid{grid-template-columns:1fr}.controls{display:grid;grid-template-columns:1fr 1fr}.story{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:530px){.mast nav{gap:.61rem}.mast strong{font-size:.73rem}.mast nav a{font-size:.78rem}.hero{min-height:425px}.hero .wrap{padding-bottom:1.7rem}.metrics,.track{grid-template-columns:repeat(2,minmax(0,1fr))}.metric:first-child,.metric:nth-child(2){border-bottom:1px solid var(--line)}.metric:nth-child(3){padding-left:0;border-left:0}.notes,.controls{grid-template-columns:1fr}.viewport{min-height:0;aspect-ratio:1.36}section{padding-block:2.8rem}}
+@media(max-width:365px){.mast{height:auto;min-height:66px;justify-content:center;flex-wrap:wrap;gap:.15rem 1rem;padding:.55rem 0}.mast nav{justify-content:center}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="wrap mast"><strong>BREAK NORTH / F-15</strong><nav aria-label="Sections"><a href="#film">Film</a><a href="#airframe">Airframe</a><a href="#production">Production</a><a href="#build">Build</a></nav></header>
+<main>
+<div class="hero"><img src="@@hero@@" alt="" fetchpriority="high"><div class="wrap"><p class="kicker">McDonnell Douglas F-15 Eagle</p><h1>Break North</h1><p class="sub">An aerial short through a snowbound fjord</p></div></div>
+<div class="wrap">
+<dl class="metrics" aria-label="Film specifications">
+<div class="metric"><dt>Master</dt><dd>1920 × 1080</dd></div><div class="metric"><dt>Runtime</dt><dd>1 min 36 sec</dd></div><div class="metric"><dt>Frame rate</dt><dd>24 fps</dd></div><div class="metric"><dt>Picture edit</dt><dd>29 shots</dd></div>
+</dl>
+<section id="film">
+<div class="section-head"><h2>Watch the film</h2><p>Two Eagles race through a fjord as a pursuer closes in. The chase climbs above the cloud deck and ends back at the water.</p></div>
+<video id="picture" class="frame" controls playsinline preload="none" poster="@@hero@@" aria-label="Break North offline screening copy"></video>
+<div class="track" aria-label="Jump to chapter">
+<button type="button" data-time="0"><time>00:00</time>The narrows</button><button type="button" data-time="17"><time>00:17</time>On their six</button><button type="button" data-time="34"><time>00:34</time>Above the deck</button><button type="button" data-time="73"><time>01:13</time>Back to the water</button>
+</div>
+<p class="muted" style="margin-top:.8rem;font-size:.92rem">This page includes a compressed offline screening copy. The separate MP4 is the 1080p master with stereo sound.</p>
+</section>
+<section id="airframe">
+<div class="section-head"><h2>Inspect the airframe</h2><p>The live view uses the same exterior geometry and animated control surfaces as the lead Eagle in the film.</p></div>
+<div class="studio-grid">
+<div class="viewport"><img src="@@hero@@" alt="An F-15 in flight alongside a second Eagle"><canvas id="c" tabindex="0" aria-label="Interactive F-15 model. Use arrow keys or drag to orbit."></canvas><span class="badge" id="model-info">Loading the Eagle</span></div>
+<div class="controls">
+<h3>F-15 Eagle</h3>
+<div class="buttons"><button data-mode="0" aria-pressed="true">Paint</button><button data-mode="1" aria-pressed="false">Mesh</button><button data-mode="2" aria-pressed="false">Controls</button></div>
+<label for="bank">Control deflection</label><input id="bank" type="range" min="-28" max="28" step="1" value="0"><p>Surface angle <strong id="angle">0°</strong></p>
+<div class="buttons"><button id="neutral" data-view="-1.13,.44,30">Reset</button><button data-view="-.07,1.56,31">Top</button><button data-view="-1.56,.03,33">Side</button><button id="spin" aria-pressed="false">Orbit</button></div>
+<small>Mesh shows all 152,240 exterior triangles. Controls highlights movable surfaces. The angle drives the ailerons, tailplanes, and rudders at different ratios.</small>
+</div></div>
+</section>
+<section id="production">
+<div class="section-head"><h2>Inside the production</h2><p>The reference informed the cockpit intimacy, the low altitude passes, and the transition into daylight. The fjord, flight choreography, livery, edit, and soundtrack were developed for this short.</p></div>
+<div class="story">
+<figure><img loading="lazy" src="@@mask@@" alt="Pilot in an oxygen mask and mirrored helmet"><figcaption><time>00:06</time>Fjord reflected in the visor</figcaption></figure>
+<figure><img loading="lazy" src="@@climb@@" alt="An F-15 climbing against a sky full of clouds"><figcaption><time>00:37</time>Emergence into sunlight</figcaption></figure>
+<figure><img loading="lazy" src="@@fire@@" alt="The Eagle passes an orange fireball and airborne debris"><figcaption><time>01:11</time>Fire, smoke, and fragments</figcaption></figure>
+<figure><img loading="lazy" src="@@home@@" alt="Two Eagles return above a sunset cloud deck"><figcaption><time>01:29</time>Formation at sunset</figcaption></figure>
+</div>
+<div class="notes">
+<article><span class="file">03-build.js · 04-eagle.js · 05-pit.js</span><h3>Airframe and cockpit</h3><p>Revolve the fuselage cross-sections, loft the wings and tail surfaces, then connect intakes, ducts, and exhaust petals. The pilot’s helmet and mask are triangulated from distance fields. This film adapts the Eagle and pilot from <em>Angels Thirty</em>, with new mask fittings, markings, and visor reflections.</p></article>
+<article><span class="file">08-light.js · 09-fjord.js · 10-shade.js</span><h3>Rock, water, and cloud</h3><p>A GPU-baked height map displaces a grid across 12.288 km of terrain. Altitude, slope, and noise control the snow cover. The sea combines two scales of animated wave height and slope. Ray marching samples 3D cloud density and sun attenuation.</p></article>
+<article><span class="file">13-flight.js · 13-north.js</span><h3>Flight and choreography</h3><p>The nose follows the path tangent. Aircraft bank from the estimated acceleration, with additional roll and pitch set for the shot. Separate curves control camera movement and playback speed. The slow-motion flyby and the missile interception switch cameras along shared paths.</p></article>
+<article><span class="file">10-shade.js · 12-render.js · 13-north.js</span><h3>Smoke and spray</h3><p>Fire is integrated through a noisy volume. Smoke particles persist in the world after release, while sparks and spray use separate trajectories. The water impact combines a plume, streaks, whitewater, and an expanding disruption to the water shader.</p></article>
+<article><span class="file">11-lens.js · 12-render.js · render.mjs</span><h3>Camera and finish</h3><p>Each 1080p frame averages 40 to 72 subframes in floating point. Temporal sampling gives the camera a shutter, while slight position shifts smooth edges. The final pass applies bloom, exposure, tone mapping, and grain before H.264 encoding.</p></article>
+<article><span class="file">mix.py · original Sound recordings</span><h3>Music and sound</h3><p>Sound generated the original instrumental score and effects reel. Layered jet passes, engine filters, and oxygen-mask breaths shift the perspective with the camera. Cue offsets and stereo panning tie the effects to the picture. A linked limiter caps the mix before AAC encoding.</p></article>
+</div>
+<details><summary>Shot list and render settings</summary><div class="scroll"><table><thead><tr><th scope="col">Start</th><th scope="col">Shot</th><th scope="col">Frames</th><th scope="col">Samples / frame</th><th scope="col">Lighting</th></tr></thead><tbody>@@shots@@</tbody></table></div></details>
+</section>
+<section id="build">
+<div class="section-head"><h2>Render it locally</h2><p>Run from the project folder with Node.js 22+, Chromium or Edge with WebGL 2, Python 3 with NumPy, and FFmpeg.</p></div>
+<div class="build">
+<div><p>The renderer saves one-second segments in <code>work/parts</code> and resumes completed segments. Use a fresh work directory after changing render settings or individual shots.</p><p class="muted">The flight, instruments, and rival aircraft are fictionalized for the short. The terrain and clouds are procedural. This guide embeds its own video, stills, and model assets.</p></div>
+<pre><code>node src/render.mjs film work
+python src/mix.py work
+node src/render.mjs final work
+python src/guide.py work</code></pre>
+</div>
+</section>
+</div></main>
+<footer class="wrap"><p>Independent 3D short. The visual brief drew on the <a href="https://x.com/wyaclever/status/2137664986071908825">reference film by @wyaclever</a>.</p></footer>
+<script type="text/plain" id="screening">@@movie@@</script>
+<script>
+const picture=document.querySelector('#picture');
+let opening;
+function loadScreening(){
+ if(opening)return opening;
+ opening=new Promise((resolve,reject)=>{
+   const data=document.querySelector('#screening');
+   const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(data.textContent):Uint8Array.from(atob(data.textContent),c=>c.charCodeAt(0));
+   data.remove();
+   const url=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
+   window.addEventListener('pagehide',()=>URL.revokeObjectURL(url),{once:true});
+   picture.addEventListener('loadedmetadata',resolve,{once:true});
+   picture.addEventListener('error',reject,{once:true});
+   picture.src=url;
+   picture.load();
+ });
+ return opening;
+}
+loadScreening().catch(()=>{picture.insertAdjacentText('afterend','The browser could not play the embedded MP4.')});
+for(const b of document.querySelectorAll('[data-time]'))b.onclick=async()=>{
+ await loadScreening();
+ picture.currentTime=Number(b.dataset.time);
+ picture.play().catch(()=>{});
+};
+</script>
+<script type="text/plain" id="eagle-normals">@@normals@@</script>
+<script>
+@@studio@@
+</script>
+</body>
+</html>
