@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>Salt: plain chest</title><style>body{margin:0;background:#888;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"./three/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { capture } from './three-capture.js';
+import { makeChest } from './chest.js';
+// the same cameras for every look; do not change them once pictures exist
+export const OPTIONS = { unit: 1000, closeups: [['lock p', 'lock s', 'lock hasp']], views: [['right', 32, 20], ['back_left', -146, 20], ['left', -40, 18], ['back', 140, 18], ['top', 8, 62]] };
+const chest = makeChest();
+window.measureShots = () => capture(THREE, chest, OPTIONS);
+window.chest = chest;
+const q = new URLSearchParams(location.search), r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(innerWidth, innerHeight); r.shadowMap.enabled = true; document.body.append(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color('#9a9a9a'); s.add(chest, new THREE.HemisphereLight('#fff', '#777', 1.6)); const l = new THREE.DirectionalLight('#fff', 2.4); l.position.set(-1.5, 2.5, 2.5); l.castShadow = true; s.add(l);
+chest.traverse((m) => { m.castShadow = m.receiveShadow = true; }); if (q.get('open')) chest.getObjectByName('lid').rotation.x = -q.get('open');
+const c = new THREE.PerspectiveCamera(26, innerWidth / innerHeight, 0.05, 20), yaw = +(q.get('yaw') ?? 32) * Math.PI / 180; c.position.set(Math.sin(yaw) * 2.6, 1.1, Math.cos(yaw) * 2.6); c.lookAt(0, 0.25, 0); r.render(s, c);
+let n = 0; chest.traverse((m) => { if (m.isMesh) n += (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3; }); console.log('triangles', n);
+</script>

@@ -1,0 +1,15 @@
+Edit the attached picture. It is a plain computer drawing of an old sailor's sea chest from about 1850, 1 metre wide: oak planks, hand-forged iron straps and corner brackets, a brass lock plate with an eight-pointed star, and twisted rope handles. Turn it into the real studio photograph of exactly this object.
+
+Treat the drawing as a fixed template. Keep the same camera, the same lens, the same outline, the same size and the same position in the frame, so that the photograph lies exactly on top of the drawing. Do not crop, zoom, re-centre or straighten it. Every edge, gap, nail and part stays where it is. Do not add, remove, open, bend or move anything.
+
+Change only the surfaces. Replace the flat colours with real material:
+- All the wood (planks, lid, base board, handle blocks): solid oak, oiled and darkened by years at sea, straight open grain running along the length of every board, small knots, rubbed paler edges. Colour close to #8a5f38.
+- All the iron (straps, corner brackets, nails): hand-forged black iron, faint hammer marks, edges rubbed to bare grey metal, a trace of brown in the corners. Colour close to #4a4b4d.
+- All the brass (lock plate, star, hasp, pins): aged brass, warm and dull, fine scratches around the keyhole, darker in the recesses. Colour close to #a98443.
+- The rope handles: three-strand hemp rope, dry, a few loose fibres, greyed where hands hold it. Colour close to #b39b6d.
+
+Show the true small detail of these materials at this size: natural unevenness, fine wear where hands touch, slightly worn edges. Every visible surface must show real material; leave nothing as flat colour. It is a well-kept working chest, not a ruin.
+
+Light: the same very soft, even studio light as in the drawing. No hard shadow, no strong highlight, no reflection of a room. Everything in sharp focus from front to back, no blur, no vignette, no colour filter. Keep the same plain grey backdrop, with no floor and no shadow on the backdrop. No text, no logo, no people.
+
+Output: square image, 1:1, the same framing as the attached picture, highest quality.
