@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bathyal • Building the dive</title>
+<style>
+*{box-sizing:border-box}body{background:#071721;color:#c6dae0;margin:0;font:17px/1.65 system-ui,sans-serif}main,nav,footer{width:min(1140px,90vw);margin:auto}nav,footer,.line{display:flex;justify-content:space-between;align-items:center;gap:16px}nav,footer{padding:22px 0}nav a,button,a{color:inherit;text-decoration:none}nav b{color:#f9c985}nav a:hover,button:hover{color:#ffcc85}nav,footer,.tag,small,figcaption,button,label,summary,output{font:12px/1.5 Consolas,monospace;letter-spacing:.09em;text-transform:uppercase}
+header{position:relative;height:clamp(440px,52vw,810px);isolation:isolate;display:flex;align-items:end;background:url(@HERO@) center center/cover}
+header:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#071721 0%,transparent 51%),linear-gradient(90deg,#04121cd9,transparent 59%)}
+header div{margin:0 auto 4%;width:min(1140px,90vw)}h1,h2,h3{font-family:Georgia,serif;color:#fff8e9;font-weight:400;line-height:1.05;letter-spacing:-.044em;margin:18px 0}h1{font-size:clamp(76px,12vw,188px)}h2{font-size:clamp(37px,5vw,68px)}h3{font-size:33px}p{max-width:66ch}header p{font-size:clamp(17px,1.55vw,22px);max-width:31ch}.tag,output,small{color:#8de1df}.tag:before{content:"";display:inline-block;background:#efb575;width:26px;height:1px;vertical-align:middle;margin-right:12px}
+section{padding:60px 0;border-bottom:1px solid #2d434b}video,canvas,img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#03111d}
+video,figure{margin:28px 0 0}figcaption{color:#acc2c9;margin-top:10px}button{cursor:pointer;border:1px solid #47717b;background:transparent;padding:11px 16px;border-radius:3px}
+#strip{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin:18px 0}
+#strip button{padding:0;border:0;text-align:left;font-size:11px;letter-spacing:0}#strip img{margin-bottom:6px}#strip .on img{outline:2px solid #ffc06a}#strip .on{color:#ffc06a}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:5%;margin-top:40px}.columns p{margin-top:10px}strong{color:#f7d4a4;font-weight:500}.panel{position:relative;margin:28px 0 18px}canvas{touch-action:none;cursor:grab}.panel button{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#071721;background:#f8c886;font-weight:bold;white-space:nowrap}.tools{display:flex;align-items:center;gap:15px;flex-wrap:wrap}input{accent-color:#ffca8c;vertical-align:middle}input[type=range]{width:100%}details{border-top:1px solid #34515a}summary{cursor:pointer;padding:17px 0;color:#8de1df}pre{overflow:auto;max-height:55vh;padding:14px;background:#03111b;font-size:13px}footer{color:#9bb7bc}a:focus-visible,button:focus-visible{outline:2px solid #ffbb69}
+@media(max-width:760px){.columns{display:block}.columns>div+div{margin-top:32px}#strip{grid-template-columns:repeat(4,1fr)}nav{font-size:10px;gap:7px}section{padding:38px 0}header{background-position:60% center}footer{font-size:10px}}
+</style>
+<nav><b>Bathyal / 01</b><a href="#film">Film</a><a href="#model">3D model</a><a href="#light">Lighting</a><a href="#code">Source</a></nav>
+<header><div><span class="tag">An underwater short &nbsp; / &nbsp; Field notes</span><h1>Bathyal</h1><p>One little survey craft follows a trail of lights into the deep.</p></div></header>
+<main>
+<section id="film"><div class="line"><span class="tag">01 &nbsp; The film</span><small>01:12 &nbsp; / &nbsp; 24 fps</small></div>
+<h2>Fourteen views of a dive</h2>
+<p>The first lights belong to a machine. Then the gates light up, and finally the animals do. Watch how the same warm pinpoints move from the hull to the stonework and the eyes of the ray.</p>
+<video id="movie" controls playsinline preload="metadata" poster="@POSTER@" src="data:video/mp4;base64,@MOVIE@"></video>
+<div id="strip">@STRIP@</div>
+<p id="note" aria-live="polite"></p>
+<figcaption>Select a shot to cue the embedded 720p copy. The master is 1920 × 1080.</figcaption></section>
+<section id="model"><span class="tag">02 &nbsp; The survey craft</span>
+<h2>Built around a sphere</h2>
+<p>The dark glass nose gives the craft a face. A ring of brass holds the dome against a red pressure shell. Even when the camera pulls far back, the antenna and twin lamps tell you which way the craft is facing.</p>
+<div class="panel"><canvas id="inspect" width="960" height="540" style="background:url(@MODEL@) center/cover"></canvas><button id="load">Open live 3D model</button></div>
+<div class="tools"><button id="reset">Reset view</button><button id="turn">Turntable</button><label><input type="checkbox" id="lines"> Wireframe</label><label><input type="checkbox" id="explode"> Separate propeller</label></div>
+<p id="help">Drag to orbit. Scroll to zoom. The viewer draws the film’s hull and propeller meshes locally with WebGL 2.</p>
+<div class="columns"><div><h3>The shape of a bell</h3><p>Each jellyfish has 16 ridges around its bell. A sine wave squeezes the rim slightly later than the crown. The 28 trailing strands share that pulse, with more sideways travel at the tips. The same three meshes appear 175 times across the canyon.</p><figure><img src="@BELLS@" alt="Pink and blue jellyfish in the canyon"><figcaption>34 s &nbsp; / &nbsp; The pace slows</figcaption></figure></div>
+<div><h3>A wave across a wing</h3><p>On the ray, the displacement grows with the square of the distance from the spine. The trailing edge lags behind the leading edge. That delay makes the fins flex while the body stays relatively still. The glowing spots follow the same deformation.</p><figure><img src="@RAY@" alt="The ray and the survey vessel"><figcaption>61 s &nbsp; / &nbsp; The convoy</figcaption></figure></div></div></section>
+<section id="light"><span class="tag">03 &nbsp; Underwater photography</span>
+<h2>Where the red goes</h2>
+<p>The water absorbs red faster than blue. To see why distant stone looks cool while the brass still reads as gold, move the sample below away from the lens.</p>
+<canvas id="plot" width="1000" height="280" style="aspect-ratio:100/28" aria-label="Red, green and blue transmission through water"></canvas>
+<div class="line"><label for="depth">Water path</label><output id="meters"></output></div><input type="range" id="depth" min="0" max="80" value="24">
+<p>The shader multiplies each color channel by <strong>exp(−k × distance)</strong>, then fills the lost fraction with scattered light. The artistic coefficients are 0.050, 0.031 and 0.028 per metre. Twelve samples along each view ray approximate shafts of sunlight.</p>
+<div class="columns"><div><h3>Stone and shadow</h3><p>The canyon walls are grids displaced by waves at several scales. The gates use 48 individually shaped sections, with some removed on the broken spans. A 3072 × 3072 depth map tracks the craft from the sun’s direction. A second pass checks nearby screen depths to darken crevices.</p></div>
+<div><h3>One frame, 96 samples</h3><p>The virtual shutter stays open for 1/48 second. Each sample shifts the camera across a small disc and compensates the projection to hold the focus plane steady. The renderer averages the light in floating point, spreads highlights across six blur scales, then applies the final contrast curve.</p></div></div>
+<figure><img src="@GATE@" alt="The survey vessel passing through a circular gate"><figcaption>Gate run &nbsp; / &nbsp; The camera banks as the craft accelerates</figcaption></figure></section>
+<section><span class="tag">04 &nbsp; Stereo mix</span><h2>Listening for the gates</h2>
+<p>The original instrumental cue came from OpenAI Sound. Low strings drive the run through the gates, then the orchestration thins as the jellyfish fill the frame. The strings rise again for the ray’s arrival.</p>
+<p>For the underwater effects, three filtered noise bands follow the vessel. Each crossing swells and pans the wash. A separate generator places 760 short rising tones in stereo to suggest bubbles. The final mix runs at 48 kHz.</p></section>
+<section id="code"><span class="tag">05 &nbsp; Implementation</span><h2>Inside the renderer</h2>
+<p>All geometry, cameras and visual effects were generated in code. The film uses animated surfaces and approximate water optics. There is no fluid simulation. Open a file below to inspect the production source.</p>
+@SOURCE@
+</section></main>
+<footer><span>Bathyal &nbsp; / &nbsp; 1,728 frames</span><a href="#">Back to surface ↑</a></footer>
+<script>
+const $=id=>document.getElementById(id),movie=$('movie'),cards=[...document.querySelectorAll('#strip button')]
+const notes=['A shoal passes behind the first pair of lights.','The lens moves around the glass nose.','The camera rolls into the first gate run.','A side view shows the scale of the masonry.','The overhead view turns the lamps into pointers.','Focus shifts back to the propeller.','The last narrow gate frames the first blooms.','The camera drops below the bells.','The dome catches the light as the craft turns.','The camera tilts toward the surface.','The first large shadow passes overhead.','A reverse angle reveals the shape of the fins.','The craft joins the school.','The camera falls back as the convoy recedes.']
+function choose(i){cards.forEach((b,j)=>b.classList.toggle('on',i===j));$('note').textContent=cards[i].innerText+' — '+notes[i]}
+cards.forEach((b,i)=>b.onclick=()=>{movie.currentTime=+b.dataset.t+.08;choose(i);movie.play().catch(()=>{})})
+movie.ontimeupdate=()=>choose(Math.max(0,cards.findLastIndex(b=>+b.dataset.t<=movie.currentTime)));choose(0)
+function plot(){let c=$('plot').getContext('2d'),d=+$('depth').value;c.fillStyle='#0c2632';c.fillRect(0,0,1000,280);c.font='25px monospace'
+;[.050,.031,.028].forEach((k,i)=>{let y=40+75*i,f=Math.exp(-k*d);c.fillStyle=['#f68e75','#81e2b4','#84bdf8'][i];c.fillRect(80,y,760*f,43);c.fillText('RGB'[i],32,y+30);c.fillText((100*f).toFixed(1)+'%',861,y+30)});$('meters').textContent=d+' m'}
+$('depth').oninput=plot;plot()
+@VIEWER@
+</script></html>
