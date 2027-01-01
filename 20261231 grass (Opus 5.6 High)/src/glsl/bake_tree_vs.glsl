@@ -1,0 +1,1 @@
+layout(location=0)in vec3 aP;layout(location=1)in vec4 aN;layout(location=2)in vec4 aC;uniform mat4 uVP;out vec3 vN;out vec4 vC;out float vA;void main(){vN=aN.xyz;vA=aN.w;vC=aC;gl_Position=uVP*vec4(aP,1.);}

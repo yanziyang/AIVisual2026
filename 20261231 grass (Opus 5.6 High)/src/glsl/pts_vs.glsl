@@ -1,0 +1,5 @@
+// Small bright things in the air, drawn as discs of the size the lens would blur them to. i0 place, size | i1 brightness, random, turn, kind (0 firefly, 1 seed, 2 dust)
+layout(location=8)in vec4 i0;layout(location=9)in vec4 i1;uniform mat4 uVP,uVPn;uniform vec3 uCam,uRt,uUp;uniform vec4 uLn;uniform vec2 uRs;out vec2 vQ;out vec3 vP;out vec4 vK;out vec2 vS;
+void main(){vec2 c=vec2(gl_VertexID==1||gl_VertexID==2||gl_VertexID==4?1.:-1.,gl_VertexID==2||gl_VertexID==4||gl_VertexID==5?1.:-1.);vec4 q=uVP*vec4(i0.xyz,1.),q1=uVPn*vec4(i0.xyz,1.);float z=max(q.w,.01),co=min(abs(1./uLn.x-1./z)*uLn.y,uLn.z),r=i0.w*uLn.w/z*(i1.w<.5?5.:1.),R=sqrt(r*r+co*co)+.8;
+ vec2 m=(q1.xy/max(q1.w,.01)-q.xy/z)*uRs*.5;float ml=min(length(m),90.);vec2 d=ml>.5?m/max(length(m),1e-4):vec2(1.,0.),n=vec2(-d.y,d.x);vec2 o=d*c.x*(R+ml*.5)+n*c.y*R;vQ=vec2(c.x*(R+ml*.5),c.y*R)/R;vS=vec2(r/R,ml*.5/R);vP=i0.xyz;vK=vec4(i1.x*(r*r)/(R*R)*R/(R+ml*.5),i1.yzw);
+ gl_Position=q.w<.03?vec4(2.,2.,2.,1.):vec4(q.xy/z+o*2./uRs,q.z/z,1.);}

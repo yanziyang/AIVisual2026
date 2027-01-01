@@ -1,0 +1,4 @@
+// Butterflies. aA: out, along the body, up, part (0 fore wing, 1 hind wing, 2 body) | aB: u, v, side | i0 place, scale | i1 yaw, pitch, wing angle, random
+layout(location=0)in vec4 aA;layout(location=1)in vec3 aB;layout(location=8)in vec4 i0;layout(location=9)in vec4 i1;uniform mat4 uVP;out vec3 vP,vN;out vec4 vK;out vec2 vL;
+void main(){vec3 l=aA.xyz,n=vec3(0.,1.,0.);if(aA.w<1.5){float a=i1.z*(aA.w>.5?.94:1.)-(aA.w>.5?.07:0.)+.16*sin(aB.y*2.)*sin(i1.z)-.30*aB.y*aB.y*(1.-.5*abs(sin(i1.z)));l=vec3(aB.z*(cos(a)*aA.x),sin(a)*aA.x+.0008,aA.y);l.y+=(aB.x-.5)*.0010*aB.y+.00014*aB.y*sin(aB.x*44.);n=vec3(-aB.z*sin(a),cos(a),0.);}else{l=aA.xzy;n=normalize(vec3(aB.xyz));}
+ float cp=cos(i1.y),sp=sin(i1.y),c=cos(i1.x),s=sin(i1.x);l.yz=vec2(cp*l.y+sp*l.z,-sp*l.y+cp*l.z);n.yz=vec2(cp*n.y+sp*n.z,-sp*n.y+cp*n.z);l.xz=vec2(c*l.x+s*l.z,-s*l.x+c*l.z);n.xz=vec2(c*n.x+s*n.z,-s*n.x+c*n.z);vP=i0.xyz+l*i0.w;vN=n;vK=vec4(aA.w,aB.xy,i1.w);vL=aA.xy;gl_Position=uVP*vec4(vP,1.);}

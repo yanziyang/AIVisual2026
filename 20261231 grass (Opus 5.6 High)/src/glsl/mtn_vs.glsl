@@ -1,0 +1,1 @@
+layout(location=0)in vec3 aL;uniform mat4 uVP;uniform sampler2D tMt;out vec3 vP;void main(){vec2 p=aL.xz;float r=length(p);float h=landH(p)+textureLod(tMt,p/14000.+.5,0.).r-6.*smoothstep(760.,600.,r);vP=vec3(p.x,h,p.y);gl_Position=uVP*vec4(vP,1.);}
