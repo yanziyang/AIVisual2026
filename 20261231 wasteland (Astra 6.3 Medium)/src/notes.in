@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wasteland • The making of B2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101718;color:#e8e6dc;font:17px/1.6 system-ui,sans-serif}main,footer{max-width:1160px;margin:auto;padding:0 5%}header{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-height:min(82vh,65vw);padding:6vw;background:#102125 url(@0@) center 48%/cover}header:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 31%,#10171810 47%,#101718);z-index:-1}
+h1,h2,h3,p,figure{margin:0}h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1;letter-spacing:-.055em}h1{font-size:clamp(52px,10vw,162px)}h2{font-size:clamp(38px,5vw,72px);margin:.35em 0 .6em}h3{font-size:21px;margin-bottom:.6em}
+small,button,summary,footer{font:600 12px/1.6 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.12em;color:#ecb97c}p{color:#bdcac9;max-width:66ch}section{padding:62px 0;border-top:1px solid #364446}.intro{font:clamp(22px,3vw,35px)/1.35 Georgia,serif;color:#eddcc5;margin:42px 0 72px;max-width:43ch}img{width:100%;display:block}nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:18px 0}button{background:#213031;border:0;border-top:3px solid transparent;text-align:left;padding:14px;cursor:pointer;transition:.2s}button:hover,button[aria-pressed=true]{background:#344444;color:white;border-color:#eda65e}button span{display:block;font:500 15px/1.4 system-ui;text-transform:none;letter-spacing:0}figcaption{min-height:5em;color:#c4cdcb}.grid{display:grid;grid-template-columns:1fr 1fr;gap:3em 4em}svg{width:100%;height:auto;background:#162224;margin:27px 0}svg text{fill:#eee0c9;font:16px monospace}code,pre{font-family:Consolas,monospace;color:#f6c589}pre{overflow:auto;background:#192627;padding:20px;font-size:14px}details{padding:24px 0;border-top:1px solid #384344;margin-top:32px}summary{cursor:pointer}details p{margin:1em 0}footer{padding-bottom:64px}strong{color:#f2d7ad}@media(max-width:670px){.grid{grid-template-columns:1fr;gap:1.6em}button{padding:9px 3px;font-size:10px;letter-spacing:0;text-align:center}button span{font-size:11px}section{padding:38px 0}header{min-height:76vw}small{font-size:10px}body{font-size:16px}}
+</style>
+<header><div><small>Production notes &nbsp; / &nbsp; Level B2</small><h1>Wasteland</h1></div></header>
+<main>
+<small>22 seconds &nbsp; • &nbsp; 24 fps &nbsp; • &nbsp; 1920 × 1080 &nbsp; • &nbsp; Stereo</small>
+<p class="intro">A hole in a concrete roof lights a car that should have gone dark years ago. Then something inside it wakes up.</p>
+<section><small>01 &nbsp; / &nbsp; Camera</small><h2>Five shots, one garage</h2>
+<figure><img id="still" src="@1@" alt="A red coupe beneath hanging vines in a flooded garage"><nav aria-label="Choose a shot"></nav><figcaption id="caption" aria-live="polite"></figcaption></figure>
+</section>
+<section><small>02 &nbsp; / &nbsp; Geometry</small><h2>Building the wreck</h2>
+<div class="grid"><article><h3>244,924 triangles</h3><p>The renderer builds the garage in metres. Eight cross sections define the coupe’s shoulders and hood. Narrow rods form the spokes, trim, wipers and hanging cables. Each leaf folds along a central vein, so its two halves catch different amounts of sun.</p></article>
+<article><h3>Tracing the nearest surface</h3><p>A bounding volume hierarchy groups triangles by position. For every camera ray the renderer visits the nearer box first. A hit there can rule out an entire branch behind it. Up to two more rays follow reflections through the scene.</p></article></div>
+<svg viewBox="0 0 960 345" role="img" aria-label="Cross section showing a camera ray reflecting off water toward the car, with sunlight coming through a fractured ceiling">
+<defs><linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f5ba6d" stop-opacity=".56"/><stop offset="1" stop-color="#fac578" stop-opacity=".03"/></linearGradient></defs>
+<path fill="url(#sun)" d="M458 51H532L413 279H331ZM553 51H696L573 279H430Z"/>
+<path fill="#50605d" d="M0 28H455L465 51H0ZM525 28H557L550 51H522ZM707 28H960V51H691Z"/>
+<path fill="#295058" d="M0 277H960V345H0Z"/><path stroke="#8ac1c9" d="M0 277H960"/>
+<path fill="#ac5337" d="M349 264V222L445 206L508 154H635L714 209L769 223V264Z"/><path fill="#192c31" d="M466 205L515 165H571V205ZM581 165H631L694 205H581Z"/>
+<g fill="#111b1e" stroke="#677777" stroke-width="7"><circle cx="443" cy="262" r="31"/><circle cx="691" cy="262" r="31"/></g>
+<path fill="none" stroke="#f6c589" stroke-width="3" d="M101 187L254 276L350 222"/><path stroke="#86bac1" stroke-dasharray="6 4" d="M254 276V163"/>
+<text x="42" y="169">Camera</text><text x="169" y="148">Wave normal</text><text x="543" y="111">Sunlight</text><text x="46" y="316">Water plane · y = 0</text><text x="720" y="93">Concrete slab</text></svg>
+<div class="grid"><article><h3>A map of sunlight</h3><p>The static scene projects into a 2048 × 2048 depth map along the sun direction. Each sample in the mist checks that map. The illuminated length of a camera ray determines the brightness of the shaft, so cables and foliage split it into streaks.</p></article>
+<article><h3>A moving mirror</h3><p>The water is a plane. Flowing noise, crossing waves and seven repeating impacts tilt its surface normals. Each tilt redirects the reflection ray. A procedural pattern suggests caustics on the concrete. It approximates focused light without tracing refraction.</p></article></div>
+</section>
+<section><small>03 &nbsp; / &nbsp; Finishing</small><h2>The last six seconds</h2>
+<img src="@6@" alt="Headlights glowing over the water">
+<div class="grid" style="margin-top:30px"><article><h3>Light and lens</h3><p>Two short pulses precede steady ignition at 16 seconds. Four camera samples per pixel soften edges. Depth controls a disk blur, bright pixels spread into three scales of bloom, and the lamps add horizontal streaks before tone mapping.</p></article>
+<article><h3>Echoes below ground</h3><p>Noise and rising resonances give the drops a sharp attack and a hollow tail. Five delayed feedback paths simulate hard walls. Relay impacts cue the lamps. A fluctuating low pulse continues under the final pullback.</p></article></div>
+<details><summary>Rebuild the film</summary><p>Use the supplied source files on 64-bit Windows with AVX2, PowerShell 7.4 or later, Zig 0.14.1, Python 3 and FFmpeg with libx264 and ffprobe on PATH. Run the following from the src directory. The geometry is generated by the renderer, so no model downloads are needed.</p>
+<pre>pwsh -File render.ps1</pre>
+<p><code>lagoon.c</code> sends raw RGB frames to FFmpeg in one-second segments. <code>foley.py</code> writes a 48 kHz stereo mix. The script joins the segments and adds AAC audio to <code>../Wasteland.mp4</code>. To continue an interrupted render with the compiled executable, use <code>pwsh -File render.ps1 -Resume</code>.</p></details>
+</section>
+</main><footer>Wasteland &nbsp; / &nbsp; B2 1973 &nbsp; / &nbsp; Original procedural 3D short</footer>
+<script>
+const shots=[
+["00:00","Approach","The camera moves past the railing and descends toward the coupe. The broken roof and its reflection share the frame.","@1@"],
+["00:06","Waterline","From 15 centimetres above the flood, a small ripple can break the entire reflection of a wheel.","@2@"],
+["00:10","Reverse","The camera crosses behind the roof and drops toward the trunk. The horizontal rear lamps take the place of the four round headlights.","@3@"],
+["00:14","Contact","A sideways track brings the grille into view. The lamps hesitate twice before holding steady.","@4@"],
+["00:17","Retreat","The lens widens as the camera lifts away. The coupe stays still while the reflection stretches toward the viewer.","@5@"]
+];
+const nav=document.querySelector("nav"),still=document.querySelector("#still"),caption=document.querySelector("#caption");
+shots.forEach(([time,name,text,src],i)=>{
+ const b=document.createElement("button");b.innerHTML=time+"<span>"+name+"</span>";nav.append(b);
+ b.onclick=()=>{for(const other of nav.children)other.setAttribute("aria-pressed",other===b);still.src=src;still.alt=name+" • "+text;caption.textContent=text;};
+});
+nav.firstChild.click();
+</script></html>
+
