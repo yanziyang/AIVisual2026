@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>First Snow</title>
+<style>
+:root{--ink:#f3ece0;--dim:#b9bccb;--red:#d8392f;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0c1224;overflow:hidden;font:15px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--ink)}
+canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none;cursor:grab;outline:none}canvas:active{cursor:grabbing}
+h1{position:fixed;left:28px;top:22px;margin:0;font:400 26px/1.1 Georgia,"Times New Roman",serif;letter-spacing:.01em;pointer-events:none}
+h1 small{display:block;margin-top:7px;font:13px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--dim);letter-spacing:0;max-width:25ch}
+#bar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:22px;align-items:center;padding:11px 18px;background:rgba(12,17,34,.72);border-radius:10px;transition:opacity .5s;max-width:calc(100vw - 24px)}
+#bar label{display:flex;gap:10px;align-items:center;font-size:14px;white-space:nowrap}#bar input[type=range]{width:120px;accent-color:var(--red)}#bar input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:var(--red)}
+button{font:inherit;font-size:14px;color:var(--ink);background:#2a3352;border:0;border-radius:7px;padding:8px 14px;cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums}button:hover{background:#37426a}button[aria-pressed=true]{background:var(--red)}:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;background:#0c1224;transition:opacity 1.2s;text-align:center;padding:24px}#load b{font:400 34px/1 Georgia,serif}#load i{display:block;width:200px;height:2px;background:#27304f}#load i::after{content:"";display:block;height:100%;width:calc(var(--p,0)*100%);background:var(--red);transition:width .25s}#load span{color:var(--dim);min-height:1.5em;max-width:46ch}
+.gone{opacity:0!important;pointer-events:none}
+@media(max-width:720px){#bar{flex-wrap:wrap;justify-content:center;gap:10px 16px;bottom:12px;width:calc(100vw - 24px)}#bar input[type=range]{width:88px}h1{left:18px;top:16px}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="A live 3D portrait of an invented young woman in a knitted cap and a red roll-neck, in falling snow. Arrow keys walk around her, plus and minus change the distance."></canvas>
+<h1>First Snow<small>She is invented. No photo, scan or 3D model was used.</small></h1>
+<div id="bar" role="group" aria-label="Controls">
+<label>Smile <input type="range" id="smile" min="0" max="1" step=".01" value=".45"></label>
+<label>Light <input type="range" id="light" min="-1.25" max="1.25" step=".01" value="-.62"></label>
+<label><input type="checkbox" id="snow" checked> Snow</label>
+<button id="still" aria-pressed="false">Hold still</button><button id="save">Save picture</button>
+</div>
+<div id="load" role="status"><b>First Snow</b><i></i><span id="msg">Starting</span></div>
+<script>/*ENGINE*/</script>
+<script>
+const $ = id => document.getElementById(id), load = $('load'), fail = m => { window.FAILED = m; $('msg').textContent = 'This page could not start: ' + m; };
+gl = $('c').getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+if (!gl) fail('it needs WebGL 2. Try a current version of Chrome, Edge or Firefox with hardware acceleration turned on.');
+else if (!gl.getExtension('EXT_color_buffer_float')) fail('this graphics chip cannot draw in high precision.');
+else { gl.getExtension('OES_texture_float_linear');
+  $('c').addEventListener('webglcontextlost', e => { e.preventDefault(); load.classList.remove('gone'); fail('the graphics driver stopped. Reload the page to start again.'); });
+  prepare((m, p) => { if (m) $('msg').textContent = m; load.style.setProperty('--p', p); }).then(() => {
+    window.READY = true; if (location.hash === '#bench') return;
+    const A = start({ still: p => { $('still').textContent = p < 1 ? 'Holding still ' + Math.round(p * 100) + '%' : 'Move again'; } });
+    $('smile').oninput = e => { A.smile = +e.target.value; if (A.still) { S.face = [S.face[0], A.smile, S.face[2], S.face[3]]; A.n = 0; } }; $('light').oninput = e => { A.light = +e.target.value; }; $('snow').onchange = e => { S.snow = +e.target.checked; A.n = 0; };
+    $('still').onclick = e => { A.still = A.still ? 0 : 1; A.n = 0; if (A.still) { S.face[0] = Math.min(S.face[0], .06); } e.target.setAttribute('aria-pressed', !!A.still); e.target.textContent = A.still ? 'Holding still 0%' : 'Hold still'; };
+    $('save').onclick = () => $('c').toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'First Snow.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); });
+    setTimeout(() => load.classList.add('gone'), 150); let t; const wake = () => { $('bar').classList.remove('gone'); clearTimeout(t); t = setTimeout(() => { if (!$('bar').matches(':focus-within,:hover')) $('bar').classList.add('gone'); }, 6000); }; for (const k of ['pointermove', 'pointerdown', 'keydown']) addEventListener(k, wake); wake();
+  }).catch(e => { console.error(e); fail(e.message.slice(0, 300)); }); }
+</script>
+</body>
+</html>

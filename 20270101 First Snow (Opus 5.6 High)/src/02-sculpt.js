@@ -1,0 +1,29 @@
+// Turns the sculpture (glsl/head.glsl) into a mesh: sample it on a grid on the graphics card, wrap a net around it, then pull every point onto the true surface.
+// The grid is finer around the eyes and the mouth.
+function axis(a, b, base, zones) { const o = [a]; let x = a; while (x < b) { let h = base; for (const [c, r, s] of zones) { const t = smooth(r, r * 2.2, Math.abs(x - c)); h = Math.min(h, mix(s, base, t)); } x += h; o.push(x); } while (o.length % 4) o.push(x += base); return new Float32Array(o); }
+function floatTex(data, w, h) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, w, h, 0, gl.RGBA, gl.FLOAT, data); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); t.w = w; t.h = h; return t; }
+const grid1 = a => { const d = new Float32Array(a.length * 4); a.forEach((v, i) => d[i * 4] = v); return floatTex(d, a.length, 1); };
+async function sculpt(report) {
+  const X = axis(-7.6, 7.6, .115, [[3.0, 1.1, .05], [-3.0, 1.1, .05], [0, 1.3, .07]]), Y = axis(-13.5, 6.3, .115, [[.05, .6, .036], [-5.48, .18, .03], [-5.5, .8, .055], [-3.2, .5, .075]]), Z = axis(-9.5, 3.6, .12, [[1., 1., .08]]);
+  const nx = X.length, ny = Y.length, nz = Z.length, tx = grid1(X), ty = grid1(Y), tz = grid1(Z), F = new Float32Array(nx * ny * nz), sl = texture(nx, ny, gl.RGBA32F, { filter: gl.NEAREST }), fb = target(sl), buf = new Float32Array(nx * ny * 4);
+  const P = program('grid', QUAD, GLSL.head + 'uniform sampler2D X,Y,Z;uniform int k;out vec4 o;void main(){ivec2 c=ivec2(gl_FragCoord.xy);vec3 p=vec3(texelFetch(X,ivec2(c.x,0),0).x,texelFetch(Y,ivec2(c.y,0),0).x,0.);vec4 v;for(int i=0;i<4;i++){p.z=texelFetch(Z,ivec2(k+i,0),0).x;v[i]=head(p);}o=v;}').use();
+  for (let k = 0; k < nz; k += 4) { bindFB(fb); P.use().set({ X: bindTex(0, tx), Y: bindTex(1, ty), Z: bindTex(2, tz), k }); fullscreen(); gl.readPixels(0, 0, nx, ny, gl.RGBA, gl.FLOAT, buf); for (let i = 0, n = nx * ny; i < n; i++) for (let j = 0; j < 4; j++) F[(k + j) * n + i] = buf[i * 4 + j]; if (k % 16 === 0) { report(k / nz); await 0; } }
+  // surface nets
+  const id = new Int32Array(nx * ny * nz).fill(-1), pos = [], idx = [], sy = nx, sz = nx * ny, ed = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]], c = new Float32Array(8);
+  for (let z = 0; z < nz - 1; z++) for (let y = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) { const o = x + y * sy + z * sz; let m = 0; for (let j = 0; j < 8; j++) { c[j] = F[o + (j & 1) + (j >> 1 & 1) * sy + (j >> 2) * sz]; if (c[j] < 0) m |= 1 << j; } if (m === 0 || m === 255) continue;
+    let px = 0, py = 0, pz = 0, n = 0; for (const [a, b] of ed) { if ((c[a] < 0) === (c[b] < 0)) continue; const t = c[a] / (c[a] - c[b]); px += (a & 1) + t * ((b & 1) - (a & 1)); py += (a >> 1 & 1) + t * ((b >> 1 & 1) - (a >> 1 & 1)); pz += (a >> 2) + t * ((b >> 2) - (a >> 2)); n++; }
+    id[o] = pos.length / 4; pos.push(mix(X[x], X[x + 1], px / n), mix(Y[y], Y[y + 1], py / n), mix(Z[z], Z[z + 1], pz / n), 1); }
+  const quad = (a, b, c, d, f) => { if (a < 0 || b < 0 || c < 0 || d < 0) return; f ? idx.push(a, b, c, a, c, d) : idx.push(a, c, b, a, d, c); };
+  for (let z = 1; z < nz - 1; z++) for (let y = 1; y < ny - 1; y++) for (let x = 1; x < nx - 1; x++) { const o = x + y * sy + z * sz, s = F[o] < 0;
+    if (s !== F[o + 1] < 0) quad(id[o - sy - sz], id[o - sz], id[o], id[o - sy], s); if (s !== F[o + sy] < 0) quad(id[o - 1 - sz], id[o - 1], id[o], id[o - sz], s); if (s !== F[o + sz] < 0) quad(id[o - 1 - sy], id[o - sy], id[o], id[o - 1], s); }
+  const n = pos.length / 4, W = 1024, H = Math.ceil(n / W), dat = new Float32Array(W * H * 4); dat.set(pos);
+  // pull points onto the surface; then normals and how much open sky each point sees
+  const src = floatTex(dat, W, H), a = texture(W, H, gl.RGBA32F, { filter: gl.NEAREST }), b = texture(W, H, gl.RGBA32F, { filter: gl.NEAREST }), G = 'vec3 grad(vec3 p,float e){vec2 k=vec2(1,-1);return (k.xyy*head(p+k.xyy*e)+k.yyx*head(p+k.yyx*e)+k.yxy*head(p+k.yxy*e)+k.xxx*head(p+k.xxx*e))/(4.*e);}\n';
+  const R = program('refine', QUAD, GLSL.head + G + 'uniform sampler2D S;out vec4 o;void main(){vec3 p=texelFetch(S,ivec2(gl_FragCoord.xy),0).xyz,q=p;for(int i=0;i<4;i++){vec3 g=grad(p,.004);vec3 s=head(p)*g/max(dot(g,g),.2);p-=s*min(1.,.05/max(length(s),1e-5))*.9;}vec3 d=p-q;float l=length(d);p=q+d*min(1.,.08/max(l,1e-5));o=vec4(p,1.);}').use();
+  bindFB(target(a)); R.set({ S: bindTex(0, src) }); fullscreen();
+  const N = program('normal', QUAD, GLSL.head + G + `uniform sampler2D S;out vec4 o;void main(){vec3 p=texelFetch(S,ivec2(gl_FragCoord.xy),0).xyz,n=normalize(grad(p,.012));
+    vec3 t=normalize(abs(n.y)<.9?cross(n,vec3(0,1,0)):cross(n,vec3(1,0,0))),b=cross(n,t);float s=0.,w=0.;for(int i=0;i<14;i++){float u=(float(i)+.5)/14.,a=float(i)*2.39996,r=sqrt(u);vec3 d=t*cos(a)*r+b*sin(a)*r+n*sqrt(1.-u);float v=1.,l=.06;for(int j=0;j<6;j++){float h=head(p+d*l);v=min(v,clamp(.5+.5*h/(l*.32),0.,1.));l=l*1.75+.02;}s+=v;w+=1.;}o=vec4(n,s/w);}`).use();
+  const fb2 = target(b); bindFB(fb2); gl.enable(gl.SCISSOR_TEST); for (let y = 0; y < H; y += 24) { gl.scissor(0, y, W, 24); N.set({ S: bindTex(0, a) }); fullscreen(); gl.flush(); } gl.disable(gl.SCISSOR_TEST);
+  const pn = new Float32Array(W * H * 4), nn = new Float32Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.FLOAT, nn); bindFB(target(a)); gl.readPixels(0, 0, W, H, gl.RGBA, gl.FLOAT, pn);
+  const pO = new Float32Array(n * 3), nO = new Float32Array(n * 4); for (let i = 0; i < n; i++) { pO.set(pn.subarray(i * 4, i * 4 + 3), i * 3); nO.set(nn.subarray(i * 4, i * 4 + 4), i * 4); }
+  return { pos: pO, nor: nO, idx: new Uint32Array(idx), n, grid: [nx, ny, nz] }; }

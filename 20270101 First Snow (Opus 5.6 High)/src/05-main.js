@@ -1,0 +1,26 @@
+// She is alive: looks at you or at your pointer, blinks, breathes. Drag to walk around her, scroll to come closer.
+function start(ui) {
+  const C = gl.canvas, R = rng(Date.now()), A = { yaw: S.yaw, pitch: S.pitch, zoom: 1, smile: .45, light: S.light, still: 0, n: 0, scale: 1, hair: .6, next: 1.5, blink: -1, look: [0, 0], ptr: null, ptrT: -9, sac: [0, 0], sacT: 0, t: 0, last: 0, acc: [], quiet: matchMedia('(prefers-reduced-motion: reduce)').matches };
+  window.LIVE = A; const dpr = () => Math.min(window.devicePixelRatio || 1, 1.5); A.scale = Math.min(1, Math.sqrt(1.15e6 / (innerWidth * innerHeight * dpr() ** 2)));
+  const pose = (t, dt) => {
+    if (t > A.next) { A.blink = 0; A.next = t + 2.4 + 3.6 * R(); if (R() < .15) A.next = t + .35; } let b = 0; if (A.blink >= 0) { A.blink += dt; const q = A.blink; b = q < .075 ? q / .075 : q < .11 ? 1 : 1 - (q - .11) / .16; if (b < 0) { b = 0; A.blink = -1; } b = b * b * (3 - 2 * b); }
+    if (t > A.sacT) { A.sacT = t + .5 + 1.6 * R(); A.sac = [(R() - .5) * .035, (R() - .5) * .022]; }
+    // where to look: the pointer while it moves, otherwise straight at the viewer
+    const near = A.ptr && t - A.ptrT < 2.5, k = 1 - Math.exp(-dt * 2.2), kf = 1 - Math.exp(-dt * 22), ox = near ? A.ptr[0] * .42 : 0, oy = near ? A.ptr[1] * .26 : 0, tx = clamp(S.yaw + ox, -1.1, 1.1), ty = clamp(S.pitch + oy, -.5, .5);
+    S.turn = [mix(S.turn[0], clamp(tx * .34, -.34, .34) + .012 * Math.sin(t * .43), k), mix(S.turn[1], clamp(-ty * .35, -.14, .14) + .02 + .008 * Math.sin(t * .61), k), mix(S.turn[2], -.045 + .02 * Math.sin(t * .27) - S.turn[0] * .10, k)];
+    const gx = clamp(tx - S.turn[0], -.62, .62) + A.sac[0], gy = clamp(-ty - S.turn[1], -.36, .36) + A.sac[1]; S.gaze = [mix(S.gaze[0], gx, kf), mix(S.gaze[1], gy, kf)];
+    const sm = mix(S.face[1], A.smile, 1 - Math.exp(-dt * 5)), lid = clamp(.03 + S.gaze[1] * .75, 0, .35); S.face = [Math.max(b, lid), sm, .12 + .10 * Math.sin(t * .31) - S.gaze[1] * .8, .5 + .5 * Math.sin(t * 1.45)]; };
+  const frame = now => {
+    requestAnimationFrame(frame); now /= 1000; const dt = Math.min(now - A.last, .1), raw = now - A.last; A.last = now; if (document.hidden) return; const k = 1 - Math.exp(-dt * 9), my = Math.abs(A.yaw - S.yaw) + Math.abs(A.pitch - S.pitch) + Math.abs(A.zoom - S.zoom) + Math.abs(A.light - S.light);
+    S.yaw = mix(S.yaw, A.yaw, k); S.pitch = mix(S.pitch, A.pitch, k); S.zoom = mix(S.zoom, A.zoom, k); S.light = mix(S.light, A.light, k); S.ty = mix(-2.9, -1.6, smooth(1, 3, S.zoom));
+    const full = A.still ? Math.min(dpr(), Math.sqrt(3.2e6 / (innerWidth * innerHeight))) : dpr() * A.scale, w = Math.max(2, Math.round(innerWidth * full)), h = Math.max(2, Math.round(innerHeight * full)); if (C.width !== w || C.height !== h) { C.width = w; C.height = h; A.n = 0; }
+    if (A.still) { if (my > .002) A.n = 0; else if (A.n === 0) Object.assign(S, { yaw: A.yaw, pitch: A.pitch, zoom: A.zoom, light: A.light }); if (A.n >= 96) return; A.n++; const i = A.n, a = i * 2.39996, q = Math.sqrt((i * .618034) % 1); draw(w, h, { jitter: [(i * .7548777) % 1 - .5, (i * .5698403) % 1 - .5], lens: [Math.cos(a) * q * .5, Math.sin(a) * q * .5], light: [Math.cos(a * 1.7) * .07, Math.sin(a * 1.7) * .07], seed: i, n: i, still: 1 }); ui.still(A.n / 96); return; }
+    A.t += A.quiet ? dt * .25 : dt; S.time = A.t; pose(A.t, dt); draw(w, h, { hair: A.hair });
+    // keep it moving on small graphics chips: fewer pixels first, then fewer hairs
+    A.acc.push(raw); if (A.acc.length >= 20) { const m = A.acc.sort((a, b) => a - b)[10]; A.ms = m * 1000; A.acc = []; if (m > .045 && A.scale > .5) A.scale *= .86; else if (m > .045 && A.hair > .35) A.hair *= .8; else if (m < .020 && A.scale < 1) A.scale = Math.min(1, A.scale * 1.08); } };
+  let drag = null, pinch = 0; const pts = new Map();
+  C.addEventListener('pointerdown', e => { C.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); drag = [e.clientX, e.clientY]; pinch = 0; });
+  C.addEventListener('pointermove', e => { A.ptr = [e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2]; A.ptrT = A.t; if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom(d / pinch); pinch = d; drag = null; } else if (drag) { A.yaw = clamp(A.yaw - (e.clientX - drag[0]) * .005, -1.15, 1.15); A.pitch = clamp(A.pitch + (e.clientY - drag[1]) * .004, -.28, .42); drag = [e.clientX, e.clientY]; } });
+  for (const k of ['pointerup', 'pointercancel']) C.addEventListener(k, e => { pts.delete(e.pointerId); drag = null; pinch = 0; }); const zoom = f => A.zoom = clamp(A.zoom * f, .75, 5); C.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(-e.deltaY * .0012)); }, { passive: false });
+  addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; const k = { ArrowLeft: ['yaw', -.12], ArrowRight: ['yaw', .12], ArrowUp: ['pitch', .07], ArrowDown: ['pitch', -.07] }[e.key]; if (k) { A[k[0]] = clamp(A[k[0]] + k[1], k[0] === 'yaw' ? -1.15 : -.28, k[0] === 'yaw' ? 1.15 : .42); e.preventDefault(); } if (e.key === '+' || e.key === '=') zoom(1.15); if (e.key === '-') zoom(1 / 1.15); });
+  requestAnimationFrame(t => { A.last = t / 1000; frame(t); }); return A; }
