@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside Sunvein · A 3D field study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f6f2df;background:#091818;font:17px/1.6 system-ui,sans-serif}
+main{width:min(1180px,92%);margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:25px 0;border-bottom:1px solid #35514e}header,footer,.label,button,summary,output{font:12px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:#f2c675}
+h1,h2,h3,p,figure{margin:0}h1,h2,h3{font-family:Georgia,serif;font-weight:400;line-height:1.08}h1{font-size:clamp(70px,10vw,138px);letter-spacing:-.055em}h1 i{color:#ecb967}
+h2{font-size:clamp(34px,4vw,57px);letter-spacing:-.035em;margin:15px 0 24px}h3{font-size:30px;margin:21px 0 12px}
+p,figcaption{max-width:64ch;color:#b8ceca;margin:12px 0 22px}figcaption{font-size:14px}section{padding:54px 0;border-bottom:1px solid #35514e}
+.intro{display:grid;grid-template-columns:1.2fr 1fr;align-items:end;gap:24px;padding:42px 0}
+.intro p{margin:0 0 6px}video,img{display:block;width:100%;height:auto}video{background:black;aspect-ratio:16/9}button{border:1px solid #4b6561;border-radius:40px;background:none;color:#b8ceca;padding:9px 14px;cursor:pointer;letter-spacing:.035em}
+button:hover,button.active{background:#f1c37c;color:#111e1b;border-color:#f1c37c}nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.panel{background:#102725;padding:22px 3%}output{color:#a3e9d4;letter-spacing:.04em;font-size:14px}
+canvas{display:block;width:100%;height:150px;cursor:crosshair;touch-action:pan-y;margin-top:10px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:5%}.compare{position:relative;overflow:hidden;--split:48%}.compare img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--split))}
+.compare:after{content:"";position:absolute;left:var(--split);top:0;bottom:0;width:2px;background:white;pointer-events:none}
+input{width:100%;accent-color:#f4bf63;cursor:ew-resize}pre{font:14px/1.8 Consolas,monospace;background:#112927;padding:22px;overflow:auto;color:#a3e9d4}
+summary{cursor:pointer;padding:12px 0}details{border-top:1px solid #35514e}footer{margin-bottom:45px}a{color:inherit}
+@media(max-width:720px){.intro,.duo{display:block}h1{margin-bottom:22px}section{padding:32px 0}body{font-size:16px}.panel{padding:15px}.row{gap:6px}}
+</style>
+<main>
+<header><span>Sunvein &nbsp; / &nbsp; Production notes</span><span>01 min &nbsp; · &nbsp; 1,800 frames</span></header>
+<div class="intro"><h1>Sun<i>vein</i></h1><p>One unbroken flight across a meadow and into the veins of a leaf. On the way back, the last sunlight of the day travels through the tree.</p></div>
+<video controls playsinline preload="metadata" poster="data:image/jpeg;base64,@FILE(still7.jpg)" src="data:video/mp4;base64,@FILE(preview.mp4)"></video>
+<div class="panel">
+<div class="row"><span class="label">Camera rail &nbsp; / &nbsp; log scale</span><output id="meter"></output></div>
+<canvas aria-label="Camera distance versus time. Click to seek or use the video controls."></canvas>
+<nav><button data-t="0">00 Meadow</button><button data-t="13">13 Approach</button><button data-t="21">21 Dew</button><button data-t="27">27 Ignition</button><button data-t="38">38 Retreat</button><button data-t="46">46 Moonrise</button></nav>
+</div>
+<figcaption>Click the curve to jump to a frame. The offline player carries a 720p copy. The separate master is 1920 × 1080 at 30 fps.</figcaption>
+<section><span class="label">01 &nbsp; / &nbsp; Camera</span><h2>How to land on a moving leaf</h2>
+<div class="duo"><div><p>A straight trip at constant speed would cross the last centimetres in a fraction of a frame. Instead, the camera interpolates the logarithm of distance with a monotone cubic curve. Each horizontal grid step above represents a tenfold change in scale.</p>
+<p>The rail bottoms out at 16 mm. Near the tree, the camera switches its target from the crown to a point on the blade. It computes that point again for each shutter sample, using the same wind and bending model as the leaf.</p></div>
+<figure><img alt="Dew and hairs along a backlit leaf" src="data:image/jpeg;base64,@FILE(still26.jpg)"><figcaption>At 26 seconds, the camera glides alongside the midrib. Tiny hairs catch the sun at grazing angles.</figcaption></figure></div></section>
+<section><span class="label">02 &nbsp; / &nbsp; The living surface</span><h2>From cellulose to light</h2>
+<div class="duo"><figure><img alt="A luminous network in the leaf" src="data:image/jpeg;base64,@FILE(still32.jpg)"><figcaption>At 32 seconds, the branching pattern carries light through a network of smaller cells.</figcaption></figure>
+<div><p>The generator grew 60,370 leaves on a scaffold of 586,260 wood triangles. Four mesh resolutions let the closest leaves bend in detail while distant leaves cost fewer triangles.</p>
+<p>Each blade shares a procedural map. A tapered centre line and curved side veins define the large structure. Two scales of Voronoi cells fill in the gaps. The shader uses these channels to change surface relief, transmitted light and finally emission. Dew uses a separate screen-space refraction pass.</p></div></div></section>
+<section><span class="label">03 &nbsp; / &nbsp; Lighting breakdown</span><h2>What the tree adds to moonlight</h2>
+<div class="compare"><img alt="Tree under ambient and lunar light" src="data:image/jpeg;base64,@FILE(base.jpg)"><img alt="Finished glowing tree" src="data:image/jpeg;base64,@FILE(still50.jpg)"></div>
+<input id="wipe" aria-label="Reveal the unlit canopy" type="range" value="48"><div class="row label"><span>Base lighting</span><span>Final frame · 50 s</span></div>
+<div class="duo"><div><h3>A wave from one point</h3><p>The illumination begins on the moving blade. A logarithmic distance field lets a narrow golden wave cross millimetres first, then metres. Behind it, teal gives way to amber. Each leaf has a slightly different flicker phase.</p></div>
+<div><h3>Three strands in the air</h3><p>1,950 sparks follow three rising spirals. Another 1,350 drift above the meadow. Each spark occupies a 3D position, faces the lens and tests against scene depth. A radial light falloff on the grass approximates the glow beneath the tree.</p></div></div>
+<details><summary>Inspect the emission timing</summary><pre>phase = log2(1 + 120 × distanceInMetres)
+      + 0.3 × abs(leafU − 0.5) + 0.1 × seed
+lag   = 0.66 × (seconds − 26) − phase
+ring  = exp(−4 × lag²)</pre><p>At zero lag the ring reaches peak intensity. The red and green channels of the leaf map determine how strongly the main veins and smaller cells respond.</p></details></section>
+<section><span class="label">04 &nbsp; / &nbsp; Finishing</span><h2>230,400 views of one minute</h2>
+<div class="duo"><div><h3>Light and lens</h3><p>WebGL 2 rasterizes 128 views for each output frame. Each view shifts the shutter time, pixel sample, aperture position, sun direction and sky sample. The renderer averages linear light before adding bloom, a filmic tone curve and fine grain.</p><p>Shadow maps approximate visibility. The glow on the ground is art-directed, and off-screen objects cannot appear in the dew refraction.</p></div>
+<div><h3>Sound and delivery</h3><p>Two original Sound generations supply the orchestral score and outdoor ambience. The mix slows the score to 90% tempo and lets the meadow carry the final seconds. FFmpeg encodes the master in two passes with H.264 video and 48 kHz stereo AAC.</p></div></div>
+<details><summary>Source and rebuild</summary><p>The scene adapts the repository’s <em>One Cherry</em> WebGL renderer, tree generator and capture driver. Sunvein changes the branching, camera, choreography, materials, sky and sound. The tree-to-leaf camera idea comes from the project’s description of <a href="https://x.com/tabaga_/status/2138320053225373703">@tabaga_’s post</a>.</p>
+<pre>node src/mix.mjs
+node src/render.mjs film work
+node src/render.mjs final work
+node src/breakdown.mjs
+node src/guide.mjs</pre><p>Run from the film directory with Node 22+, FFmpeg, a WebGL 2 GPU and Chrome or Edge on Windows. The work directory caches finished seconds. Start with an empty cache after changing the scene.</p></details></section>
+<footer><span>Sunvein &nbsp; / &nbsp; A procedural short</span><a href="#">Back to film ↑</a></footer>
+</main>
+<script>
+const track=@TRACK@, v=document.querySelector('video'), canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),buttons=[...document.querySelectorAll('button')];
+function draw(){
+ const t=v.currentTime||0, [r,a,night]=track[Math.min(1800,Math.round(t*30))],w=canvas.clientWidth,h=150,d=devicePixelRatio||1;
+ if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
+ ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+ let X=s=>44+(w-58)*s/60,Y=r=>25-32*Math.log10(r/10);
+ ctx.font='11px monospace';ctx.fillStyle='#adbfba';ctx.strokeStyle='#36504c';
+ [10,1,.1,.01].forEach((r,i)=>{ctx.fillText(['10 m','1 m','10 cm','1 cm'][i],0,Y(r)+3);ctx.beginPath();ctx.moveTo(44,Y(r));ctx.lineTo(w-14,Y(r));ctx.stroke()});
+ for(let s=0;s<=60;s+=w<450?15:10)ctx.fillText(s+'s',X(s)-9,146);
+ let g=ctx.createLinearGradient(44,0,w-14,0);g.addColorStop(.4,'#ffc468');g.addColorStop(.55,'#69ecd6');g.addColorStop(.85,'#ffcc82');
+ ctx.strokeStyle=g;ctx.lineWidth=2;ctx.beginPath();track.forEach(([r],i)=>ctx.lineTo(X(i/30),Y(r)));ctx.stroke();ctx.lineWidth=1;
+ ctx.strokeStyle='#fff9';ctx.beginPath();ctx.moveTo(X(t),3);ctx.lineTo(X(t),127);ctx.stroke();ctx.fillStyle='white';ctx.beginPath();ctx.arc(X(t),Y(r),4,0,7);ctx.fill();
+ document.querySelector('output').textContent=t.toFixed(2)+' s  /  '+(r<1?(1000*r).toFixed(1)+' mm':r.toFixed(2)+' m')+'  /  '+Math.round(100*night)+'% night';
+ buttons.forEach((b,i)=>b.classList.toggle('active',t>=+b.dataset.t&&(!buttons[i+1]||t<+buttons[i+1].dataset.t)))
+}
+buttons.forEach(b=>b.onclick=()=>v.currentTime=+b.dataset.t);
+canvas.onclick=e=>v.currentTime=Math.max(0,Math.min(59.97,(e.offsetX-44)/(canvas.clientWidth-58)*60));
+document.querySelector('#wipe').oninput=e=>document.querySelector('.compare').style.setProperty('--split',e.target.value+'%');
+onresize=draw;v.onseeked=draw;v.ontimeupdate=draw;v.onplay=()=>{function loop(){draw();if(!v.paused&&!v.ended)requestAnimationFrame(loop)}loop()};draw();
+</script></html>

@@ -1,0 +1,1 @@
+layout(location=0)in vec4 aB;layout(location=1)in float aS;uniform mat4 uVP;uniform vec3 uCam;out float vS;void main(){vec3 s=normalize(cross(aB.xyz-uCam,vec3(0.,1.,0.)));vS=aS;gl_Position=uVP*vec4(aB.xyz+s*aS*aB.w,1.);}
