@@ -1,0 +1,15 @@
+Edit the attached picture.
+
+Attached is a flat, straight-on, evenly lit scan of a small patch of a material: solid oak, oiled and darkened by years at sea, straight open grain running along every board, small knots, rubbed paler edges. It is cut out of a photograph of an old sailor's sea chest from about 1850, 1 metre wide: oak planks, hand-forged iron straps and corner brackets, a brass lock plate with an eight-pointed star, twisted rope handles. The patch is 96 mm wide and 96 mm high, and it is blurred, because the photograph was taken from far away.
+
+Make the real macro photograph of exactly this patch, so sharp that the smallest structure of the material can be seen.
+- Seen flat and exactly straight from the front. The material fills the whole picture up to all four edges. No object, no border, no backdrop, no perspective.
+- Keep the scale: the picture is 96 mm wide. A mark of 1 mm is 11 pixels wide in a picture of 1024 pixels. Do not enlarge the material and do not shrink it.
+- Keep the layout: every light and dark place, every mark and line that you can make out in the attached patch stays where it is, with the same size, direction and colour. Only add what the blur has swallowed: pores, fibres, cracks, grains, tiny blisters and scratches, whatever this material really has at this size, uneven and different everywhere, never a regular pattern.
+- The colours stay as they are.
+
+Light: completely even and soft, no shadow from one side, no shine, no vignette, everything in sharp focus. No text, no logo, no people.
+
+Do not crop, zoom, re-centre or straighten the picture.
+
+Output: square image, 1:1, the same framing as the attached picture, highest quality.

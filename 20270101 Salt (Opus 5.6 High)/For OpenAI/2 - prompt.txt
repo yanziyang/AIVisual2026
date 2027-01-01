@@ -1,0 +1,18 @@
+Two pictures are attached.
+
+PICTURE 1 ("2 - upload this") is the one to edit. It is a plain computer drawing of the BACK of an old sailor's sea chest from about 1850, 1 metre wide: oak planks, hand-forged iron straps, hinges and corner brackets, and a twisted rope handle. Turn it into the real studio photograph of exactly this view.
+
+PICTURE 2 ("1 - photorealistic chest") is only a reference for the material. It is a photograph of the same chest from the front. Match its wood colour, grain, knots, worn edges, iron and rope exactly, so that both pictures clearly show one and the same chest. Do not copy its viewpoint.
+
+Treat PICTURE 1 as a fixed template. Keep the same camera, the same lens, the same outline, the same size and the same position in the frame, so that the photograph lies exactly on top of the drawing. Do not crop, zoom, re-centre or straighten it. Every edge, gap, nail, hinge and part stays where it is. Do not add, remove, open, bend or move anything. This is the back of the chest: there is no lock, no brass plate and no hasp on this side.
+
+Change only the surfaces. A small strip at the top of the lid already shows finished wood: keep it and continue it. Everything else is still flat colour. Replace it with real material:
+- All the wood (planks, lid, base board, handle block): solid oak, oiled and darkened by years at sea, straight open grain running along the length of every board, small knots, rubbed paler edges.
+- All the iron (straps, hinges, corner brackets, nails): hand-forged black iron, faint hammer marks, edges rubbed to bare grey metal, a trace of brown in the corners.
+- The rope handle: three-strand hemp rope, dry, a few loose fibres, greyed where hands hold it.
+
+Show the true small detail of these materials at this size. Every visible surface must show real material; leave nothing as flat colour. It is a well-kept working chest, not a ruin.
+
+Light: the same very soft, even studio light as in PICTURE 1. No hard shadow, no strong highlight, no reflection of a room. Everything in sharp focus from front to back, no blur, no vignette, no colour filter. Keep the same plain grey backdrop, with no floor and no shadow on the backdrop. No text, no logo, no people.
+
+Output: square image, 1:1, the same framing as PICTURE 1, highest quality.

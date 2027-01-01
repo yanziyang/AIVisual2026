@@ -3,9 +3,11 @@
 
   python pictures.py ask 2 back_left            writes "For OpenAI/2 - upload this.png" and "2 - prompt.txt"
   python pictures.py ask 4 material:wood
+  python pictures.py ask 7 right@sea            another look of a side that already has its photo; the prompt is written by hand
   python pictures.py take back_left photo.png   measures the fit and keeps the picture when it fits
 """
 import pathlib, shutil, sys
+import numpy as np
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "photoskin" / "scripts"))
 import swatch, unwrap
@@ -42,7 +44,21 @@ def main():
             if q is None:
                 sys.exit(f"{name}: nowhere seen flat enough")
             text = swatch.ask(s, q, WHAT, 0)
-            shutil.copy(s.dir / f"swatch_{i}_ask.png", up)
+            shutil.copy(s.dir / f"swatch_{i}_ask.png", up); shutil.copy(up, s.dir / f"asked_{i}.png")
+            s.data.setdefault("asked", {})[str(i)] = q; s.save()  # the patch the user was given; later photos would cut another one
+        elif "@" in name:
+            view, look = name.split("@")
+            known = unwrap.preview(s, view, source=f"target_{look}")
+            picture = (s.image(view, "target")[0] if known is None else known[0]).copy()
+            back = s.mask(view) < .5  # moving the photo onto the model leaves black strips at the frame: give them the backdrop's grey
+            gap = back & (picture.max(-1) < .6); ring = gap.copy()
+            for _ in range(3): ring[1:] |= ring[:-1].copy(); ring[:-1] |= ring[1:].copy(); ring[:, 1:] |= ring[:, :-1].copy(); ring[:, :-1] |= ring[:, 1:].copy()
+            edge = np.zeros_like(back); edge[:40] = edge[-40:] = True; edge[:, :40] = edge[:, -40:] = True
+            picture[ring & back & edge] = np.median(picture[back & ~ring], 0)
+            save(up, picture)
+            if known is not None:
+                m = s.mask(view); print(f"{name}: {(m * known[1]).sum() / m.sum():.0%} of this side is known already")
+            print("wrote", up.name, "- write", note.name, "by hand"); return
         else:
             known = unwrap.preview(s, name)
             if known is None:
@@ -57,17 +73,19 @@ def main():
         name, photo = sys.argv[2], pathlib.Path(sys.argv[3])
         if name.startswith("material:"):
             i = next(k for k, p in s.parts.items() if p["name"] == name[9:])
-            cut = s.data.get("swatch_cuts") or swatch.prepare(s, WHAT)
-            q = cut.get(str(i), cut.get(i)); r = swatch.fit(q, s.dir / f"swatch_{i}_ask.png", photo)
+            q = s.data["asked"][str(i)]; r = swatch.fit(q, s.dir / f"asked_{i}.png", photo)
             print(swatch.verdict(name[9:], q, r))
             if r["ok"]:
                 shutil.copy(photo, s.dir / f"swatch_{i}_photo.png"); swatch.keep(s, q, r, f"swatch_{i}_photo.png"); s.save()
         else:
-            r = fit_photo(s, name, photo)
+            name, _, look = name.partition("@"); tag = look and f"_{look}"
+            r = fit_photo(s, name, photo, base="target" if look else "beauty")
             print(verdict(r))
             if r["ok"]:
-                shutil.copy(photo, s.dir / f"{name}_photo.png"); save(s.dir / f"{name}_target.png", r["image"], r["mask"])
-                s.views[name]["target"] = f"{name}_target.png"; s.save()
+                shutil.copy(photo, s.dir / f"{name}{tag}_photo.png"); save(s.dir / f"{name}{tag}_target.png", r["image"], r["mask"])
+                s.views[name][f"target{tag}"] = f"{name}{tag}_target.png"
+                if look: s.data.setdefault("variants", {})[look] = "after 170 years on the seabed"
+                s.save()
 
 
 main()
