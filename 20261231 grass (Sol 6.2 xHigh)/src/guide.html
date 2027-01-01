@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b16">
+<title>The Shape of Wind · Production notes</title>
+<style>
+    :root{color-scheme:dark;--ink:#14211a;--paper:#f0ede2;--warm:#f5dba2;--mist:#bac5b7;--line:#ffffff24;--dark:#111d17;--sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--serif:Georgia,"Times New Roman",serif}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--dark);color:var(--paper);font:16px/1.65 var(--sans)}
+    a{color:inherit;text-underline-offset:.28em}
+    a:hover{color:var(--warm)}
+    button,input{font:inherit}
+    button{cursor:pointer}
+    :focus-visible{outline:2px solid #ffcb6e;outline-offset:5px}
+    .wrap{width:min(1200px,calc(100% - 112px));margin-inline:auto}
+    .eyebrow,nav,.small,.time,.tech-title{font:600 11px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase}
+    header{position:relative;isolation:isolate;min-height:min(725px,90vh);display:grid;align-items:end;background:#343c27;overflow:hidden}
+    .hero-picture{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:56% 50%;z-index:-2}
+    header::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#101b17ca,transparent 74%),linear-gradient(0deg,#111d17 0%,#111d1790 23%,transparent 70%)}
+    nav{display:flex;gap:25px;position:absolute;top:32px;left:max(56px,calc((100% - 1200px)/2));align-items:center;padding:11px 15px;border:1px solid #ffffff32;background:#101b1775;border-radius:3px}
+    nav a{text-decoration:none;color:#f4eee2}
+    .hero-copy{padding:120px 0 65px}
+    .eyebrow{color:var(--warm)}
+    h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;line-height:1.04}
+    h1{font-size:clamp(61px,10.1vw,157px);letter-spacing:-.076em;max-width:9ch;margin:17px 0 23px}
+    h2{font-size:clamp(39px,6vw,77px);letter-spacing:-.066em}
+    h3{font-size:clamp(25px,3vw,37px);letter-spacing:-.034em}
+    p{margin:0}
+    .hero-copy p:last-child{max-width:48ch;color:#ece9da;font-size:clamp(16px,1.6vw,20px);line-height:1.56}
+    .film-section{padding:35px 0 84px}
+    .film-heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:21px;gap:20px}
+    .media-note{color:var(--mist);white-space:nowrap}
+    .player{aspect-ratio:16/9;width:100%;display:block;background:#09100d;border:1px solid var(--line);border-radius:5px}
+    .chapters{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0 0}
+    .chapter{background:transparent;border:1px solid transparent;text-align:left;color:var(--paper);padding:0 0 9px;min-width:0;border-radius:4px;overflow:hidden}
+    .chapter:hover,.chapter[aria-current=true]{border-color:#e8ca8a}
+    .chapter img{aspect-ratio:16/9;width:100%;object-fit:cover;display:block;margin-bottom:10px}
+    .chapter span{display:block;padding:0 9px;line-height:1.4}
+    .chapter .time{color:var(--warm);line-height:1.8}
+    .chapter-title{font-family:var(--serif);font-size:19px;letter-spacing:-.015em}
+    .caption{color:var(--mist);font-size:14px;margin:16px 0 0;min-height:2em}
+    .wind-section{background:#d9deca;color:var(--ink);padding:78px 0}
+    .wind-grid{display:grid;grid-template-columns:.84fr 1.16fr;gap:48px;align-items:center}
+    .wind-section .eyebrow{color:#42553f;margin-bottom:13px}
+    .wind-copy>p:last-of-type{max-width:54ch;margin:24px 0}
+    .field-box{background:#202f24;color:#fcf5df;overflow:hidden;border-radius:5px;box-shadow:0 8px 30px #1e342921}
+    .field-box canvas{width:100%;height:auto;display:block;aspect-ratio:700/360}
+    .controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:13px 17px;border-top:1px solid #ffffff26}
+    .controls button{color:#fff7e1;background:#ffffff12;border:1px solid #ffffff39;border-radius:3px;padding:4px 12px}
+    .controls button:hover{background:#ffffff2c}
+    label{display:flex;align-items:center;gap:10px;flex:1;min-width:165px}
+    input[type=range]{flex:1;min-width:75px;accent-color:#edcb80}
+    output{color:#ffdd95;min-width:5ch;font-size:13px;font-variant-numeric:tabular-nums}
+    code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.89em}
+    .formula{display:block;color:#32483a;padding:11px 16px;border-left:2px solid #547454;background:#becdb72b;overflow-wrap:anywhere}
+    .notes-section{padding:94px 0 80px}
+    .notes-section .eyebrow{margin-bottom:12px}
+    .notes-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0 28px;margin-top:35px}
+    .notes-grid article{border-top:1px solid var(--line);padding-top:18px}
+    .notes-grid p{font-size:15px;color:var(--mist);margin:12px 0 20px}
+    .notes-grid img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:3px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:58px;padding:23px 0;border-block:1px solid var(--line)}
+    .stats strong{display:block;font:400 clamp(27px,4vw,52px)/1.15 var(--serif);letter-spacing:-.04em;color:var(--warm)}
+    .stats span{color:var(--mist)}
+    .build-section{padding:20px 0 77px}
+    .build-section>p{max-width:70ch;color:var(--mist);margin:14px 0 19px}
+    pre{background:#0b1510;border:1px solid var(--line);overflow:auto;padding:15px 18px;margin:18px 0;border-radius:4px;color:#f5e6bd}
+    dl{display:grid;grid-template-columns:minmax(150px,.48fr) 1fr;gap:10px 23px;max-width:940px;color:var(--mist)}
+    dt{font-weight:700;color:var(--paper);overflow-wrap:anywhere}dd{margin:0}
+    footer{border-top:1px solid var(--line);padding:24px 0 36px;color:var(--mist);font-size:13px}
+    @media(max-width:910px){.wrap{width:calc(100% - 56px)}nav{left:28px}.wind-grid{gap:27px}.notes-grid{gap:0 18px}}
+    @media(max-width:680px){.wrap{width:calc(100% - 32px)}nav{left:16px;top:18px;gap:14px;font-size:10px}.hero-copy{padding-bottom:40px}header{min-height:560px}.film-section{padding:22px 0 55px}.wind-section,.notes-section{padding:53px 0}.wind-grid{grid-template-columns:1fr}.notes-grid{grid-template-columns:1fr;gap:23px}.notes-grid article{max-width:550px}.chapters{grid-template-columns:repeat(3,1fr)}.chapter-title{font-size:15px}.stats{gap:6px;margin-top:38px}.stats span{font-size:11px}.film-heading{align-items:start;flex-direction:column;gap:8px}.caption{font-size:13px}dl{grid-template-columns:1fr;gap:3px}dd{margin-bottom:11px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+    <img class="hero-picture" src="{{COVER}}" alt="">
+    <nav aria-label="Page sections"><a href="#film">Film</a><a href="#wind">Wind field</a><a href="#notes">Production notes</a><a href="#build">Rebuild</a></nav>
+    <div class="wrap hero-copy">
+        <p class="eyebrow">A 3D animated short</p>
+        <h1>The Shape of Wind</h1>
+        <p>A drop slips from a blade of grass. The camera follows the wind across the meadow until it reaches the lake.</p>
+    </div>
+</header>
+<main>
+    <section class="wrap film-section" id="film" aria-labelledby="film-title">
+        <div class="film-heading">
+            <h2 id="film-title">Watch the film</h2>
+            <span class="small media-note">42 seconds · Stereo · Offline player</span>
+        </div>
+        <video class="player" id="movie" controls playsinline preload="metadata" poster="{{HERO}}" aria-label="The Shape of Wind, with stereo music and meadow ambience"
+            src="{{FILM}}">This browser does not support embedded H.264 video.</video>
+        <div class="chapters" aria-label="Jump to a shot">
+            <button class="chapter" type="button" data-start="0" aria-current="true">
+                <img src="{{DROP}}" alt=""><span class="time">0:00</span><span class="chapter-title">The drop</span>
+            </button>
+            <button class="chapter" type="button" data-start="7">
+                <img src="{{LOW}}" alt=""><span class="time">0:07</span><span class="chapter-title">Under the canopy</span>
+            </button>
+            <button class="chapter" type="button" data-start="15.5">
+                <img src="{{WAVE}}" alt=""><span class="time">0:15.5</span><span class="chapter-title">Pressure wave</span>
+            </button>
+            <button class="chapter" type="button" data-start="24">
+                <img src="{{HERO}}" alt=""><span class="time">0:24</span><span class="chapter-title">The lake</span>
+            </button>
+            <button class="chapter" type="button" data-start="34">
+                <img src="{{END}}" alt=""><span class="time">0:34</span><span class="chapter-title">After the gust</span>
+            </button>
+        </div>
+        <p class="caption" id="chapter-copy">Follow the inverted meadow in the water as the drop gathers and slips off the blade.</p>
+    </section>
+
+    <section class="wind-section" id="wind" aria-labelledby="wind-title">
+        <div class="wrap wind-grid">
+            <div class="wind-copy">
+                <p class="eyebrow">Motion</p>
+                <h2 id="wind-title">How the gust travels</h2>
+                <p>Every blade samples the same moving wind field at its root. Nearby stems bend in sequence as the crest passes. Each blade has its own stiffness, lean and flutter, so the patch moves together while the tips stay irregular.</p>
+                <code class="formula">tip displacement ∝ blade height × bend × u²(0.58 + 0.42u)</code>
+            </div>
+            <div class="field-box">
+                <canvas width="700" height="360" id="wind-map" role="img" aria-label="Top-down diagram of the film's wind field. Brighter, longer strokes mean stronger wind.">Brighter, longer strokes show stronger local wind.</canvas>
+                <div class="controls">
+                    <button type="button" id="pause-field">Pause</button>
+                    <label for="gust">Gust strength <input type="range" id="gust" min="0" max="1.5" step=".05" value="1.0"></label>
+                    <output for="gust" id="readout">1.00×</output>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="wrap notes-section" id="notes" aria-labelledby="notes-title">
+        <p class="eyebrow">Production notes</p>
+        <h2 id="notes-title">From blade to landscape</h2>
+        <div class="notes-grid">
+            <article>
+                <img src="{{DROP}}" alt="A round drop reflects the meadow upside down at the end of a blade.">
+                <h3>Grass and dew</h3>
+                <p>Each blade is a folded, tapered ribbon planted on a procedural height field. The renderer draws 460 spatial tiles and switches blade meshes between nine, five and two segments as the camera moves away. The shader brightens thin edges when the sun shines through. The macro shot enlarges the drop so its inverted surroundings can be seen. Its shader refracts light twice using water’s refractive index of 1.333. Once released, the drop falls under gravity and the blade springs back.</p>
+            </article>
+            <article>
+                <img src="{{HERO}}" alt="Shallow sunlight crosses a grassy bank and reflects off the lake.">
+                <h3>Light and water</h3>
+                <p>Procedural pines stand in front of three layers of ridgelines. An orthographic depth pass records the pines and ridges from the direction of the sun, so they cast shadows across the landscape. The lake draws the scene from a mirrored camera at half resolution, then distorts the reflection with wind-driven ripples. At grazing angles the surface reflects more sky and less of the water’s color.</p>
+            </article>
+            <article>
+                <img src="{{END}}" alt="Sunlit grass fills the focal plane with the lake and ridgeline softened behind it.">
+                <h3>Lens and finish</h3>
+                <p>Each frame averages subpixel and shutter samples in a linear HDR buffer to hold detail on thin blades. The post pass uses scene depth to soften the foreground and background, then applies highlight bloom, a filmic tone curve and fine grain. The stereo soundtrack layers meadow ambience, a close-miked landing sound at 5.8 seconds and the original instrumental score.</p>
+            </article>
+        </div>
+        <div class="stats" aria-label="Render statistics">
+            <div><strong>386,969</strong><span class="small">Grass blades</span></div>
+            <div><strong>5</strong><span class="small">Shots</span></div>
+            <div><strong>1,008</strong><span class="small">1080p frames</span></div>
+        </div>
+    </section>
+
+    <section class="wrap build-section" id="build" aria-labelledby="build-title">
+        <h2 id="build-title">Rebuild the film</h2>
+        <p>The delivered master is 1920 × 1080 at 24 fps, with H.264 video and 48 kHz AAC stereo. The source requires Node.js 22 or later, FFmpeg on PATH and Chromium with WebGL 2 and float render targets.</p>
+        <pre><code>node src/render.mjs stills
+node src/render.mjs film
+node src/render.mjs finish
+node src/build-guide.mjs</code></pre>
+        <p>The geometry and materials are generated in code. The renderer resumes from completed 48-frame blocks in <code>.render/parts</code>. Delete an affected block before rendering a changed shot. Set <code>GRASS_SAMPLES</code> and <code>GRASS_MACRO_SAMPLES</code> for quicker lighting tests. The master uses 96 samples per frame and 144 in the macro shot.</p>
+        <dl>
+            <dt><code>src/geometry.js</code></dt><dd>Seeded blade placement, procedural plants, terrain and conifers</dd>
+            <dt><code>src/sequence.js</code></dt><dd>Camera paths, focal distances, the gust envelope and the drop’s motion</dd>
+            <dt><code>src/renderer.js</code></dt><dd>WebGL 2 instancing, reflection and shadow passes, shutter accumulation and post</dd>
+            <dt><code>src/shaders/</code></dt><dd>Blade deformation, light transmission, droplet optics, sky and water</dd>
+            <dt><code>src/Soundtrack.m4a</code></dt><dd>The stereo mix used to assemble the master</dd>
+        </dl>
+    </section>
+</main>
+<footer><div class="wrap">The Shape of Wind · Procedural 3D imagery · Original audio generated with OpenAI Sound</div></footer>
+<script>
+    const film = document.querySelector("#movie");
+    const chapters = [...document.querySelectorAll(".chapter")];
+    const summaries = [
+        "Follow the inverted meadow in the water as the drop gathers and slips off the blade.",
+        "A grass-height tracking shot uses near blades and seed heads to make the camera speed visible.",
+        "From above, bands of grass turn into the light as each crest rolls across the slope.",
+        "The camera rises over the bank. The lake catches the first unobstructed reflection of the sun.",
+        "The camera settles near the ground as the wind eases through the flowers and grass."
+    ];
+    function updateChapter(){
+        const index = chapters.findLastIndex(button => Number(button.dataset.start) <= film.currentTime);
+        chapters.forEach((button, i) => {
+            if(i === index) button.setAttribute("aria-current","true");
+            else button.removeAttribute("aria-current");
+        });
+        document.querySelector("#chapter-copy").textContent = summaries[index] ?? summaries[0];
+    }
+    film.addEventListener("timeupdate", updateChapter);
+    chapters.forEach(button => button.addEventListener("click", () => {
+        film.currentTime = Number(button.dataset.start);
+        updateChapter();
+        film.scrollIntoView({block:"nearest"});
+        film.play().catch(() => {});
+    }));
+
+    const breeze = {{WIND}};
+    const field = document.querySelector("#wind-map");
+    const ctx = field.getContext("2d");
+    const strength = document.querySelector("#gust");
+    const readout = document.querySelector("#readout");
+    const toggle = document.querySelector("#pause-field");
+    let paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let onScreen = true;
+    let time = 1.2, last = 0, pending = 0;
+    const width=field.width, height=field.height;
+    function paint(stamp){
+        pending=0;
+        if(last && !paused) time += Math.min(.05,(stamp-last)/1000);
+        last=stamp;
+        const gust=Number(strength.value);
+        ctx.fillStyle="#18281f";
+        ctx.fillRect(0,0,width,height);
+        for(let row=0;row<14;row++){
+            for(let col=0;col<27;col++){
+                const x=27+col*24.5, y=29+row*23.1;
+                const v=breeze((x-width*.5)*.045, (height*.5-y)*.045, time, gust);
+                const speed=Math.min(1,Math.hypot(...v)*1.25);
+                ctx.fillStyle="rgba(193,178,101,"+(speed*.19+.03)+")";
+                ctx.fillRect(x-10,y-9,20,18);
+                ctx.strokeStyle="rgba("+(138+Math.round(speed*114))+", "+(172+Math.round(speed*40))+", "+(129-Math.round(speed*40))+", "+(.47+speed*.48)+")";
+                ctx.lineWidth=1.05+speed*1.4;
+                ctx.lineCap="round";
+                ctx.beginPath();
+                ctx.moveTo(x,y);
+                ctx.lineTo(x+v[0]*27,y-v[1]*27);
+                ctx.stroke();
+            }
+        }
+        if(!paused && onScreen) pending=requestAnimationFrame(paint);
+    }
+    function redraw(){if(!pending)pending=requestAnimationFrame(paint);}
+    function updateToggle(){toggle.textContent=paused?"Play":"Pause";}
+    strength.addEventListener("input",()=>{readout.value=Number(strength.value).toFixed(2)+"×";redraw();});
+    toggle.addEventListener("click",()=>{paused=!paused;last=0;updateToggle();redraw();});
+    if("IntersectionObserver" in window){
+        new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;if(onScreen){last=0;redraw();}}).observe(field);
+    }
+    updateToggle();
+    redraw();
+</script>
+</body>
+</html>

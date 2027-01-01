@@ -1,0 +1,36 @@
+in vec3 point, bladeNormal;
+in vec2 local;
+flat in vec3 rootInfo;
+flat in float cultivar;
+out vec4 frag;
+void main(){
+    if(reflecting!=0 && point.y<WATER)discard;
+    vec3 view=normalize(eye-point);
+    vec3 n=normalize(bladeNormal);
+    if(dot(n,view)<0.)n=-n;
+    float u=local.x, side=local.y, seed=rootInfo.z;
+    float variation=noise(rootInfo.xy*.73);
+    vec3 green=mix(vec3(.031,.108,.024),vec3(.185,.248,.030),variation);
+    green*=.72+seed*.62;
+    green=mix(green,vec3(.049,.140,.074),.57*(1.-cultivar));
+    float straw=smoothstep(.78,1.,seed)*smoothstep(.46,.98,u);
+    green=mix(green,vec3(.43,.31,.081),straw*.79);
+    float detail=1.-smoothstep(1.4,4.,length(eye-point));
+    float fibers=sin(side*44.+1.5*sin(u*20.+seed*22.));
+    float keel=1.-smoothstep(.02,.18,abs(side));
+    green*=1.+detail*(.086*fibers+.17*keel-.08*smoothstep(.88,1.,abs(side)));
+    green*=mix(.16,1.04,pow(u,.72));
+    float face=sat(dot(n,sun)), transmit=sat(-dot(n,sun));
+    float backView=pow(sat(dot(-view,sun)),3.0);
+    float sheen=pow(sat(dot(n,normalize(view+sun))),34.);
+    float movingWave=smoothstep(.105,.66,length(breeze(rootInfo.xy,time,gust)));
+    float shadow=sunPatch(rootInfo.xy)*mix(.79,1.22,movingWave);
+    shadow*=.72+.28*visibilityQuick(point);
+    vec3 key=vec3(1.58,1.27,.74)*shadow;
+    vec3 light=vec3(.35,.51,.55)+key*(.12+.65*face);
+    light+=vec3(1.95,1.30,.35)*transmit*(.22+.55*backView)*shadow*(.25+.75*u);
+    vec3 col=green*light;
+    col+=vec3(1.,.84,.47)*sheen*(.022+.026*u)*shadow;
+    col+=vec3(.092,.115,.037)*backView*pow(abs(side),8.)*u*shadow;
+    frag=vec4(aerial(col,point),1.);
+}
