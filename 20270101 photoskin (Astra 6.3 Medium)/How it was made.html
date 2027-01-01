@@ -15,9 +15,10 @@
 <p>The underlying material patterns come from the supplied shield data. Color, lighting and the final rust transition are custom. No helmet photographs or new AI texture generations were needed.</p></section>
 <section><small>03 &nbsp; / &nbsp; TIMING</small><h2>From frame to film</h2><p>At 24 frames per second, each ten-second chapter occupies 240 frames. Five middle chapters cut to a tilted close-up at 6.65 seconds. The opening and closing chapters reserve that space for typography. The final line appears as the corroded shell fades away.</p>
 <p>Headless Chrome renders Three.js into a transparent canvas. A second canvas composites the background, drifting dust and type. Node sends JPEG frames directly to FFmpeg for H.264 encoding with an original 48 kHz stereo Sound score. The render clock advances by frame number, independent of GPU speed.</p>
-<h3>Rebuild on Windows</h3><p>Use Node 24, Chrome and FFmpeg with libx264. Run these commands beside the source files. Set the CHROME environment variable if Chrome is installed elsewhere. Rendering replaces the local MP4.</p>
-<pre>npm install --no-save --ignore-scripts three@0.174.0 puppeteer-core@24
+<h3>Rebuild on Windows</h3><p>Use Node 24, Chrome and FFmpeg with libx264. Start in the project folder beside the video. The src folder contains the model definitions, rendering scripts and material tables. The renderer reads the score from assets and writes preview frames to work when run without --film. Set the CHROME environment variable if Chrome is installed elsewhere. Rendering replaces the local MP4.</p>
+<pre>cd src
+npm install --no-save --ignore-scripts three@0.174.0 puppeteer-core@24
 node render.mjs --film
 node guide.mjs</pre>
-<p>PhotoSkin © 2026 Ediz Ege Mercan, MIT license. See PhotoSkin-LICENSE.txt. This page contains its own frame images and runs offline.</p></section></main>
+<p>PhotoSkin © 2026 Ediz Ege Mercan, MIT license. See src/PhotoSkin-LICENSE.txt. This page contains its own frame images and runs offline.</p></section></main>
 <script>const buttons=[...document.querySelectorAll('button')];buttons.forEach((b,i)=>b.onclick=()=>buttons.forEach((v,j)=>{v.setAttribute('aria-pressed',i===j);document.querySelectorAll('figure')[j].hidden=i!==j}))</script></html>
