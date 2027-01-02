@@ -73,12 +73,12 @@ footer{border-top:1px solid #384048;border-bottom:none;margin-bottom:32px}
 <p>A custom C++ rasterizer draws the meshes on the CPU. It also draws the sky, halo, drifting particles and bright trail with procedural effects. The character uses no photo textures, scans or prebuilt head model.</p>
 <p>FFmpeg encodes the 1920 × 1080 master as H.264 with BT.709 color and AAC audio. The embedded preview uses a smaller 1280 × 720 copy and the same stereo score, created with Sound.</p></article></div>
 <details><summary>Rebuild the film from the companion source files</summary>
-<p>Use Windows, Python 3, FFmpeg with libx264 and Zig 0.14.1 on the command path. In PowerShell, run these commands in the project folder with the original WAV present.</p>
+<p>Use Windows, Python 3, FFmpeg with libx264 and Zig 0.14.1 on the command path. In PowerShell, run these commands in the project folder with the original WAV in <code>assets/</code>.</p>
 <pre>New-Item -ItemType Directory -Force work
-zig cc -O3 -ffast-math -march=native -std=c++17 -fno-exceptions -fno-rtti -lc -nostdlib++ day.cpp -o work/day.exe
-python render.py
-python notes.py</pre>
-<p>Render.py resumes from complete frames in the work folder. Start with an empty work folder after changing the scene. Allow about 3 GB for temporary frames. The compiled film and this page work independently once built.</p>
+zig cc -O3 -ffast-math -march=native -std=c++17 -fno-exceptions -fno-rtti -lc -nostdlib++ src/day.cpp -o work/day.exe
+python src/render.py
+python src/notes.py</pre>
+<p><code>src/render.py</code> resumes from complete frames in the work folder. Start with an empty work folder after changing the scene. Allow about 3 GB for temporary frames. The compiled film and this page work independently once built.</p>
 </details></section>
 <footer><span>Inspired by Ediz Ege Mercan’s <a href="https://lab.edizegemercan.com/posts/how-nobody-was-made/">How Nobody was made</a>.</span><a href="#top">Back to top ↑</a></footer>
 <script>
