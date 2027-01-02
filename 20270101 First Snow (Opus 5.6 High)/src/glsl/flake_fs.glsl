@@ -1,2 +1,0 @@
-in vec2 q; in float vA, vSoft; uniform vec3 uTint; uniform float uRest; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; layout(location=2) out vec4 o2;
-void main(){ float r = length(q), a = atan(q.y, q.x), s = uRest > .5 ? r/(.62 + .38*abs(cos(a*3.))) : r; float k = smoothstep(1., 1. - max(vSoft*.9, .12), s)*vA; if (k < .004) discard; o0 = vec4(uTint, k); o1 = vec4(0., 0., 0., k); o2 = vec4(0., 0., 0., k); }
